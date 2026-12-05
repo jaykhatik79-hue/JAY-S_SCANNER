@@ -1,11 +1,11 @@
 def style_ds_cells(row):
     tf_colors = {
-        "1D": "background-color: rgba(255, 255, 255, 0.22);",
-        "1W": "background-color: rgba(253, 216, 53, 0.30);",
-        "1M": "background-color: rgba(67, 160, 71, 0.30);",
-        "3M": "background-color: rgba(41, 182, 246, 0.30);",
-        "6M": "background-color: rgba(25, 118, 210, 0.38);",
-        "1Y": "background-color: rgba(142, 36, 170, 0.35);"
+        "D": "background-color: rgba(255, 255, 255, 0.25);",
+        "W": "background-color: rgba(253, 216, 53, 0.35);",
+        "M": "background-color: rgba(67, 160, 71, 0.35);",
+        "Q": "background-color: rgba(41, 182, 246, 0.35);",
+        "HY": "background-color: rgba(25, 118, 210, 0.42);",
+        "Y": "background-color: rgba(142, 36, 170, 0.40);"
     }
     styles = []
     for col in row.index:
@@ -19,8 +19,8 @@ def style_ds_cells(row):
             elif "NEAR ZONE" in str(val): bg = "background-color: rgba(255, 213, 79, 0.18);"
             elif "FRESH" in str(val): bg = "background-color: rgba(38, 166, 154, 0.22);"
         elif col == "All Nearest Zones":
-            if str(val).count("|") >= 2: bg = "background-color: rgba(142, 36, 170, 0.24);"
-            elif str(val).count("|") == 1: bg = "background-color: rgba(41, 182, 246, 0.16);"
+            first_tf = str(val).replace("(", "").replace(")", "").split("|")[0].strip()
+            bg = tf_colors.get(first_tf, "")
         elif col == "Score":
             if "A+" in str(val): bg = "background-color: rgba(46, 125, 50, 0.28);"
             elif "(A)" in str(val): bg = "background-color: rgba(102, 187, 106, 0.16);"
