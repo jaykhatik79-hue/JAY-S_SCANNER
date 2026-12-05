@@ -3,6 +3,7 @@ import yfinance as yf
 import pandas as pd
 import requests, io, os, re, json, base64, zlib, time
 
+REPO = "jaykhatik79-hue/JAY-S_SCANNER"
 CFG_FILE = "user_profiles.json"
 ALL_DS_COLS = ["Stock", "Chart", "Zone", "TF", "All Nearest Zones", "Status", "Score", "CMP", "Proximal", "Distal", "Dist %", "Risk %", "Leg Move %", "Leg Pts", "Pattern", "Origin", "Leg-Out", "Vol(x)"]
 
@@ -53,12 +54,16 @@ def default_profiles():
     ]}
 
 def load_cloud_profiles():
+    # 1. Try GitHub repo raw/API file first (100% permanent across devices)
     try:
-        qp = st.query_params.get("cfg", "")
-        if qp:
-            data = json.loads(zlib.decompress(base64.urlsafe_b64decode(qp.encode("utf-8"))).decode("utf-8"))
+        tok = st.secrets.get("GITHUB_TOKEN", "")
+        hdr = {"Authorization": f"token {tok}"} if tok else {}
+        r = requests.get(f"https://github.com{REPO}/contents/{CFG_FILE}", headers=hdr, timeout=8)
+        if r.status_code == 200:
+            data = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
             if data: return data
     except Exception: pass
+    # 2. Fallback to local file
     if os.path.exists(CFG_FILE):
         try:
             with open(CFG_FILE, "r", encoding="utf-8") as f: return json.load(f)
@@ -81,16 +86,26 @@ def save_user_state(uch, cwl, hide_c_cols, u_data):
     final_v = {k: st.session_state.get(f"{k}_{uch}", saved_v.get(k, dv)) for k, dv in [("tfv","All Timeframes"),("zf","All"),("cf","All"),("sf","All")]}
     final_cols = list(st.session_state.get(f"dc_{uch}", u_data.get("ds_cols", ALL_DS_COLS))) or ["Stock"]
 
-    new_prof = {"stocks": ", ".join(cwl), "tfs": final_tfs, "g": final_g, "v": final_v, "ds_cols": final_cols, "h_cols": list(hide_c_cols)}
-    st.session_state["profiles"][uch] = new_prof
+    st.session_state["profiles"][uch] = {"stocks": ", ".join(cwl), "tfs": final_tfs, "g": final_g, "v": final_v, "ds_cols": final_cols, "h_cols": list(hide_c_cols)}
 
+    # Save locally
     try:
         with open(CFG_FILE, "w", encoding="utf-8") as f:
-            json.dump(st.session_state["profiles"], f)
+            json.dump(st.session_state["profiles"], f, indent=2)
     except Exception: pass
+
+    # Push permanently to GitHub repo
     try:
-        comp = zlib.compress(json.dumps(st.session_state["profiles"], separators=(",", ":")).encode("utf-8"))
-        st.query_params["cfg"] = base64.urlsafe_b64encode(comp).decode("utf-8")
+        tok = st.secrets.get("GITHUB_TOKEN", "")
+        if tok:
+            url = f"https://github.com{REPO}/contents/{CFG_FILE}"
+            hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
+            rg = requests.get(url, headers=hdr, timeout=8)
+            sha = rg.json().get("sha") if rg.status_code == 200 else None
+            enc = base64.b64encode(json.dumps(st.session_state["profiles"], indent=2).encode("utf-8")).decode("utf-8")
+            pl = {"message": f"Update {uch} settings", "content": enc}
+            if sha: pl["sha"] = sha
+            requests.put(url, headers=hdr, json=pl, timeout=10)
     except Exception: pass
 
 @st.cache_data(ttl=1800, show_spinner=False)
@@ -130,4 +145,4 @@ def candle_df(dmap, cd, cw, cm):
             rows.append({"Stock": sym, "Chart": "https://dhan.co", "Price": cmp, "Today %": round((cmp - prev) / prev * 100, 2), "Vol(x)": round(float(df["Volume"].iloc[-1]) / va, 2) if va > 0 else 0.0, "52W High%": round((cmp - h1y) / h1y * 100, 2), f"Last {cd}D%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cd)])) / float(c.iloc[-1 - min(len(c) - 1, cd)]) * 100, 2), f"Last {cw}W%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cw * 5)])) / float(c.iloc[-1 - min(len(c) - 1, cw * 5)]) * 100, 2), f"Last {cm}M%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cm * 21)])) / float(c.iloc[-1 - min(len(c) - 1, cm * 21)]) * 100, 2), "W0%": wv[0], "W-1%": wv[1], "W-2%": wv[2], "W-3%": wv[3], "W-4%": wv[4], "W-5%": wv[5], "W-6%": wv[6], "M0%": mv[0], "M-1%": mv[1], "M-2%": mv[2], "M-3%": mv[3], "M-4%": mv[4], "M-5%": mv[5], "M-6%": mv[6], "HY0 (6M)%": hv[0], "HY-1%": hv[1], "HY-2%": hv[2], "Y0 (1Y)%": yv[0], "Y-1%": yv[1], "Y-2%": yv[2], "Y-3%": yv[3]})
         except Exception: continue
     return pd.DataFrame(rows)
-        
+    
