@@ -7,6 +7,7 @@ import os
 import re
 import json
 import base64
+import time
 
 REPO = "jaykhatik79-hue/JAY-S_SCANNER"
 CFG_FILE = "user_profiles.json"
@@ -72,7 +73,7 @@ def load_cloud_profiles():
             r = requests.get(
                 f"https://github.com{REPO}/contents/{CFG_FILE}",
                 headers={"Authorization": f"token {tok}"},
-                timeout=8
+                timeout=10
             )
             if r.status_code == 200:
                 data = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
@@ -83,19 +84,39 @@ def load_cloud_profiles():
     return default_profiles()
 
 def save_cloud_profiles(profiles_dict):
-    tok = st.secrets.get("GITHUB_TOKEN", "")
-    if not tok:
-        return False, "GITHUB_TOKEN missing"
-    url = f"https://github.com{REPO}/contents/{CFG_FILE}"
-    headers = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
-    r_get = requests.get(url, headers=headers, timeout=8)
-    sha = r_get.json().get("sha") if r_get.status_code == 200 else None
-    encoded = base64.b64encode(json.dumps(profiles_dict, indent=2).encode("utf-8")).decode("utf-8")
-    payload = {"message": "Save user profile", "content": encoded}
-    if sha:
-        payload["sha"] = sha
-    r_put = requests.put(url, headers=headers, json=payload, timeout=10)
-    return (r_put.status_code in [200, 201]), r_put.text
+    try:
+        tok = st.secrets.get("GITHUB_TOKEN", "")
+        if not tok:
+            return False, "GITHUB_TOKEN missing in Secrets"
+        url = f"https://github.com{REPO}/contents/{CFG_FILE}"
+        headers = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
+        sha = None
+        for _ in range(2):
+            try:
+                r_get = requests.get(url, headers=headers, timeout=10)
+                if r_get.status_code == 200:
+                    sha = r_get.json().get("sha")
+                break
+            except Exception:
+                time.sleep(1)
+
+        encoded = base64.b64encode(json.dumps(profiles_dict, indent=2).encode("utf-8")).decode("utf-8")
+        payload = {"message": "Save user profile", "content": encoded}
+        if sha:
+            payload["sha"] = sha
+
+        for _ in range(2):
+            try:
+                r_put = requests.put(url, headers=headers, json=payload, timeout=12)
+                if r_put.status_code in:
+                    return True, "Saved"
+                return False, f"Status {r_put.status_code}"
+            except Exception as e:
+                err_msg = str(e)
+                time.sleep(1)
+        return False, f"Network retry failed: {err_msg}"
+    except Exception as ex:
+        return False, str(ex)
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def get_hist(tickers):
