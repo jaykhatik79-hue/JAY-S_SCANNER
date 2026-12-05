@@ -1,10 +1,10 @@
 import streamlit as st
 from ds_engine import scan_all_tf
-from ui_styles import style_ds_cells
+from ui_styles import style_ds_cells, get_move_bg
 from data_loader import clean_syms, get_n500, default_tf_cfgs, load_cloud_profiles, save_cloud_profiles, get_hist, candle_df
 
-st.set_page_config(page_title="JAY'S SCANNER", page_icon="📈", layout="wide")
-st.title("📈 JAY'S STOCK RESEARCH SCANNER")
+st.set_page_config(page_title="JAY'S BOOSTER", page_icon="🚀", layout="wide")
+st.title("🚀 JAY'S BOOSTER — STOCK RESEARCH SCANNER")
 st.caption("300+ Multi-User EOD Scanner | Custom Price-% Demand & Supply Sliders + Permanent Save")
 
 if "profiles" not in st.session_state:
@@ -42,7 +42,7 @@ live_tfs, gcfg = saved_tfs, saved_g
 
 if sec == "🎯 Demand & Supply Scanner":
     st.subheader("🎯 Custom Price-% Demand & Supply Engine (1 Stock = 1 Row)")
-    with st.expander("🎛️ Har Timeframe Ke Leg-In, Base & Leg-Out Sliders", expanded=True):
+    with st.expander("🎛️ Har Timeframe Ke Leg-In, Base & Leg-Out Sliders", expanded=False):
         tf_tabs = st.tabs(["1Y (Yearly)", "6M (Half-Yr)", "3M (Quarter)", "1M (Monthly)", "1W (Weekly)", "1D (Daily)"])
         live_tfs = {}
         for tab, tk in zip(tf_tabs, ["1Y", "6M", "3M", "1M", "1W", "1D"]):
@@ -95,8 +95,15 @@ def show_t(data, sc, cols, k):
     m = st.selectbox("Sort:", ["All", "🚀 Top Gainers", "🔻 Top Losers"], key=k)
     t = data.sort_values(sc, ascending=(m == "🔻 Top Losers"))
     if m != "All": t = t.head(30)
-    pc = [c for c in cols if "%" in c and c != "52W High%"]
-    st.dataframe(t[cols].style.background_gradient(subset=pc, cmap="RdYlGn", vmin=-8, vmax=8).format(precision=2), use_container_width=True, height=550, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
+    pcols = [c for c in cols if "%" in c and c != "52W High%"]
+    def style_candles(row):
+        styles = []
+        for col in row.index:
+            if col in ["Stock", "Price"]: styles.append(get_move_bg(row[sc]))
+            elif col in pcols: styles.append(get_move_bg(row[col]))
+            else: styles.append("")
+        return styles
+    st.dataframe(t[cols].style.apply(style_candles, axis=1).format(precision=2), use_container_width=True, height=550, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
 
 t1, t2, t3, t4, t5, t6, t7, t8 = st.tabs(["1️⃣ Daily", "2️⃣ Weekly(W0..W-6)", "3️⃣ Monthly(M0..M-6)", "4️⃣ W0 Focus", "5️⃣ W-1 Focus", "6️⃣ M0 Focus", "7️⃣ M-1 Focus", "8️⃣ 6M & Yearly"])
 b = ["Stock", "Chart", "Price"] + (["Industry"] if "Industry" in df.columns else [])
