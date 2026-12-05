@@ -88,6 +88,7 @@ def extract_tf_zones(raw_df, sym, tf_short, rule, tcfg, gcfg):
 def scan_all_tf(data_map, tf_cfgs, gcfg, tf_filter="All Timeframes", z_filter="All"):
     tfs = [("1D", None), ("1W", "W-FRI"), ("1M", "ME"), ("3M", "QE"), ("6M", "6ME"), ("1Y", "YE")]
     omap = {"1D": 0, "1W": 1, "1M": 2, "3M": 3, "6M": 4, "1Y": 5}
+    short_lbl = {"1D": "D", "1W": "W", "1M": "M", "3M": "Q", "6M": "HY", "1Y": "Y"}
     final_rows = []
     for sym, rdf in data_map.items():
         nearest_per_tf = []
@@ -101,8 +102,9 @@ def scan_all_tf(data_map, tf_cfgs, gcfg, tf_filter="All Timeframes", z_filter="A
         if not nearest_per_tf: continue
         top3 = sorted(nearest_per_tf, key=lambda x: (x["_p"], x["_ad"], -x["_sc"]))[:3]
         top3_seq = sorted(top3, key=lambda x: omap[x["TF"]])
-        seq_parts = [f"{z['TF']}:{'🟢D' if 'DEMAND' in z['Zone'] else '🔴S'} {z['Proximal']}-{z['Distal']} [{z['Dist %']}%]" for z in top3_seq]
+        seq_parts = [short_lbl[z["TF"]] for z in top3_seq]
         best = top3[0].copy()
+        best["TF"] = short_lbl[best["TF"]]
         best["All Nearest Zones"] = "(" + " | ".join(seq_parts) + ")"
         best["_tfc"] = len(top3)
         final_rows.append(best)
