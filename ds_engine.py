@@ -43,7 +43,8 @@ def extract_tf_zones(raw_df, sym, tf_short, rule, cfg):
                     if c[k] >= o[k]: bear = False
                 if not ok_lo or (not bull and not bear): continue
 
-                move = abs(c[lo_e] - o[lo_s])
+                # Total distance covered by Leg-Outs (including any gap from base)
+                move = abs(c[lo_e] - btop) if bull else abs(bbot - c[lo_e])
                 mult = round(move / max_br, 1)
                 if move < (cfg["lo_mult"] * max_br): continue
                 vol_r = round(float(max(v[lo_s:lo_e+1])) / v_avg, 2) if v_avg > 0 else 1.0
@@ -64,10 +65,12 @@ def extract_tf_zones(raw_df, sym, tf_short, rule, cfg):
                     if cfg["fresh"] == "100% Untested" and tch: continue
                     dp = round(((cmp - prox) / prox) * 100, 2)
                     rp = round(((prox - dist) / prox) * 100, 2)
+                    lo_pct = round(((c[lo_e] - prox) / prox) * 100, 2)
+                    lo_pts = round(c[lo_e] - prox, 2)
                     sc = min(10, 5 + (2 if not tch else 0) + (1 if mult>=2.5 or gap else 0) + (1 if vol_r>=1.8 else 0) + (1 if b_len<=2 and rp<=4 else 0))
                     inz = dist <= cmp <= prox
                     st = "🔥 IN ZONE" if inz else ("⚡ NEAR ZONE" if dp <= cfg["near"] else ("🚀 FRESH LEG-OUT" if lo_e >= len(df)-2 else "Active"))
-                    found.append({"Stock":sym,"Chart":f"https://dhan.co:{sym}","TF":tf_short,"Zone":"🟢 DEMAND","Pattern":f"{'RBR' if legin_bull else 'DBR'} ({b_len}B/{cfg['lo_cnt']}L)","Status":st,"Score":f"{sc}/10 ({'A+' if sc>=9 else ('A' if sc>=7 else 'B')})","CMP":round(cmp,2),"Proximal":prox,"Distal":dist,"Dist %":dp,"Risk %":rp,"Origin":"🏆 Breakout" if c[lo_e]>sw_hi else "Swing","Leg-Out":"⚡ GAP" if gap else f"{mult}x","Vol(x)":vol_r,"_p":0 if inz else (1 if dp<=cfg["near"] else 2),"_ad":abs(dp),"_sc":sc})
+                    found.append({"Stock":sym,"Chart":f"https://dhan.co{sym}&exchange=NSE","TF":tf_short,"Zone":"🟢 DEMAND","Pattern":f"{'RBR' if legin_bull else 'DBR'} ({b_len}B/{cfg['lo_cnt']}L)","Status":st,"Score":f"{sc}/10 ({'A+' if sc>=9 else ('A' if sc>=7 else 'B')})","CMP":round(cmp,2),"Proximal":prox,"Distal":dist,"Dist %":dp,"Risk %":rp,"Leg Move %":lo_pct,"Leg Pts":lo_pts,"Origin":"🏆 Breakout" if c[lo_e]>sw_hi else "Swing","Leg-Out":"⚡ GAP" if gap else f"{mult}x","Vol(x)":vol_r,"_p":0 if inz else (1 if dp<=cfg["near"] else 2),"_ad":abs(dp),"_sc":sc})
 
                 elif bear and c[lo_e] < bl:
                     gap = o[lo_s] < bl
@@ -81,10 +84,12 @@ def extract_tf_zones(raw_df, sym, tf_short, rule, cfg):
                     if cfg["fresh"] == "100% Untested" and tch: continue
                     dp = round(((prox - cmp) / prox) * 100, 2)
                     rp = round(((dist - prox) / prox) * 100, 2)
+                    lo_pct = round(((prox - c[lo_e]) / prox) * 100, 2)
+                    lo_pts = round(prox - c[lo_e], 2)
                     sc = min(10, 5 + (2 if not tch else 0) + (1 if mult>=2.5 or gap else 0) + (1 if vol_r>=1.8 else 0) + (1 if b_len<=2 and rp<=4 else 0))
                     inz = prox <= cmp <= dist
                     st = "🔥 IN ZONE" if inz else ("⚡ NEAR ZONE" if dp <= cfg["near"] else ("🔻 FRESH LEG-OUT" if lo_e >= len(df)-2 else "Active"))
-                    found.append({"Stock":sym,"Chart":f"https://dhan.co:{sym}","TF":tf_short,"Zone":"🔴 SUPPLY","Pattern":f"{'RBD' if legin_bull else 'DBD'} ({b_len}B/{cfg['lo_cnt']}L)","Status":st,"Score":f"{sc}/10 ({'A+' if sc>=9 else ('A' if sc>=7 else 'B')})","CMP":round(cmp,2),"Proximal":prox,"Distal":dist,"Dist %":dp,"Risk %":rp,"Origin":"🏆 Breakdown" if c[lo_e]<sw_lo else "Swing","Leg-Out":"⚡ GAP" if gap else f"{mult}x","Vol(x)":vol_r,"_p":0 if inz else (1 if dp<=cfg["near"] else 2),"_ad":abs(dp),"_sc":sc})
+                    found.append({"Stock":sym,"Chart":f"https://dhan.co{sym}&exchange=NSE","TF":tf_short,"Zone":"🔴 SUPPLY","Pattern":f"{'RBD' if legin_bull else 'DBD'} ({b_len}B/{cfg['lo_cnt']}L)","Status":st,"Score":f"{sc}/10 ({'A+' if sc>=9 else ('A' if sc>=7 else 'B')})","CMP":round(cmp,2),"Proximal":prox,"Distal":dist,"Dist %":dp,"Risk %":rp,"Leg Move %":lo_pct,"Leg Pts":lo_pts,"Origin":"🏆 Breakdown" if c[lo_e]<sw_lo else "Swing","Leg-Out":"⚡ GAP" if gap else f"{mult}x","Vol(x)":vol_r,"_p":0 if inz else (1 if dp<=cfg["near"] else 2),"_ad":abs(dp),"_sc":sc})
     except Exception:
         pass
     return found
@@ -106,4 +111,4 @@ def scan_all_tf(data_map, cfg):
             z["_tfc"] = len(al)
             all_z.append(z)
     return pd.DataFrame(all_z) if all_z else pd.DataFrame()
-                
+                    
