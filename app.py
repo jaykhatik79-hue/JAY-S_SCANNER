@@ -52,8 +52,8 @@ if sec == "🎯 Demand & Supply Scanner":
     if sf=="A+ (9-10/10)": df_ds = df_ds[df_ds["_sc"]>=9]
     elif sf=="A & A+ (7-10/10)": df_ds = df_ds[df_ds["_sc"]>=7]
     df_ds = df_ds.sort_values(["_p","_ad","_tfc","_sc"], ascending=[True,True,False,False])
-    dcols = ["Stock","Chart","Zone","TF","Aligned TFs","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Pattern","Origin","Leg-Out","Vol(x)"]
-    sty = df_ds[dcols].style.apply(lambda r: ["background-color: rgba(0,200,83,0.16)"]*len(r) if "DEMAND" in str(r["Zone"]) else ["background-color: rgba(255,82,82,0.16)"]*len(r), axis=1).format({"CMP":"{:.2f}","Proximal":"{:.2f}","Distal":"{:.2f}","Dist %":"{:.2f}","Risk %":"{:.2f}","Vol(x)":"{:.2f}"})
+    dcols = ["Stock","Chart","Zone","TF","Aligned TFs","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
+    sty = df_ds[dcols].style.apply(lambda r: ["background-color: rgba(0,200,83,0.16)"]*len(r) if "DEMAND" in str(r["Zone"]) else ["background-color: rgba(255,82,82,0.16)"]*len(r), axis=1).format({"CMP":"{:.2f}","Proximal":"{:.2f}","Distal":"{:.2f}","Dist %":"{:.2f}","Risk %":"{:.2f}","Leg Move %":"{:.2f}","Leg Pts":"{:.2f}","Vol(x)":"{:.2f}"})
     st.dataframe(sty, use_container_width=True, height=580, column_config={"Chart":st.column_config.LinkColumn("Chart",display_text="📈 Dhan")})
     st.stop()
 
