@@ -57,7 +57,7 @@ def extract_tf_zones(raw_df, sym, tf_short, rule, tcfg, gcfg):
                 btop = max(max(o[i:b_end + 1]), max(c[i:b_end + 1]))
                 bbot = min(min(o[i:b_end + 1]), min(c[i:b_end + 1]))
 
-                for lo_cnt in:
+                for lo_cnt in range(1, 4):
                     lo_s, lo_e = b_end + 1, b_end + lo_cnt
                     if lo_e >= len(df):
                         break
