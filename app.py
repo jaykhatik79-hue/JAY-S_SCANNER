@@ -7,12 +7,15 @@ st.set_page_config(page_title="JAY'S BOOSTER", page_icon="🚀", layout="wide")
 st.title("🚀 JAY'S BOOSTER — STOCK RESEARCH SCANNER")
 st.caption("300+ Multi-User EOD Scanner | Custom Price-% Demand & Supply Sliders + Permanent Save")
 
-if "profiles" not in st.session_state: st.session_state["profiles"] = load_cloud_profiles()
+if "profiles" not in st.session_state:
+    st.session_state["profiles"] = load_cloud_profiles()
 n500, profs = get_n500(), st.session_state["profiles"]
 
 with st.sidebar:
     b1, b2 = st.columns(2)
-    if b1.button("🔄 Refresh", use_container_width=True): st.cache_data.clear(); st.rerun()
+    if b1.button("🔄 Refresh", use_container_width=True):
+        st.cache_data.clear()
+        st.rerun()
     save_top = b2.button("💾 Save", use_container_width=True)
     uch = st.selectbox("👤 Select User Profile:", list(profs.keys()))
     u_data = profs[uch]
@@ -39,10 +42,6 @@ saved_g, saved_tfs = u_data.get("g", {}), u_data.get("tfs", default_tf_cfgs())
 saved_v = u_data.get("v", {"tfv": "All Timeframes", "zf": "All", "cf": "All", "sf": "All"})
 saved_cols = [c for c in u_data.get("ds_cols", ALL_DS_COLS) if c in ALL_DS_COLS] or ALL_DS_COLS
 
-if save_top:
-    save_user_state(uch, cwl, hide_c_cols, u_data)
-    st.toast("Saved", icon="✅")
-
 if sec == "🎯 Demand & Supply Scanner":
     st.subheader("🎯 Custom Price-% Demand & Supply Engine (1 Stock = 1 Row)")
     with st.expander("🎛️ Sliders & Column Layout (Adjust & Save)", expanded=False):
@@ -52,10 +51,23 @@ if sec == "🎯 Demand & Supply Scanner":
             with tab:
                 d = saved_tfs.get(tk, default_tf_cfgs()[tk])
                 c1, c2, c3, c4 = st.columns(4)
-                live_tfs[tk] = {"legin": c1.slider(f"{tk} Min Leg-In (%):", 0.5, 40.0, float(d["legin"]), 0.5, key=f"li_{uch}_{tk}"), "b_rng": c2.slider(f"{tk} Max Base Rng (%):", 0.5, 25.0, float(d["b_rng"]), 0.5, key=f"br_{uch}_{tk}"), "b_body": c3.slider(f"{tk} Max Base Body (%):", 30, 80, int(d["b_body"]), 5, key=f"bb_{uch}_{tk}"), "legout": c4.slider(f"{tk} Min Leg-Out (%):", 1.0, 80.0, float(d["legout"]), 1.0, key=f"lo_{uch}_{tk}"), "max_z": 1}
+                live_tfs[tk] = {
+                    "legin": c1.slider(f"{tk} Min Leg-In (%):", 0.5, 40.0, float(d["legin"]), 0.5, key=f"li_{uch}_{tk}"),
+                    "b_rng": c2.slider(f"{tk} Max Base Rng (%):", 0.5, 25.0, float(d["b_rng"]), 0.5, key=f"br_{uch}_{tk}"),
+                    "b_body": c3.slider(f"{tk} Max Base Body (%):", 30, 80, int(d["b_body"]), 5, key=f"bb_{uch}_{tk}"),
+                    "legout": c4.slider(f"{tk} Min Leg-Out (%):", 1.0, 80.0, float(d["legout"]), 1.0, key=f"lo_{uch}_{tk}"),
+                    "max_z": 1
+                }
         g1, g2, g3, g4, g5, g6 = st.columns(6)
         fresh_opts, ema_opts = ["100% Untested", "Allow Tested"], ["Off", "Above 20 EMA", "Above 50 EMA"]
-        gcfg = {"max_b": g1.slider("Max Base:", 1, 4, int(saved_g.get("max_b", 3)), key=f"mb_{uch}"), "min_vol": g2.slider("Min Vol(x):", 0.5, 3.0, float(saved_g.get("min_vol", 1.0)), 0.1, key=f"mv_{uch}"), "fresh": g3.selectbox("Freshness:", fresh_opts, index=fresh_opts.index(saved_g.get("fresh", "100% Untested")), key=f"fr_{uch}"), "ema": g4.selectbox("EMA:", ema_opts, index=ema_opts.index(saved_g.get("ema", "Off")), key=f"em_{uch}"), "near": g5.slider("Near Alert%:", 1.0, 10.0, float(saved_g.get("near", 3.5)), 0.5, key=f"nr_{uch}"), "gap": g6.checkbox("⚡ Gap Only", value=bool(saved_g.get("gap", False)), key=f"gp_{uch}")}
+        gcfg = {
+            "max_b": g1.slider("Max Base:", 1, 4, int(saved_g.get("max_b", 3)), key=f"mb_{uch}"),
+            "min_vol": g2.slider("Min Vol(x):", 0.5, 3.0, float(saved_g.get("min_vol", 1.0)), 0.1, key=f"mv_{uch}"),
+            "fresh": g3.selectbox("Freshness:", fresh_opts, index=fresh_opts.index(saved_g.get("fresh", "100% Untested")), key=f"fr_{uch}"),
+            "ema": g4.selectbox("EMA:", ema_opts, index=ema_opts.index(saved_g.get("ema", "Off")), key=f"em_{uch}"),
+            "near": g5.slider("Near Alert%:", 1.0, 10.0, float(saved_g.get("near", 3.5)), 0.5, key=f"nr_{uch}"),
+            "gap": g6.checkbox("⚡ Gap Only", value=bool(saved_g.get("gap", False)), key=f"gp_{uch}")
+        }
         dcols = st.multiselect("📋 Columns Show & Order:", ALL_DS_COLS, default=saved_cols, key=f"dc_{uch}") or ["Stock"]
 
     f1, f2, f3, f4, f5 = st.columns(5)
@@ -65,6 +77,15 @@ if sec == "🎯 Demand & Supply Scanner":
     cf = f3.selectbox("Multi-TF:", c_opts, index=c_opts.index(saved_v.get("cf", "All")), key=f"cf_{uch}")
     sf = f4.selectbox("Score:", s_opts, index=s_opts.index(saved_v.get("sf", "All")), key=f"sf_{uch}")
 
+if save_top:
+    save_user_state(uch, cwl, hide_c_cols, u_data)
+    st.session_state["just_saved"] = True
+    st.rerun()
+
+if st.session_state.pop("just_saved", False):
+    st.toast("Saved", icon="✅")
+
+if sec == "🎯 Demand & Supply Scanner":
     df_ds = scan_all_tf(dmap, live_tfs, gcfg, tf_filter=tfv, z_filter=zf)
     if df_ds.empty: st.info("No zones matched. Adjust sliders."); st.stop()
     if cf == "🌟 2+ TFs Active": df_ds = df_ds[df_ds["_tfc"] >= 2]
