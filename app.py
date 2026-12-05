@@ -41,20 +41,19 @@ saved_g, saved_tfs = u_data.get("g", {}), u_data.get("tfs", default_tf_cfgs())
 live_tfs, gcfg = saved_tfs, saved_g
 
 if sec == "🎯 Demand & Supply Scanner":
-    st.subheader("🎯 Custom Price-% Demand & Supply Engine (Adjust & Save)")
-    with st.expander("🎛️ Har Timeframe Ke Leg-In, Base, Leg-Out & Nearest Zones Sliders", expanded=True):
+    st.subheader("🎯 Custom Price-% Demand & Supply Engine (1 Stock = 1 Row)")
+    with st.expander("🎛️ Har Timeframe Ke Leg-In, Base & Leg-Out Sliders", expanded=True):
         tf_tabs = st.tabs(["1Y (Yearly)", "6M (Half-Yr)", "3M (Quarter)", "1M (Monthly)", "1W (Weekly)", "1D (Daily)"])
         live_tfs = {}
         for tab, tk in zip(tf_tabs, ["1Y", "6M", "3M", "1M", "1W", "1D"]):
             with tab:
                 d = saved_tfs.get(tk, default_tf_cfgs()[tk])
-                c1, c2, c3, c4, c5 = st.columns(5)
+                c1, c2, c3, c4 = st.columns(4)
                 li = c1.slider(f"{tk} Min Leg-In (%):", 0.5, 40.0, float(d["legin"]), 0.5, key=f"li_{tk}")
                 br = c2.slider(f"{tk} Max Base Rng (%):", 0.5, 25.0, float(d["b_rng"]), 0.5, key=f"br_{tk}")
                 bb = c3.slider(f"{tk} Max Base Body (%):", 30, 80, int(d["b_body"]), 5, key=f"bb_{tk}")
                 lo = c4.slider(f"{tk} Min Leg-Out (%):", 1.0, 80.0, float(d["legout"]), 1.0, key=f"lo_{tk}")
-                mz = c5.selectbox(f"{tk} Max Zones:", [1, 2, 3, 0], index=[1, 2, 3, 0].index(int(d.get("max_z", 1))), format_func=lambda x: "All" if x == 0 else f"Top {x}", key=f"mz_{tk}")
-                live_tfs[tk] = {"legin": li, "b_rng": br, "b_body": bb, "legout": lo, "max_z": mz}
+                live_tfs[tk] = {"legin": li, "b_rng": br, "b_body": bb, "legout": lo, "max_z": 1}
         g1, g2, g3, g4, g5, g6 = st.columns(6)
         fresh_opts, ema_opts = ["100% Untested", "Allow Tested"], ["Off", "Above 20 EMA", "Above 50 EMA"]
         gcfg = {"max_b": g1.slider("Max Base:", 1, 4, int(saved_g.get("max_b", 3))), "min_vol": g2.slider("Min Vol(x):", 0.5, 3.0, float(saved_g.get("min_vol", 1.0)), 0.1), "fresh": g3.selectbox("Freshness:", fresh_opts, index=fresh_opts.index(saved_g.get("fresh", "100% Untested"))), "ema": g4.selectbox("EMA:", ema_opts, index=ema_opts.index(saved_g.get("ema", "Off"))), "near": g5.slider("Near Alert%:", 1.0, 10.0, float(saved_g.get("near", 3.5)), 0.5), "gap": g6.checkbox("⚡ Gap Only", value=bool(saved_g.get("gap", False)))}
@@ -65,19 +64,22 @@ if save_top:
     st.sidebar.success(f"✅ {uch} saved permanently!") if ok else st.sidebar.error(f"Error: {msg}")
 
 if sec == "🎯 Demand & Supply Scanner":
-    df_ds = scan_all_tf(dmap, live_tfs, gcfg)
-    if df_ds.empty: st.info("No zones matched. Adjust sliders."); st.stop()
     f1, f2, f3, f4, f5 = st.columns(5)
-    tfv, zf, cf, sf = f1.selectbox("View TF:", ["All Timeframes", "1Y", "6M", "3M", "1M", "1W", "1D"]), f2.selectbox("Zone:", ["All", "🟢 DEMAND", "🔴 SUPPLY"]), f3.selectbox("Alignment:", ["All", "🌟 2+ TFs Aligned", "🔥 3+ TFs Aligned"]), f4.selectbox("Score:", ["All", "A+ (9-10/10)", "A & A+ (7-10/10)"])
-    if tfv != "All Timeframes": df_ds = df_ds[df_ds["TF"] == tfv]
-    if zf != "All": df_ds = df_ds[df_ds["Zone"] == zf]
-    if cf == "🌟 2+ TFs Aligned": df_ds = df_ds[df_ds["_tfc"] >= 2]
-    elif cf == "🔥 3+ TFs Aligned": df_ds = df_ds[df_ds["_tfc"] >= 3]
+    tfv = f1.selectbox("View TF:", ["All Timeframes", "1Y", "6M", "3M", "1M", "1W", "1D"])
+    zf = f2.selectbox("Zone:", ["All", "🟢 DEMAND", "🔴 SUPPLY"])
+    cf = f3.selectbox("Multi-TF:", ["All", "🌟 2+ TFs Active", "🔥 3 TFs Active"])
+    sf = f4.selectbox("Score:", ["All", "A+ (9-10/10)", "A & A+ (7-10/10)"])
+
+    df_ds = scan_all_tf(dmap, live_tfs, gcfg, tf_filter=tfv, z_filter=zf)
+    if df_ds.empty: st.info("No zones matched. Adjust sliders."); st.stop()
+    if cf == "🌟 2+ TFs Active": df_ds = df_ds[df_ds["_tfc"] >= 2]
+    elif cf == "🔥 3 TFs Active": df_ds = df_ds[df_ds["_tfc"] >= 3]
     if sf == "A+ (9-10/10)": df_ds = df_ds[df_ds["_sc"] >= 9]
     elif sf == "A & A+ (7-10/10)": df_ds = df_ds[df_ds["_sc"] >= 7]
-    f5.metric("Zones Found", len(df_ds))
+    f5.metric("Unique Stocks", len(df_ds))
+
     df_ds = df_ds.sort_values(["_p", "_ad", "_tfc", "_sc"], ascending=[True, True, False, False])
-    dcols = ["Stock", "Chart", "Zone", "TF", "Aligned TFs", "Status", "Score", "CMP", "Proximal", "Distal", "Dist %", "Risk %", "Leg Move %", "Leg Pts", "Pattern", "Origin", "Leg-Out", "Vol(x)"]
+    dcols = ["Stock", "Chart", "Zone", "TF", "All Nearest Zones", "Status", "Score", "CMP", "Proximal", "Distal", "Dist %", "Risk %", "Leg Move %", "Leg Pts", "Pattern", "Origin", "Leg-Out", "Vol(x)"]
     sty = df_ds[dcols].style.apply(style_ds_cells, axis=1).format({"CMP": "{:.2f}", "Proximal": "{:.2f}", "Distal": "{:.2f}", "Dist %": "{:.2f}", "Risk %": "{:.2f}", "Leg Move %": "{:.2f}", "Leg Pts": "{:.2f}", "Vol(x)": "{:.2f}"})
     st.dataframe(sty, use_container_width=True, height=580, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
     st.stop()
@@ -105,4 +107,3 @@ with t5: show_t(df, "W-1%", b + ["W-1%", "W0%", "W-2%", "Vol(x)"], "k5")
 with t6: show_t(df, "M0%", b + ["M0%", "M-1%", "W0%", "Vol(x)", "52W High%"], "k6")
 with t7: show_t(df, "M-1%", b + ["M-1%", "M0%", "M-2%", "Vol(x)"], "k7")
 with t8: show_t(df, "Y0 (1Y)%", b + ["HY0 (6M)%", "HY-1%", "HY-2%", "Y0 (1Y)%", "Y-1%", "Y-2%", "Y-3%"], "k8")
-    
