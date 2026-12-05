@@ -1,3 +1,12 @@
+def get_move_bg(val):
+    v = float(val)
+    if v == 0:
+        return ""
+    alpha = min(0.55, 0.14 + (abs(v) / 6.0) * 0.41)
+    if v > 0:
+        return f"background-color: rgba(0, 200, 83, {alpha:.2f});"
+    return f"background-color: rgba(255, 50, 50, {alpha:.2f});"
+
 def style_ds_cells(row):
     tf_colors = {
         "D": "background-color: rgba(255, 255, 255, 0.25);",
