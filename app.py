@@ -54,7 +54,7 @@ if sec == "🎯 Demand & Supply Scanner":
     df_ds = df_ds.sort_values(["_p","_ad","_tfc","_sc"], ascending=[True,True,False,False])
     dcols = ["Stock","Chart","Zone","TF","Aligned TFs","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
     sty = df_ds[dcols].style.apply(lambda r: ["background-color: rgba(0,200,83,0.16)"]*len(r) if "DEMAND" in str(r["Zone"]) else ["background-color: rgba(255,82,82,0.16)"]*len(r), axis=1).format({"CMP":"{:.2f}","Proximal":"{:.2f}","Distal":"{:.2f}","Dist %":"{:.2f}","Risk %":"{:.2f}","Leg Move %":"{:.2f}","Leg Pts":"{:.2f}","Vol(x)":"{:.2f}"})
-    st.dataframe(sty, use_container_width=True, height=580, column_config={"Chart":st.column_config.LinkColumn("Chart",display_text="📈 Dhan")})
+    st.dataframe(sty, use_container_width=True, height=580, column_config={"Chart":st.column_config.LinkColumn("Chart",display_text="📈 Dext")})
     st.stop()
 
 df = candle_df(dmap, cd, cw, cm)
@@ -68,7 +68,7 @@ def show_t(data, sc, cols, k):
     t = data.sort_values(sc, ascending=(m=="🔻 Top Losers"))
     if m!="All": t = t.head(30)
     pc = [c for c in cols if "%" in c and c!="52W High%"]
-    st.dataframe(t[cols].style.background_gradient(subset=pc, cmap="RdYlGn", vmin=-8, vmax=8).format(precision=2), use_container_width=True, height=550, column_config={"Chart":st.column_config.LinkColumn("Chart",display_text="📈 Dhan")})
+    st.dataframe(t[cols].style.background_gradient(subset=pc, cmap="RdYlGn", vmin=-8, vmax=8).format(precision=2), use_container_width=True, height=550, column_config={"Chart":st.column_config.LinkColumn("Chart",display_text="📈 Dext")})
 
 t1,t2,t3,t4,t5,t6,t7,t8 = st.tabs(["1️⃣ Daily","2️⃣ Weekly(W0..W-6)","3️⃣ Monthly(M0..M-6)","4️⃣ W0 Focus","5️⃣ W-1 Focus","6️⃣ M0 Focus","7️⃣ M-1 Focus","8️⃣ 6M & Yearly"])
 b = ["Stock","Chart","Price"] + (["Industry"] if "Industry" in df.columns else [])
