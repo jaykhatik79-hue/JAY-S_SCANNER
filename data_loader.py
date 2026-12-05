@@ -67,13 +67,26 @@ def load_cloud_profiles():
 
 def save_user_state(uch, cwl, hide_c_cols, u_data):
     saved_tfs, saved_g, saved_v = u_data.get("tfs", default_tf_cfgs()), u_data.get("g", {}), u_data.get("v", {})
-    final_tfs = {tk: {"legin": st.session_state.get(f"li_{uch}_{tk}", saved_tfs[tk]["legin"]), "b_rng": st.session_state.get(f"br_{uch}_{tk}", saved_tfs[tk]["b_rng"]), "b_body": st.session_state.get(f"bb_{uch}_{tk}", saved_tfs[tk]["b_body"]), "legout": st.session_state.get(f"lo_{uch}_{tk}", saved_tfs[tk]["legout"]), "max_z": 1} for tk in ["1Y", "6M", "3M", "1M", "1W", "1D"]}
+    final_tfs = {}
+    for tk in ["1Y", "6M", "3M", "1M", "1W", "1D"]:
+        d = saved_tfs.get(tk, default_tf_cfgs()[tk])
+        final_tfs[tk] = {
+            "legin": st.session_state.get(f"li_{uch}_{tk}", d["legin"]),
+            "b_rng": st.session_state.get(f"br_{uch}_{tk}", d["b_rng"]),
+            "b_body": st.session_state.get(f"bb_{uch}_{tk}", d["b_body"]),
+            "legout": st.session_state.get(f"lo_{uch}_{tk}", d["legout"]),
+            "max_z": 1
+        }
     final_g = {k: st.session_state.get(f"{p}_{uch}", saved_g.get(k, dv)) for k, p, dv in [("max_b","mb",3),("min_vol","mv",1.0),("fresh","fr","100% Untested"),("ema","em","Off"),("near","nr",3.5),("gap","gp",False)]}
     final_v = {k: st.session_state.get(f"{k}_{uch}", saved_v.get(k, dv)) for k, dv in [("tfv","All Timeframes"),("zf","All"),("cf","All"),("sf","All")]}
-    final_cols = st.session_state.get(f"dc_{uch}", u_data.get("ds_cols", ALL_DS_COLS)) or ["Stock"]
-    st.session_state["profiles"][uch] = {"stocks": ", ".join(cwl), "tfs": final_tfs, "g": final_g, "v": final_v, "ds_cols": final_cols, "h_cols": hide_c_cols}
+    final_cols = list(st.session_state.get(f"dc_{uch}", u_data.get("ds_cols", ALL_DS_COLS))) or ["Stock"]
+
+    new_prof = {"stocks": ", ".join(cwl), "tfs": final_tfs, "g": final_g, "v": final_v, "ds_cols": final_cols, "h_cols": list(hide_c_cols)}
+    st.session_state["profiles"][uch] = new_prof
+
     try:
-        with open(CFG_FILE, "w", encoding="utf-8") as f: json.dump(st.session_state["profiles"], f)
+        with open(CFG_FILE, "w", encoding="utf-8") as f:
+            json.dump(st.session_state["profiles"], f)
     except Exception: pass
     try:
         comp = zlib.compress(json.dumps(st.session_state["profiles"], separators=(",", ":")).encode("utf-8"))
@@ -117,4 +130,4 @@ def candle_df(dmap, cd, cw, cm):
             rows.append({"Stock": sym, "Chart": "https://dhan.co", "Price": cmp, "Today %": round((cmp - prev) / prev * 100, 2), "Vol(x)": round(float(df["Volume"].iloc[-1]) / va, 2) if va > 0 else 0.0, "52W High%": round((cmp - h1y) / h1y * 100, 2), f"Last {cd}D%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cd)])) / float(c.iloc[-1 - min(len(c) - 1, cd)]) * 100, 2), f"Last {cw}W%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cw * 5)])) / float(c.iloc[-1 - min(len(c) - 1, cw * 5)]) * 100, 2), f"Last {cm}M%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cm * 21)])) / float(c.iloc[-1 - min(len(c) - 1, cm * 21)]) * 100, 2), "W0%": wv[0], "W-1%": wv[1], "W-2%": wv[2], "W-3%": wv[3], "W-4%": wv[4], "W-5%": wv[5], "W-6%": wv[6], "M0%": mv[0], "M-1%": mv[1], "M-2%": mv[2], "M-3%": mv[3], "M-4%": mv[4], "M-5%": mv[5], "M-6%": mv[6], "HY0 (6M)%": hv[0], "HY-1%": hv[1], "HY-2%": hv[2], "Y0 (1Y)%": yv[0], "Y-1%": yv[1], "Y-2%": yv[2], "Y-3%": yv[3]})
         except Exception: continue
     return pd.DataFrame(rows)
-    
+        
