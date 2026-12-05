@@ -29,6 +29,41 @@ else:
 with st.spinner(f"Loading 5Y EOD data for {len(tks)} stocks..."): dmap = get_hist(tuple(tks))
 if not dmap: st.warning("No data loaded."); st.stop()
 
+def style_ds_cells(row):
+    styles = []
+    for col in row.index:
+        val = row[col]
+        bg = ""
+        if col == "Zone":
+            bg = "background-color: rgba(0, 200, 83, 0.24);" if "DEMAND" in str(val) else "background-color: rgba(255, 82, 82, 0.24);"
+        elif col == "Status":
+            if "IN ZONE" in str(val): bg = "background-color: rgba(255, 179, 0, 0.30);"
+            elif "NEAR ZONE" in str(val): bg = "background-color: rgba(255, 213, 79, 0.18);"
+            elif "FRESH" in str(val): bg = "background-color: rgba(38, 166, 154, 0.22);"
+        elif col == "Aligned TFs":
+            if "(3 TF)" in str(val) or "(4 TF)" in str(val) or "(5 TF)" in str(val) or "(6 TF)" in str(val):
+                bg = "background-color: rgba(156, 39, 176, 0.28);"
+            elif "(2 TF)" in str(val):
+                bg = "background-color: rgba(171, 71, 188, 0.16);"
+        elif col == "Score":
+            if "A+" in str(val): bg = "background-color: rgba(46, 125, 50, 0.28);"
+            elif "(A)" in str(val): bg = "background-color: rgba(102, 187, 106, 0.16);"
+        elif col == "Dist %":
+            if abs(float(val)) <= 1.5: bg = "background-color: rgba(255, 193, 7, 0.24);"
+            elif abs(float(val)) <= 3.0: bg = "background-color: rgba(255, 224, 130, 0.12);"
+        elif col == "Risk %":
+            if float(val) <= 3.0: bg = "background-color: rgba(76, 175, 80, 0.18);"
+            elif float(val) > 6.0: bg = "background-color: rgba(239, 83, 80, 0.18);"
+        elif col == "Leg Move %":
+            v_num = float(val)
+            if v_num > 15.0: bg = "background-color: rgba(21, 101, 192, 0.45);"
+            elif v_num > 10.0: bg = "background-color: rgba(41, 182, 246, 0.30);"
+            else: bg = "background-color: rgba(179, 229, 252, 0.14);"
+        elif col in ["Origin", "Leg-Out"] and ("Break" in str(val) or "GAP" in str(val)):
+            bg = "background-color: rgba(0, 188, 212, 0.20);"
+        styles.append(bg)
+    return styles
+
 if sec == "🎯 Demand & Supply Scanner":
     st.subheader("🎯 Institutional Demand & Supply Engine (1Y + 6M + 3M + 1M + 1W + 1D)")
     with st.expander("🎛️ Zone Quality Controls", expanded=True):
@@ -53,7 +88,7 @@ if sec == "🎯 Demand & Supply Scanner":
     elif sf=="A & A+ (7-10/10)": df_ds = df_ds[df_ds["_sc"]>=7]
     df_ds = df_ds.sort_values(["_p","_ad","_tfc","_sc"], ascending=[True,True,False,False])
     dcols = ["Stock","Chart","Zone","TF","Aligned TFs","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
-    sty = df_ds[dcols].style.apply(lambda r: ["background-color: rgba(0,200,83,0.16)"]*len(r) if "DEMAND" in str(r["Zone"]) else ["background-color: rgba(255,82,82,0.16)"]*len(r), axis=1).format({"CMP":"{:.2f}","Proximal":"{:.2f}","Distal":"{:.2f}","Dist %":"{:.2f}","Risk %":"{:.2f}","Leg Move %":"{:.2f}","Leg Pts":"{:.2f}","Vol(x)":"{:.2f}"})
+    sty = df_ds[dcols].style.apply(style_ds_cells, axis=1).format({"CMP":"{:.2f}","Proximal":"{:.2f}","Distal":"{:.2f}","Dist %":"{:.2f}","Risk %":"{:.2f}","Leg Move %":"{:.2f}","Leg Pts":"{:.2f}","Vol(x)":"{:.2f}"})
     st.dataframe(sty, use_container_width=True, height=580, column_config={"Chart":st.column_config.LinkColumn("Chart",display_text="📈 Dext")})
     st.stop()
 
