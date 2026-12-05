@@ -7,9 +7,8 @@ import os
 import re
 import json
 import base64
-import time
+import zlib
 
-REPO = "jaykhatik79-hue/JAY-S_SCANNER"
 CFG_FILE = "user_profiles.json"
 
 def clean_syms(txt):
@@ -68,55 +67,34 @@ def default_profiles():
 
 def load_cloud_profiles():
     try:
-        tok = st.secrets.get("GITHUB_TOKEN", "")
-        if tok:
-            r = requests.get(
-                f"https://github.com{REPO}/contents/{CFG_FILE}",
-                headers={"Authorization": f"token {tok}"},
-                timeout=10
-            )
-            if r.status_code == 200:
-                data = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
-                if data:
-                    return data
+        qp = st.query_params.get("cfg", "")
+        if qp:
+            raw = zlib.decompress(base64.urlsafe_b64decode(qp.encode("utf-8"))).decode("utf-8")
+            data = json.loads(raw)
+            if data:
+                return data
     except Exception:
         pass
+    if os.path.exists(CFG_FILE):
+        try:
+            with open(CFG_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
     return default_profiles()
 
 def save_cloud_profiles(profiles_dict):
     try:
-        tok = st.secrets.get("GITHUB_TOKEN", "")
-        if not tok:
-            return False, "GITHUB_TOKEN missing in Secrets"
-        url = f"https://github.com{REPO}/contents/{CFG_FILE}"
-        headers = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
-        sha = None
-        for _ in range(2):
-            try:
-                r_get = requests.get(url, headers=headers, timeout=10)
-                if r_get.status_code == 200:
-                    sha = r_get.json().get("sha")
-                break
-            except Exception:
-                time.sleep(1)
-
-        encoded = base64.b64encode(json.dumps(profiles_dict, indent=2).encode("utf-8")).decode("utf-8")
-        payload = {"message": "Save user profile", "content": encoded}
-        if sha:
-            payload["sha"] = sha
-
-        for _ in range(2):
-            try:
-                r_put = requests.put(url, headers=headers, json=payload, timeout=12)
-                if r_put.status_code in:
-                    return True, "Saved"
-                return False, f"Status {r_put.status_code}"
-            except Exception as e:
-                err_msg = str(e)
-                time.sleep(1)
-        return False, f"Network retry failed: {err_msg}"
-    except Exception as ex:
-        return False, str(ex)
+        with open(CFG_FILE, "w", encoding="utf-8") as f:
+            json.dump(profiles_dict, f, indent=2)
+    except Exception:
+        pass
+    try:
+        comp = zlib.compress(json.dumps(profiles_dict, separators=(",", ":")).encode("utf-8"))
+        st.query_params["cfg"] = base64.urlsafe_b64encode(comp).decode("utf-8")
+    except Exception:
+        pass
+    return True, "Saved"
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def get_hist(tickers):
