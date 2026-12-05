@@ -1,16 +1,26 @@
 def style_ds_cells(row):
+    tf_colors = {
+        "1D": "background-color: rgba(255, 255, 255, 0.22);",
+        "1W": "background-color: rgba(253, 216, 53, 0.30);",
+        "1M": "background-color: rgba(67, 160, 71, 0.30);",
+        "3M": "background-color: rgba(41, 182, 246, 0.30);",
+        "6M": "background-color: rgba(25, 118, 210, 0.38);",
+        "1Y": "background-color: rgba(142, 36, 170, 0.35);"
+    }
     styles = []
     for col in row.index:
         val, bg = row[col], ""
         if col == "Zone":
             bg = "background-color: rgba(0, 200, 83, 0.24);" if "DEMAND" in str(val) else "background-color: rgba(255, 82, 82, 0.24);"
+        elif col == "TF":
+            bg = tf_colors.get(str(val).strip(), "")
         elif col == "Status":
             if "IN ZONE" in str(val): bg = "background-color: rgba(255, 179, 0, 0.30);"
             elif "NEAR ZONE" in str(val): bg = "background-color: rgba(255, 213, 79, 0.18);"
             elif "FRESH" in str(val): bg = "background-color: rgba(38, 166, 154, 0.22);"
-        elif col == "Aligned TFs":
-            if any(x in str(val) for x in ["(3 TF)", "(4 TF)", "(5 TF)", "(6 TF)"]): bg = "background-color: rgba(156, 39, 176, 0.28);"
-            elif "(2 TF)" in str(val): bg = "background-color: rgba(171, 71, 188, 0.16);"
+        elif col == "All Nearest Zones":
+            if str(val).count("|") >= 2: bg = "background-color: rgba(142, 36, 170, 0.24);"
+            elif str(val).count("|") == 1: bg = "background-color: rgba(41, 182, 246, 0.16);"
         elif col == "Score":
             if "A+" in str(val): bg = "background-color: rgba(46, 125, 50, 0.28);"
             elif "(A)" in str(val): bg = "background-color: rgba(102, 187, 106, 0.16);"
@@ -29,4 +39,4 @@ def style_ds_cells(row):
             bg = "background-color: rgba(0, 188, 212, 0.20);"
         styles.append(bg)
     return styles
-  
+    
