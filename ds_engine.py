@@ -110,4 +110,4 @@ def scan_all_tf(data_map, cfg):
             z["_tfc"] = len(al)
             all_z.append(z)
     return pd.DataFrame(all_z) if all_z else pd.DataFrame()
-                
+    
