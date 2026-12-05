@@ -8,6 +8,7 @@ import re
 import json
 import base64
 import zlib
+import time
 
 CFG_FILE = "user_profiles.json"
 
@@ -101,7 +102,16 @@ def get_hist(tickers):
     t_list, dmap = list(tickers), {}
     for i in range(0, len(t_list), 100):
         b = t_list[i:i + 100]
-        raw = yf.download(b, period="max", interval="1d", group_by="ticker", progress=False, threads=True)
+        raw = None
+        for _ in range(3):
+            try:
+                raw = yf.download(b, period="max", interval="1d", group_by="ticker", progress=False, threads=True)
+                if raw is not None and not raw.empty:
+                    break
+            except Exception:
+                time.sleep(1.5)
+        if raw is None or raw.empty:
+            continue
         for t in b:
             try:
                 df = raw.copy() if len(b) == 1 else raw[t].copy()
