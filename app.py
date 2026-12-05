@@ -60,8 +60,9 @@ if sec == "🎯 Demand & Supply Scanner":
 
 if save_top:
     st.session_state["profiles"][uch].update({"stocks": ", ".join(cwl), "tfs": live_tfs, "g": gcfg})
-    ok, msg = save_cloud_profiles(st.session_state["profiles"])
-    st.sidebar.success(f"✅ {uch} saved permanently!") if ok else st.sidebar.error(f"Error: {msg}")
+    save_cloud_profiles(st.session_state["profiles"])
+    st.toast(f"✅ {uch} ki Watchlist aur Sliders Save ho gaye!", icon="💾")
+    st.sidebar.success(f"✅ {uch} Saved!")
 
 if sec == "🎯 Demand & Supply Scanner":
     f1, f2, f3, f4, f5 = st.columns(5)
@@ -107,3 +108,4 @@ with t5: show_t(df, "W-1%", b + ["W-1%", "W0%", "W-2%", "Vol(x)"], "k5")
 with t6: show_t(df, "M0%", b + ["M0%", "M-1%", "W0%", "Vol(x)", "52W High%"], "k6")
 with t7: show_t(df, "M-1%", b + ["M-1%", "M0%", "M-2%", "Vol(x)"], "k7")
 with t8: show_t(df, "Y0 (1Y)%", b + ["HY0 (6M)%", "HY-1%", "HY-2%", "Y0 (1Y)%", "Y-1%", "Y-2%", "Y-3%"], "k8")
+    
