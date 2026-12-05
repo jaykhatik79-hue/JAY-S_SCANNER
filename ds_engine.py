@@ -69,7 +69,7 @@ def extract_tf_zones(raw_df, sym, tf_short, rule, cfg):
                     sc = min(10, 5 + (2 if not tch else 0) + (1 if mult>=2.5 or gap else 0) + (1 if vol_r>=1.8 else 0) + (1 if b_len<=2 and rp<=4 else 0))
                     inz = dist <= cmp <= prox
                     st = "🔥 IN ZONE" if inz else ("⚡ NEAR ZONE" if dp <= cfg["near"] else ("🚀 FRESH LEG-OUT" if lo_e >= len(df)-2 else "Active"))
-                    found.append({"Stock":sym,"Chart":f"https://dhan.co{sym}","TF":tf_short,"Zone":"🟢 DEMAND","Pattern":f"{'RBR' if legin_bull else 'DBR'} ({b_len}B/{cfg['lo_cnt']}L)","Status":st,"Score":f"{sc}/10 ({'A+' if sc>=9 else ('A' if sc>=7 else 'B')})","CMP":round(cmp,2),"Proximal":prox,"Distal":dist,"Dist %":dp,"Risk %":rp,"Leg Move %":lo_pct,"Leg Pts":lo_pts,"Origin":"🏆 Breakout" if c[lo_e]>sw_hi else "Swing","Leg-Out":"⚡ GAP" if gap else f"{mult}x","Vol(x)":vol_r,"_p":0 if inz else (1 if dp<=cfg["near"] else 2),"_ad":abs(dp),"_sc":sc})
+                    found.append({"Stock":sym,"Chart":"https://dhan.co","TF":tf_short,"Zone":"🟢 DEMAND","Pattern":f"{'RBR' if legin_bull else 'DBR'} ({b_len}B/{cfg['lo_cnt']}L)","Status":st,"Score":f"{sc}/10 ({'A+' if sc>=9 else ('A' if sc>=7 else 'B')})","CMP":round(cmp,2),"Proximal":prox,"Distal":dist,"Dist %":dp,"Risk %":rp,"Leg Move %":lo_pct,"Leg Pts":lo_pts,"Origin":"🏆 Breakout" if c[lo_e]>sw_hi else "Swing","Leg-Out":"⚡ GAP" if gap else f"{mult}x","Vol(x)":vol_r,"_p":0 if inz else (1 if dp<=cfg["near"] else 2),"_ad":abs(dp),"_sc":sc})
 
                 elif bear and c[lo_e] < bl:
                     gap = o[lo_s] < bl
@@ -88,7 +88,7 @@ def extract_tf_zones(raw_df, sym, tf_short, rule, cfg):
                     sc = min(10, 5 + (2 if not tch else 0) + (1 if mult>=2.5 or gap else 0) + (1 if vol_r>=1.8 else 0) + (1 if b_len<=2 and rp<=4 else 0))
                     inz = prox <= cmp <= dist
                     st = "🔥 IN ZONE" if inz else ("⚡ NEAR ZONE" if dp <= cfg["near"] else ("🔻 FRESH LEG-OUT" if lo_e >= len(df)-2 else "Active"))
-                    found.append({"Stock":sym,"Chart":f"https://dhan.co{sym}","TF":tf_short,"Zone":"🔴 SUPPLY","Pattern":f"{'RBD' if legin_bull else 'DBD'} ({b_len}B/{cfg['lo_cnt']}L)","Status":st,"Score":f"{sc}/10 ({'A+' if sc>=9 else ('A' if sc>=7 else 'B')})","CMP":round(cmp,2),"Proximal":prox,"Distal":dist,"Dist %":dp,"Risk %":rp,"Leg Move %":lo_pct,"Leg Pts":lo_pts,"Origin":"🏆 Breakdown" if c[lo_e]<sw_lo else "Swing","Leg-Out":"⚡ GAP" if gap else f"{mult}x","Vol(x)":vol_r,"_p":0 if inz else (1 if dp<=cfg["near"] else 2),"_ad":abs(dp),"_sc":sc})
+                    found.append({"Stock":sym,"Chart":"https://dhan.co","TF":tf_short,"Zone":"🔴 SUPPLY","Pattern":f"{'RBD' if legin_bull else 'DBD'} ({b_len}B/{cfg['lo_cnt']}L)","Status":st,"Score":f"{sc}/10 ({'A+' if sc>=9 else ('A' if sc>=7 else 'B')})","CMP":round(cmp,2),"Proximal":prox,"Distal":dist,"Dist %":dp,"Risk %":rp,"Leg Move %":lo_pct,"Leg Pts":lo_pts,"Origin":"🏆 Breakdown" if c[lo_e]<sw_lo else "Swing","Leg-Out":"⚡ GAP" if gap else f"{mult}x","Vol(x)":vol_r,"_p":0 if inz else (1 if dp<=cfg["near"] else 2),"_ad":abs(dp),"_sc":sc})
     except Exception:
         pass
     return found
