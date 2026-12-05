@@ -2,10 +2,17 @@ def get_move_bg(val):
     v = float(val)
     if v == 0:
         return ""
-    alpha = min(0.55, 0.14 + (abs(v) / 6.0) * 0.41)
+    av = abs(v)
     if v > 0:
-        return f"background-color: rgba(0, 200, 83, {alpha:.2f});"
-    return f"background-color: rgba(255, 50, 50, {alpha:.2f});"
+        if av >= 5.0: return "background-color: #0b4f26; color: #ffffff;"   # Deep Dark Green (Badi Move)
+        elif av >= 2.5: return "background-color: #147a3d; color: #ffffff;" # Medium Deep Green
+        elif av >= 1.0: return "background-color: #26a65b; color: #ffffff;" # Soft Green
+        else: return "background-color: #6bd496; color: #000000;"           # Light Green (Chhoti Move)
+    else:
+        if av >= 5.0: return "background-color: #6e0d0d; color: #ffffff;"   # Deep Dark Red (Badi Move)
+        elif av >= 2.5: return "background-color: #a61c1c; color: #ffffff;" # Medium Deep Red
+        elif av >= 1.0: return "background-color: #d93838; color: #ffffff;" # Soft Red
+        else: return "background-color: #f28b82; color: #000000;"           # Light Red (Chhoti Move)
 
 def style_ds_cells(row):
     tf_colors = {
