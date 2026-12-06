@@ -59,11 +59,7 @@ def default_profiles():
         "Friend 4": "LT, SIEMENS, ABB, CUMMINSIND, BHEL",
         "Friend 5": "BHARTIARTL, TITAN, ASIANPAINT, ULTRACEMCO, NESTLEIND"
     }
-    out = {}
-    for u, s in seeds.items():
-        wls = {w: make_wl_entry(s if w == "Watchlist 1" else "") for w in WL_NAMES}
-        out[u] = {"wls": wls}
-    return out
+    return {u: {"wls": {w: make_wl_entry(s if w == "Watchlist 1" else "") for w in WL_NAMES}} for u, s in seeds.items()}
 
 def load_cloud_profiles():
     data = None
