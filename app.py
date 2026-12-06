@@ -1,42 +1,44 @@
 import streamlit as st
 from ds_engine import scan_all_tf
 from ui_styles import style_ds_cells, get_move_bg
-from data_loader import ALL_DS_COLS, clean_syms, get_n500, default_tf_cfgs, load_cloud_profiles, save_user_state, get_hist, candle_df
+from data_loader import ALL_DS_COLS, WL_NAMES, clean_syms, get_n500, default_tf_cfgs, default_wb, load_cloud_profiles, save_user_state, get_hist, candle_df
 
 st.set_page_config(page_title="JAY'S BOOSTER", page_icon="🚀", layout="wide")
 st.title("🚀 JAY'S BOOSTER — STOCK RESEARCH SCANNER")
-st.caption("300+ Multi-User EOD Scanner | Custom Price-% Demand & Supply Sliders + Permanent Save")
+st.caption("10 Personal Watchlists + 5 Friends | Multi-TF 0..-6 Candles + White-Box Filter + D&S Engine")
 
-if "profiles" not in st.session_state:
-    st.session_state["profiles"] = load_cloud_profiles()
+if "profiles" not in st.session_state: st.session_state["profiles"] = load_cloud_profiles()
 n500, profs = get_n500(), st.session_state["profiles"]
 
 with st.sidebar:
     b1, b2 = st.columns(2)
-    if b1.button("🔄 Refresh", use_container_width=True):
-        st.cache_data.clear()
-        st.rerun()
+    if b1.button("🔄 Refresh", use_container_width=True): st.cache_data.clear(); st.rerun()
     save_top = b2.button("💾 Save", use_container_width=True)
-    uch = st.selectbox("👤 Select User Profile:", list(profs.keys()))
-    u_data = profs[uch]
-    cwl = clean_syms(st.text_area("Watchlist Stocks (300+):", u_data.get("stocks", ""), height=110))
+    uch = st.selectbox("👤 User Profile:", list(profs.keys()))
+    wch = st.selectbox("📋 Watchlist (1 to 10):", WL_NAMES)
+    k_id = f"{uch}_{wch}"
+    u_data = profs[uch]["wls"][wch]
+    cwl = clean_syms(st.text_area(f"{uch} - {wch} (300+):", u_data.get("stocks", ""), height=100))
     st.caption(f"Unique stocks: **{len(cwl)}**")
     wl = [f"{s}.NS" for s in cwl]
+    saved_wb = u_data.get("wb", default_wb())
+    with st.expander("⬜ White Box Limit % (Sideways)", expanded=False):
+        wb_cfg = {k: st.slider(f"{k} White < %:", 0.0, 50.0, float(saved_wb.get(k, dv)), 0.5, key=f"wb_{k}_{k_id}") for k, dv in default_wb().items()}
     cd, cw, cm = st.slider("Compare Days", 2, 15, 3), st.slider("Compare Weeks", 1, 12, 2), st.slider("Compare Months", 1, 12, 3)
     flt = st.selectbox("Streak Filter:", ["All", "3W Green (W0,W-1,W-2 > 0)", "2M Green (M0,M-1 > 0)", "Vol Spike >= 1.5x"])
-    hide_c_cols = st.multiselect("🙈 Hide Candle Columns:", ["Chart", "Vol(x)", "52W High%", "W-4%", "W-5%", "W-6%", "M-4%", "M-5%", "M-6%", "HY-1%", "HY-2%", "Y-2%", "Y-3%"], default=u_data.get("h_cols", []), key=f"hc_{uch}")
+    hide_c_cols = st.multiselect("🙈 Hide Columns:", ["Chart", "Vol(x)", "52W High%", "-4%", "-5%", "-6%"], default=u_data.get("h_cols", []), key=f"hc_{k_id}")
 
-sec = st.radio("📂 Section:", [f"⭐ {uch} ({len(wl)})", "🏢 Nifty 500", "🎯 Demand & Supply Scanner"], horizontal=True)
+sec = st.radio("📂 Section:", [f"⭐ {uch} • {wch} ({len(wl)})", "🏢 Nifty 500", "🎯 Demand & Supply Scanner"], horizontal=True)
 if sec == "🎯 Demand & Supply Scanner":
-    src = st.radio("Scan On:", [f"My Watchlist ({len(wl)})", "Nifty 500"], horizontal=True)
-    tks = wl if src.startswith("My Watchlist") else n500["Ticker"].tolist()
+    src = st.radio("Scan On:", [f"{wch} ({len(wl)})", "Nifty 500"], horizontal=True)
+    tks = wl if src.startswith(wch) else n500["Ticker"].tolist()
 elif sec.startswith("⭐"): tks = wl
 else:
     sch = st.selectbox("Sector:", ["All"] + sorted(n500["Industry"].dropna().unique().tolist()))
     tks = n500["Ticker"].tolist() if sch == "All" else n500[n500["Industry"] == sch]["Ticker"].tolist()
 
-with st.spinner(f"Loading full historical data for {len(tks)} stocks..."): dmap = get_hist(tuple(tks))
-if not dmap: st.warning("No data loaded."); st.stop()
+with st.spinner(f"Loading historical data for {len(tks)} stocks..."): dmap = get_hist(tuple(tks))
+if not dmap: st.warning("No stocks loaded in this watchlist. Paste symbols in sidebar."); st.stop()
 
 saved_g, saved_tfs = u_data.get("g", {}), u_data.get("tfs", default_tf_cfgs())
 saved_v = u_data.get("v", {"tfv": "All Timeframes", "zf": "All", "cf": "All", "sf": "All"})
@@ -51,38 +53,21 @@ if sec == "🎯 Demand & Supply Scanner":
             with tab:
                 d = saved_tfs.get(tk, default_tf_cfgs()[tk])
                 c1, c2, c3, c4 = st.columns(4)
-                live_tfs[tk] = {
-                    "legin": c1.slider(f"{tk} Min Leg-In (%):", 0.5, 40.0, float(d["legin"]), 0.5, key=f"li_{uch}_{tk}"),
-                    "b_rng": c2.slider(f"{tk} Max Base Rng (%):", 0.5, 25.0, float(d["b_rng"]), 0.5, key=f"br_{uch}_{tk}"),
-                    "b_body": c3.slider(f"{tk} Max Base Body (%):", 30, 80, int(d["b_body"]), 5, key=f"bb_{uch}_{tk}"),
-                    "legout": c4.slider(f"{tk} Min Leg-Out (%):", 1.0, 80.0, float(d["legout"]), 1.0, key=f"lo_{uch}_{tk}"),
-                    "max_z": 1
-                }
+                live_tfs[tk] = {"legin": c1.slider(f"{tk} Min Leg-In (%):", 0.5, 40.0, float(d["legin"]), 0.5, key=f"li_{k_id}_{tk}"), "b_rng": c2.slider(f"{tk} Max Base Rng (%):", 0.5, 25.0, float(d["b_rng"]), 0.5, key=f"br_{k_id}_{tk}"), "b_body": c3.slider(f"{tk} Max Base Body (%):", 30, 80, int(d["b_body"]), 5, key=f"bb_{k_id}_{tk}"), "legout": c4.slider(f"{tk} Min Leg-Out (%):", 1.0, 80.0, float(d["legout"]), 1.0, key=f"lo_{k_id}_{tk}"), "max_z": 1}
         g1, g2, g3, g4, g5, g6 = st.columns(6)
         fresh_opts, ema_opts = ["100% Untested", "Allow Tested"], ["Off", "Above 20 EMA", "Above 50 EMA"]
-        gcfg = {
-            "max_b": g1.slider("Max Base:", 1, 4, int(saved_g.get("max_b", 3)), key=f"mb_{uch}"),
-            "min_vol": g2.slider("Min Vol(x):", 0.5, 3.0, float(saved_g.get("min_vol", 1.0)), 0.1, key=f"mv_{uch}"),
-            "fresh": g3.selectbox("Freshness:", fresh_opts, index=fresh_opts.index(saved_g.get("fresh", "100% Untested")), key=f"fr_{uch}"),
-            "ema": g4.selectbox("EMA:", ema_opts, index=ema_opts.index(saved_g.get("ema", "Off")), key=f"em_{uch}"),
-            "near": g5.slider("Near Alert%:", 1.0, 10.0, float(saved_g.get("near", 3.5)), 0.5, key=f"nr_{uch}"),
-            "gap": g6.checkbox("⚡ Gap Only", value=bool(saved_g.get("gap", False)), key=f"gp_{uch}")
-        }
-        dcols = st.multiselect("📋 Columns Show & Order:", ALL_DS_COLS, default=saved_cols, key=f"dc_{uch}") or ["Stock"]
+        gcfg = {"max_b": g1.slider("Max Base:", 1, 4, int(saved_g.get("max_b", 3)), key=f"mb_{k_id}"), "min_vol": g2.slider("Min Vol(x):", 0.5, 3.0, float(saved_g.get("min_vol", 1.0)), 0.1, key=f"mv_{k_id}"), "fresh": g3.selectbox("Freshness:", fresh_opts, index=fresh_opts.index(saved_g.get("fresh", "100% Untested")), key=f"fr_{k_id}"), "ema": g4.selectbox("EMA:", ema_opts, index=ema_opts.index(saved_g.get("ema", "Off")), key=f"em_{k_id}"), "near": g5.slider("Near Alert%:", 1.0, 10.0, float(saved_g.get("near", 3.5)), 0.5, key=f"nr_{k_id}"), "gap": g6.checkbox("⚡ Gap Only", value=bool(saved_g.get("gap", False)), key=f"gp_{k_id}")}
+        dcols = st.multiselect("📋 Columns Show & Order:", ALL_DS_COLS, default=saved_cols, key=f"dc_{k_id}") or ["Stock"]
 
     f1, f2, f3, f4, f5 = st.columns(5)
     tf_opts, z_opts, c_opts, s_opts = ["All Timeframes", "1Y", "6M", "3M", "1M", "1W", "1D"], ["All", "🟢 DEMAND", "🔴 SUPPLY"], ["All", "🌟 2+ TFs Active", "🔥 3 TFs Active"], ["All", "A+ (9-10/10)", "A & A+ (7-10/10)"]
-    tfv = f1.selectbox("View TF:", tf_opts, index=tf_opts.index(saved_v.get("tfv", "All Timeframes")), key=f"tfv_{uch}")
-    zf = f2.selectbox("Zone:", z_opts, index=z_opts.index(saved_v.get("zf", "All")), key=f"zf_{uch}")
-    cf = f3.selectbox("Multi-TF:", c_opts, index=c_opts.index(saved_v.get("cf", "All")), key=f"cf_{uch}")
-    sf = f4.selectbox("Score:", s_opts, index=s_opts.index(saved_v.get("sf", "All")), key=f"sf_{uch}")
+    tfv = f1.selectbox("View TF:", tf_opts, index=tf_opts.index(saved_v.get("tfv", "All Timeframes")), key=f"tfv_{k_id}")
+    zf = f2.selectbox("Zone:", z_opts, index=z_opts.index(saved_v.get("zf", "All")), key=f"zf_{k_id}")
+    cf = f3.selectbox("Multi-TF:", c_opts, index=c_opts.index(saved_v.get("cf", "All")), key=f"cf_{k_id}")
+    sf = f4.selectbox("Score:", s_opts, index=s_opts.index(saved_v.get("sf", "All")), key=f"sf_{k_id}")
 
 if save_top:
-    save_user_state(uch, cwl, hide_c_cols, u_data)
-    st.session_state["just_saved"] = True
-    st.rerun()
-
-if st.session_state.pop("just_saved", False):
+    save_user_state(uch, wch, cwl, hide_c_cols, u_data)
     st.toast("Saved", icon="✅")
 
 if sec == "🎯 Demand & Supply Scanner":
@@ -104,22 +89,21 @@ if flt == "3W Green (W0,W-1,W-2 > 0)": df = df[(df["W0%"] > 0) & (df["W-1%"] > 0
 elif flt == "2M Green (M0,M-1 > 0)": df = df[(df["M0%"] > 0) & (df["M-1%"] > 0)]
 elif flt == "Vol Spike >= 1.5x": df = df[df["Vol(x)"] >= 1.5]
 
-def show_t(data, sc, cols, k):
-    vis_cols = [c for c in cols if c not in hide_c_cols]
+def show_t(data, sc, cols, k, w_lim=0.0):
+    vis_cols = [c for c in cols if c not in hide_c_cols and not any(h in c for h in hide_c_cols if h.startswith("-"))]
     m = st.selectbox("Sort:", ["All", "🚀 Top Gainers", "🔻 Top Losers"], key=k)
     t = data.sort_values(sc, ascending=(m == "🔻 Top Losers"))
     if m != "All": t = t.head(30)
     pcols = [c for c in vis_cols if "%" in c and c != "52W High%"]
-    st.dataframe(t[vis_cols].style.apply(lambda r: [get_move_bg(r[sc]) if c in ["Stock", "Price"] else (get_move_bg(r[c]) if c in pcols else "") for c in r.index], axis=1).format(precision=2), use_container_width=True, height=550, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
+    st.dataframe(t[vis_cols].style.apply(lambda r: [get_move_bg(r[sc], 0.0) if c in ["Stock", "Price"] else (get_move_bg(r[c], w_lim) if c in pcols else "") for c in r.index], axis=1).format(precision=2), use_container_width=True, height=550, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
 
-t1, t2, t3, t4, t5, t6, t7, t8 = st.tabs(["1️⃣ Daily", "2️⃣ Weekly(W0..W-6)", "3️⃣ Monthly(M0..M-6)", "4️⃣ W0 Focus", "5️⃣ W-1 Focus", "6️⃣ M0 Focus", "7️⃣ M-1 Focus", "8️⃣ 6M & Yearly"])
+t1, t2, t3, t4, t5, t6 = st.tabs(["1️⃣ Daily", "2️⃣ Weekly (W0..W-6)", "3️⃣ Monthly (M0..M-6)", "4️⃣ Quarterly (Q0..Q-6)", "5️⃣ Half-Yr (HY0..HY-6)", "6️⃣ Yearly (Y0..Y-6)"])
 b = ["Stock", "Chart", "Price"] + (["Industry"] if "Industry" in df.columns else [])
-with t1: show_t(df, "Today %", b + ["Today %", "Vol(x)", "52W High%", f"Last {cd}D%", f"Last {cw}W%", f"Last {cm}M%"], "k1")
-with t2: show_t(df, "W0%", b + ["W0%", "W-1%", "W-2%", "W-3%", "W-4%", "W-5%", "W-6%"], "k2")
-with t3: show_t(df, "M0%", b + ["M0%", "M-1%", "M-2%", "M-3%", "M-4%", "M-5%", "M-6%"], "k3")
-with t4: show_t(df, "W0%", b + ["W0%", "W-1%", "Today %", "Vol(x)", "52W High%"], "k4")
-with t5: show_t(df, "W-1%", b + ["W-1%", "W0%", "W-2%", "Vol(x)"], "k5")
-with t6: show_t(df, "M0%", b + ["M0%", "M-1%", "W0%", "Vol(x)", "52W High%"], "k6")
-with t7: show_t(df, "M-1%", b + ["M-1%", "M0%", "M-2%", "Vol(x)"], "k7")
-with t8: show_t(df, "Y0 (1Y)%", b + ["HY0 (6M)%", "HY-1%", "HY-2%", "Y0 (1Y)%", "Y-1%", "Y-2%", "Y-3%"], "k8")
+s7 = lambda p: [f"{p}0%"] + [f"{p}-{i}%" for i in range(1, 7)]
+with t1: show_t(df, "Today %", b + ["Today %", "Vol(x)", "52W High%", f"Last {cd}D%", f"Last {cw}W%", f"Last {cm}M%"], "k1", 0.0)
+with t2: show_t(df, "W0%", b + s7("W"), "k2", wb_cfg["W"])
+with t3: show_t(df, "M0%", b + s7("M"), "k3", wb_cfg["M"])
+with t4: show_t(df, "Q0%", b + s7("Q"), "k4", wb_cfg["Q"])
+with t5: show_t(df, "HY0%", b + s7("HY"), "k5", wb_cfg["HY"])
+with t6: show_t(df, "Y0%", b + s7("Y"), "k6", wb_cfg["Y"])
     
