@@ -46,9 +46,12 @@ def default_tf_cfgs():
 def default_wb():
     return {"W": 2.0, "M": 5.0, "Q": 10.0, "HY": 15.0, "Y": 20.0}
 
-def make_wl_entry(stocks_str=""):
+def default_cc():
+    return {"use": False, "stock": "#1e3a5f", "chart": "#0f4c5c", "price": "#2b2d42"}
+
+def make_wl_entry(name="", stocks_str=""):
     gcfg = {"max_b": 3, "min_vol": 1.0, "fresh": "100% Untested", "ema": "Off", "near": 3.5, "gap": False}
-    return {"stocks": stocks_str, "g": gcfg, "tfs": default_tf_cfgs(), "wb": default_wb()}
+    return {"name": name, "stocks": stocks_str, "g": gcfg, "tfs": default_tf_cfgs(), "wb": default_wb(), "cc": default_cc()}
 
 def default_profiles():
     seeds = {
@@ -59,7 +62,7 @@ def default_profiles():
         "Friend 4": "LT, SIEMENS, ABB, CUMMINSIND, BHEL",
         "Friend 5": "BHARTIARTL, TITAN, ASIANPAINT, ULTRACEMCO, NESTLEIND"
     }
-    return {u: {"wls": {w: make_wl_entry(s if w == "Watchlist 1" else "") for w in WL_NAMES}} for u, s in seeds.items()}
+    return {u: {"wls": {w: make_wl_entry(w, s if w == "Watchlist 1" else "") for w in WL_NAMES}} for u, s in seeds.items()}
 
 def load_cloud_profiles():
     data = None
@@ -76,24 +79,28 @@ def load_cloud_profiles():
     base = default_profiles()
     if data:
         for u, uval in data.items():
-            if u not in base: base[u] = {"wls": {w: make_wl_entry() for w in WL_NAMES}}
+            if u not in base: base[u] = {"wls": {w: make_wl_entry(w) for w in WL_NAMES}}
             if "wls" in uval:
-                for w, wval in uval["wls"].items(): base[u]["wls"][w] = wval
+                for w, wval in uval["wls"].items():
+                    base[u]["wls"][w].update(wval)
+                    if not base[u]["wls"][w].get("name"): base[u]["wls"][w]["name"] = w
             elif "stocks" in uval:
                 base[u]["wls"]["Watchlist 1"].update(uval)
     return base
 
-def save_user_state(uch, wch, cwl, hide_c_cols, u_data):
+def save_user_state(uch, wch, custom_name, cwl, hide_c_cols, u_data):
     saved_tfs, saved_g, saved_v = u_data.get("tfs", default_tf_cfgs()), u_data.get("g", {}), u_data.get("v", {})
-    saved_wb = u_data.get("wb", default_wb())
+    saved_wb, saved_cc = u_data.get("wb", default_wb()), u_data.get("cc", default_cc())
     k_id = f"{uch}_{wch}"
     final_tfs = {tk: {"legin": st.session_state.get(f"li_{k_id}_{tk}", saved_tfs[tk]["legin"]), "b_rng": st.session_state.get(f"br_{k_id}_{tk}", saved_tfs[tk]["b_rng"]), "b_body": st.session_state.get(f"bb_{k_id}_{tk}", saved_tfs[tk]["b_body"]), "legout": st.session_state.get(f"lo_{k_id}_{tk}", saved_tfs[tk]["legout"]), "max_z": 1} for tk in ["1Y", "6M", "3M", "1M", "1W", "1D"]}
     final_g = {k: st.session_state.get(f"{p}_{k_id}", saved_g.get(k, dv)) for k, p, dv in [("max_b","mb",3),("min_vol","mv",1.0),("fresh","fr","100% Untested"),("ema","em","Off"),("near","nr",3.5),("gap","gp",False)]}
     final_v = {k: st.session_state.get(f"{k}_{k_id}", saved_v.get(k, dv)) for k, dv in [("tfv","All Timeframes"),("zf","All"),("cf","All"),("sf","All")]}
     final_wb = {k: st.session_state.get(f"wb_{k}_{k_id}", saved_wb.get(k, dv)) for k, dv in default_wb().items()}
+    final_cc = {k: st.session_state.get(f"cc_{k}_{k_id}", saved_cc.get(k, dv)) for k, dv in default_cc().items()}
     final_cols = list(st.session_state.get(f"dc_{k_id}", u_data.get("ds_cols", ALL_DS_COLS))) or ["Stock"]
 
-    st.session_state["profiles"][uch]["wls"][wch] = {"stocks": ", ".join(cwl), "tfs": final_tfs, "g": final_g, "v": final_v, "wb": final_wb, "ds_cols": final_cols, "h_cols": list(hide_c_cols)}
+    clean_nm = custom_name.strip() or wch
+    st.session_state["profiles"][uch]["wls"][wch] = {"name": clean_nm, "stocks": ", ".join(cwl), "tfs": final_tfs, "g": final_g, "v": final_v, "wb": final_wb, "cc": final_cc, "ds_cols": final_cols, "h_cols": list(hide_c_cols)}
     try:
         with open(CFG_FILE, "w", encoding="utf-8") as f: json.dump(st.session_state["profiles"], f, indent=2)
     except Exception: pass
