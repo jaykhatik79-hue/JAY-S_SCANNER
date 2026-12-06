@@ -1,7 +1,7 @@
 import streamlit as st
 from ds_engine import scan_all_tf
 from ui_styles import style_ds_cells, get_move_bg
-from data_loader import ALL_DS_COLS, WL_NAMES, clean_syms, get_n500, default_tf_cfgs, default_wb, load_cloud_profiles, save_user_state, get_hist, candle_df
+from data_loader import ALL_DS_COLS, WL_NAMES, clean_syms, get_n500, default_tf_cfgs, default_wb, default_cc, load_cloud_profiles, save_user_state, get_hist, candle_df
 
 st.set_page_config(page_title="JAY'S BOOSTER", page_icon="🚀", layout="wide")
 st.title("🚀 JAY'S BOOSTER — STOCK RESEARCH SCANNER")
@@ -15,23 +15,30 @@ with st.sidebar:
     if b1.button("🔄 Refresh", use_container_width=True): st.cache_data.clear(); st.rerun()
     save_top = b2.button("💾 Save", use_container_width=True)
     uch = st.selectbox("👤 User Profile:", list(profs.keys()))
-    wch = st.selectbox("📋 Watchlist (1 to 10):", WL_NAMES)
+    wch = st.selectbox("📋 Select Watchlist:", WL_NAMES, format_func=lambda w: f"{w}: {profs[uch]['wls'][w].get('name', w)}" if profs[uch]['wls'][w].get('name', w) != w else w)
     k_id = f"{uch}_{wch}"
     u_data = profs[uch]["wls"][wch]
-    cwl = clean_syms(st.text_area(f"{uch} - {wch} (300+):", u_data.get("stocks", ""), height=100))
+    custom_nm = st.text_input("✏️ Watchlist Name:", u_data.get("name", wch), key=f"nm_{k_id}")
+    cwl = clean_syms(st.text_area(f"{custom_nm} Stocks (300+):", u_data.get("stocks", ""), height=100))
     st.caption(f"Unique stocks: **{len(cwl)}**")
     wl = [f"{s}.NS" for s in cwl]
-    saved_wb = u_data.get("wb", default_wb())
+    saved_wb, saved_cc = u_data.get("wb", default_wb()), u_data.get("cc", default_cc())
+    with st.expander("🎨 Stock / Chart / Price Colors", expanded=False):
+        cc_use = st.checkbox("Enable Custom Colors", value=bool(saved_cc.get("use", False)), key=f"cc_use_{k_id}")
+        c_a, c_b, c_c = st.columns(3)
+        cc_st = c_a.color_picker("Stock", saved_cc.get("stock", "#1e3a5f"), key=f"cc_stock_{k_id}")
+        cc_ch = c_b.color_picker("Chart", saved_cc.get("chart", "#0f4c5c"), key=f"cc_chart_{k_id}")
+        cc_pr = c_c.color_picker("Price", saved_cc.get("price", "#2b2d42"), key=f"cc_price_{k_id}")
     with st.expander("⬜ White Box Limit % (Sideways)", expanded=False):
         wb_cfg = {k: st.slider(f"{k} White < %:", 0.0, 50.0, float(saved_wb.get(k, dv)), 0.5, key=f"wb_{k}_{k_id}") for k, dv in default_wb().items()}
     cd, cw, cm = st.slider("Compare Days", 2, 15, 3), st.slider("Compare Weeks", 1, 12, 2), st.slider("Compare Months", 1, 12, 3)
     flt = st.selectbox("Streak Filter:", ["All", "3W Green (W0,W-1,W-2 > 0)", "2M Green (M0,M-1 > 0)", "Vol Spike >= 1.5x"])
     hide_c_cols = st.multiselect("🙈 Hide Columns:", ["Chart", "Vol(x)", "52W High%", "-4%", "-5%", "-6%"], default=u_data.get("h_cols", []), key=f"hc_{k_id}")
 
-sec = st.radio("📂 Section:", [f"⭐ {uch} • {wch} ({len(wl)})", "🏢 Nifty 500", "🎯 Demand & Supply Scanner"], horizontal=True)
+sec = st.radio("📂 Section:", [f"⭐ {uch} • {custom_nm} ({len(wl)})", "🏢 Nifty 500", "🎯 Demand & Supply Scanner"], horizontal=True)
 if sec == "🎯 Demand & Supply Scanner":
-    src = st.radio("Scan On:", [f"{wch} ({len(wl)})", "Nifty 500"], horizontal=True)
-    tks = wl if src.startswith(wch) else n500["Ticker"].tolist()
+    src = st.radio("Scan On:", [f"{custom_nm} ({len(wl)})", "Nifty 500"], horizontal=True)
+    tks = wl if src.startswith(custom_nm) else n500["Ticker"].tolist()
 elif sec.startswith("⭐"): tks = wl
 else:
     sch = st.selectbox("Sector:", ["All"] + sorted(n500["Industry"].dropna().unique().tolist()))
@@ -67,8 +74,17 @@ if sec == "🎯 Demand & Supply Scanner":
     sf = f4.selectbox("Score:", s_opts, index=s_opts.index(saved_v.get("sf", "All")), key=f"sf_{k_id}")
 
 if save_top:
-    save_user_state(uch, wch, cwl, hide_c_cols, u_data)
+    save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
     st.toast("Saved", icon="✅")
+
+def apply_custom_3(row, base_styles):
+    if not cc_use: return base_styles
+    out = list(base_styles)
+    for idx, col in enumerate(row.index):
+        if col == "Stock": out[idx] = f"background-color: {cc_st};"
+        elif col == "Chart": out[idx] = f"background-color: {cc_ch};"
+        elif col in ["Price", "CMP"]: out[idx] = f"background-color: {cc_pr};"
+    return out
 
 if sec == "🎯 Demand & Supply Scanner":
     df_ds = scan_all_tf(dmap, live_tfs, gcfg, tf_filter=tfv, z_filter=zf)
@@ -80,7 +96,7 @@ if sec == "🎯 Demand & Supply Scanner":
     f5.metric("Unique Stocks", len(df_ds))
     df_ds = df_ds.sort_values(["_p", "_ad", "_tfc", "_sc"], ascending=[True, True, False, False])
     fmt_map = {k: "{:.2f}" for k in ["CMP", "Proximal", "Distal", "Dist %", "Risk %", "Leg Move %", "Leg Pts", "Vol(x)"] if k in dcols}
-    st.dataframe(df_ds[dcols].style.apply(style_ds_cells, axis=1).format(fmt_map), use_container_width=True, height=580, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
+    st.dataframe(df_ds[dcols].style.apply(lambda r: apply_custom_3(r, style_ds_cells(r)), axis=1).format(fmt_map), use_container_width=True, height=580, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
     st.stop()
 
 df = candle_df(dmap, cd, cw, cm)
@@ -95,7 +111,10 @@ def show_t(data, sc, cols, k, w_lim=0.0):
     t = data.sort_values(sc, ascending=(m == "🔻 Top Losers"))
     if m != "All": t = t.head(30)
     pcols = [c for c in vis_cols if "%" in c and c != "52W High%"]
-    st.dataframe(t[vis_cols].style.apply(lambda r: [get_move_bg(r[sc], 0.0) if c in ["Stock", "Price"] else (get_move_bg(r[c], w_lim) if c in pcols else "") for c in r.index], axis=1).format(precision=2), use_container_width=True, height=550, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
+    def row_st(r):
+        b_st = [get_move_bg(r[sc], 0.0) if c in ["Stock", "Price"] else (get_move_bg(r[c], w_lim) if c in pcols else "") for c in r.index]
+        return apply_custom_3(r, b_st)
+    st.dataframe(t[vis_cols].style.apply(row_st, axis=1).format(precision=2), use_container_width=True, height=550, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
 
 t1, t2, t3, t4, t5, t6 = st.tabs(["1️⃣ Daily", "2️⃣ Weekly (W0..W-6)", "3️⃣ Monthly (M0..M-6)", "4️⃣ Quarterly (Q0..Q-6)", "5️⃣ Half-Yr (HY0..HY-6)", "6️⃣ Yearly (Y0..Y-6)"])
 b = ["Stock", "Chart", "Price"] + (["Industry"] if "Industry" in df.columns else [])
