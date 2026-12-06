@@ -1,18 +1,20 @@
-def get_move_bg(val):
+def get_move_bg(val, white_lim=0.0):
     v = float(val)
+    av = abs(v)
+    if white_lim > 0 and av < white_lim:
+        return "background-color: #ffffff; color: #000000;"
     if v == 0:
         return ""
-    av = abs(v)
     if v > 0:
-        if av >= 5.0: return "background-color: #0b4f26; color: #ffffff;"   # Deep Dark Green (Badi Move)
-        elif av >= 2.5: return "background-color: #147a3d; color: #ffffff;" # Medium Deep Green
-        elif av >= 1.0: return "background-color: #26a65b; color: #ffffff;" # Soft Green
-        else: return "background-color: #6bd496; color: #000000;"           # Light Green (Chhoti Move)
+        if av >= 5.0: return "background-color: #0b4f26; color: #ffffff;"
+        elif av >= 2.5: return "background-color: #147a3d; color: #ffffff;"
+        elif av >= 1.0: return "background-color: #26a65b; color: #ffffff;"
+        else: return "background-color: #6bd496; color: #000000;"
     else:
-        if av >= 5.0: return "background-color: #6e0d0d; color: #ffffff;"   # Deep Dark Red (Badi Move)
-        elif av >= 2.5: return "background-color: #a61c1c; color: #ffffff;" # Medium Deep Red
-        elif av >= 1.0: return "background-color: #d93838; color: #ffffff;" # Soft Red
-        else: return "background-color: #f28b82; color: #000000;"           # Light Red (Chhoti Move)
+        if av >= 5.0: return "background-color: #6e0d0d; color: #ffffff;"
+        elif av >= 2.5: return "background-color: #a61c1c; color: #ffffff;"
+        elif av >= 1.0: return "background-color: #d93838; color: #ffffff;"
+        else: return "background-color: #f28b82; color: #000000;"
 
 def style_ds_cells(row):
     tf_colors = {
