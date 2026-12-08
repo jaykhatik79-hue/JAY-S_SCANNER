@@ -67,7 +67,10 @@ if sec == "🎯 D&S Scanner":
 
 if save_top:
     ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
-    st.toast(msg, icon="✅") if ok else st.warning(msg)
+    if ok:
+        st.toast(msg, icon="✅")
+    else:
+        st.warning(msg)
 
 if sec == "🎯 D&S Scanner":
     df_ds = scan_all_tf(dmap, live_tfs, gcfg, tf_filter=tfv, z_filter=zf)
