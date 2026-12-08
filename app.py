@@ -21,7 +21,7 @@ k_id, u_data = f"{uch}_{wch}", profs[uch]["wls"][wch]
 custom_nm = st.sidebar.text_input("✏️ Name:", u_data.get("name", wch), key=f"nm_{k_id}")
 cwl = dl.clean_syms(st.sidebar.text_area(f"{custom_nm} Stocks:", u_data.get("stocks", ""), height=90))
 st.sidebar.caption(f"Unique stocks: **{len(cwl)}**")
-wl = [f"{s}.NS" for s in cwl]
+wl = [dl.to_yf_ticker(s) for s in cwl]
 saved_wb, saved_cc = u_data.get("wb", DEF_WB), u_data.get("cc", DEF_CC)
 
 with st.sidebar.expander("🎨 Custom Colors"):
@@ -82,6 +82,7 @@ if sec == "🎯 D&S Scanner":
     st.stop()
 
 df = dl.candle_df(dmap, cd, cw, cm)
+if df is None or df.empty: st.warning("No valid data loaded for these symbols."); st.stop()
 if "Sector" not in df.columns: df["Sector"], df["Sec Chart"] = "NIFTY", ""
 df["Sector"] = df["Sector"].fillna("NIFTY").astype(str)
 sec_ch = st.selectbox("🏛️ Filter by Real NSE Sector Index:", ["All"] + sorted(df["Sector"].unique().tolist()))
