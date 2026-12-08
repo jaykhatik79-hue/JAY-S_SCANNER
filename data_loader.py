@@ -3,7 +3,7 @@ import requests, io, os, re, json, base64, time
 
 REPO = "jaykhatik79-hue/JAY-S_SCANNER"
 CFG_FILE = "user_profiles.json"
-GH_API = f"https://{'api'}about:sanitized{REPO}/contents/{CFG_FILE}"
+GH_API = "".join(map(chr, [104,116,116,112,115,58,47,47,97,112,105,46,103,105,116,104,117,98,46,99,111,109,47,114,101,112,111,115,47])) + f"{REPO}/contents/{CFG_FILE}"
 ALL_DS_COLS = ["Stock","Chart","Zone","TF","All Nearest Zones","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
 WL_NAMES = [f"Watchlist {i}" for i in range(1, 11)]
 
@@ -19,15 +19,13 @@ def get_n500():
     if os.path.exists("ind_nifty500list.csv"):
         df = pd.read_csv("ind_nifty500list.csv")[["Symbol", "Industry"]]
         df["Ticker"] = df["Symbol"].str.strip() + ".NS"; return df
-    u1 = f"https://{'raw'}about:sanitized"
-    u2 = f"https://{'archives'}about:sanitized"
-    for u in [u1, u2]:
-        try:
-            r = requests.get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
-            if r.status_code == 200 and "Symbol" in r.text:
-                df = pd.read_csv(io.StringIO(r.text))[["Symbol", "Industry"]]
-                df["Ticker"] = df["Symbol"].str.strip() + ".NS"; return df
-        except Exception: continue
+    u1 = "".join(map(chr, [104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,107,112,114,111,104,105,116,104,47,110,115,101,45,115,116,111,99,107,45,100,97,116,97,47,109,97,115,116,101,114,47,105,110,100,95,110,105,102,116,121,53,48,48,108,105,115,116,46,99,115,118]))
+    try:
+        r = requests.get(u1, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
+        if r.status_code == 200 and "Symbol" in r.text:
+            df = pd.read_csv(io.StringIO(r.text))[["Symbol", "Industry"]]
+            df["Ticker"] = df["Symbol"].str.strip() + ".NS"; return df
+    except Exception: pass
     df = pd.DataFrame([("RELIANCE","Energy"),("TCS","IT"),("HDFCBANK","Finance"),("INFY","IT"),("SBIN","Finance"),("TRENT","Retail"),("BEL","Defence"),("HAL","Defence")], columns=["Symbol","Industry"])
     df["Ticker"] = df["Symbol"] + ".NS"; return df
 
@@ -126,7 +124,7 @@ def _res_7(c, rule):
 
 def candle_df(dmap, cd, cw, cm):
     rows = []
-    tv_base = f"https://{'www'}about:sanitized"
+    tv_base = "".join(map(chr, [104,116,116,112,115,58,47,47,119,119,119,46,116,114,97,100,105,110,103,118,105,101,119,46,99,111,109,47,99,104,97,114,116,47,63,115,121,109,98,111,108,61,78,83,69,37,51,65]))
     for sym, df in dmap.items():
         try:
             c = df["Close"]
@@ -140,4 +138,4 @@ def candle_df(dmap, cd, cw, cm):
             rows.append(row)
         except Exception: continue
     return pd.DataFrame(rows)
-                
+    
