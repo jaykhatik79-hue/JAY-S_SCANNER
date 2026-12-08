@@ -32,7 +32,7 @@ with st.sidebar.expander("⬜ White Box %"):
     wb_cfg = {k: st.slider(f"{k}%:", 0.0, 50.0, float(saved_wb.get(k, dv)), 0.5, key=f"wb_{k}_{k_id}") for k, dv in DEF_WB.items()}
 cd, cw, cm = st.sidebar.slider("Days", 2, 15, 3), st.sidebar.slider("Weeks", 1, 12, 2), st.sidebar.slider("Months", 1, 12, 3)
 flt = st.sidebar.selectbox("Filter:", ["All", "3W Green (W0,W-1,W-2 > 0)", "2M Green (M0,M-1 > 0)", "Vol Spike >= 1.5x"])
-hide_c_cols = st.sidebar.multiselect("🙈 Hide:", ["Chart", "Vol(x)", "52W High%", "-4%", "-5%", "-6%", "-7%", "-8%", "-9%", "-10%"], default=u_data.get("h_cols", []), key=f"hc_{k_id}")
+hide_c_cols = st.sidebar.multiselect("🙈 Hide:", ["Chart", "Sector", "Sec Chart", "Vol(x)", "52W High%", "-4%", "-5%", "-6%", "-7%", "-8%", "-9%", "-10%"], default=u_data.get("h_cols", []), key=f"hc_{k_id}")
 with st.sidebar.expander("🛡️ Backup & Restore"):
     st.download_button("📥 Download Backup", json.dumps(st.session_state["profiles"], indent=2), "jays_backup.json", "application/json", use_container_width=True)
     up = st.file_uploader("📤 Upload Backup", type=["json"], key="restore_json")
@@ -44,9 +44,7 @@ if sec == "🎯 D&S Scanner":
     src = st.radio("Scan:", [f"{custom_nm} ({len(wl)})", "Nifty 500"], horizontal=True)
     tks = wl if src.startswith(custom_nm) else n500["Ticker"].tolist()
 elif sec.startswith("⭐"): tks = wl
-else:
-    sch = st.selectbox("Sector:", ["All"] + sorted(n500["Industry"].dropna().unique().tolist()))
-    tks = n500["Ticker"].tolist() if sch == "All" else n500[n500["Industry"] == sch]["Ticker"].tolist()
+else: tks = n500["Ticker"].tolist()
 
 with st.spinner(f"Loading {len(tks)} stocks..."): dmap = dl.get_hist(tuple(tks))
 if not dmap: st.warning("Paste stock symbols in sidebar."); st.stop()
@@ -84,7 +82,8 @@ if sec == "🎯 D&S Scanner":
     st.stop()
 
 df = dl.candle_df(dmap, cd, cw, cm)
-if sec == "🏢 Nifty 500": df = df.merge(n500[["Symbol","Industry"]], left_on="Stock", right_on="Symbol", how="left").drop(columns=["Symbol"])
+sec_ch = st.selectbox("🏛️ Filter by Real NSE Sector Index:", ["All"] + sorted(df["Sector"].dropna().unique().tolist()))
+if sec_ch != "All": df = df[df["Sector"] == sec_ch]
 if flt == "3W Green (W0,W-1,W-2 > 0)": df = df[(df["W0%"]>0)&(df["W-1%"]>0)&(df["W-2%"]>0)]
 elif flt == "2M Green (M0,M-1 > 0)": df = df[(df["M0%"]>0)&(df["M-1%"]>0)]
 elif flt == "Vol Spike >= 1.5x": df = df[df["Vol(x)"]>=1.5]
@@ -94,10 +93,11 @@ def show_t(data, sc, cols, k, w_lim=0.0):
     m = st.selectbox("Sort:", ["All", "🚀 Top Gainers", "🔻 Top Losers"], key=k)
     t = data.sort_values(sc, ascending=(m == "🔻 Top Losers")).head(30 if m != "All" else len(data))
     pc = [c for c in vc if "%" in c and c != "52W High%"]
-    st.dataframe(t[vc].style.apply(lambda r: apply_custom_3(r, [get_move_bg(r[sc],0.0) if c in ["Stock","Price"] else (get_move_bg(r[c],w_lim) if c in pc else "") for c in r.index], cc_use, cc_st, cc_ch, cc_pr), axis=1).format(precision=2), use_container_width=True, height=550, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Chart")})
+    ccfg = {"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Chart"), "Sec Chart": st.column_config.LinkColumn("Sec Chart", display_text="📊 Sector")}
+    st.dataframe(t[vc].style.apply(lambda r: apply_custom_3(r, [get_move_bg(r[sc],0.0) if c in ["Stock","Price"] else (get_move_bg(r[c],w_lim) if c in pc else "") for c in r.index], cc_use, cc_st, cc_ch, cc_pr), axis=1).format(precision=2), use_container_width=True, height=550, column_config=ccfg)
 
 t1, t2, t3, t4, t5, t6 = st.tabs(["1️⃣ Daily (D0..D-10)", "2️⃣ Weekly", "3️⃣ Monthly", "4️⃣ Quarterly", "5️⃣ Half-Yr", "6️⃣ Yearly"])
-b, sn = ["Stock","Chart","Price"] + (["Industry"] if "Industry" in df.columns else []), lambda p, n: [f"{p}0%"] + [f"{p}-{i}%" for i in range(1, n + 1)]
+b, sn = ["Stock","Chart","Sector","Sec Chart","Price"], lambda p, n: [f"{p}0%"] + [f"{p}-{i}%" for i in range(1, n + 1)]
 with t1: show_t(df, "D0%", b + sn("D", 10) + ["Vol(x)","52W High%",f"Last {cd}D%",f"Last {cw}W%",f"Last {cm}M%"], "k1", wb_cfg["D"])
 with t2: show_t(df, "W0%", b + sn("W", 6), "k2", wb_cfg["W"])
 with t3: show_t(df, "M0%", b + sn("M", 6), "k3", wb_cfg["M"])
