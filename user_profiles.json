@@ -198,14 +198,6 @@
       "Watchlist 3": {
         "name": "MY FVRT 2",
         "stocks": "BIOCON, NATIONALUM, SBICARD, FORTIS, ASHOKLEY, CENTRALBK, ASTEC, ASTERDM, WIPRO, PSB, TATAMOTORS, TMPV, IOB, IOC, BANKINDIA, JSWENERGY, APOLLOTYRE, SUZLON, DABUR, NMDC, APOLLO, SONACOMS, BATAINDIA, IDFCFIRSTB, TATAPOWER, BSOFT, RECLTD, ANANTRAJ, UCOBANK, PPLPHARMA, SAIL, HDFCLIFE, BANDHANBNK, CROMPTON, NETWORK18, AWL, PFC, MOTHERSON, RBLBANK, LICHSGFIN, PFOCUS",
-        "g": {
-          "max_b": 3,
-          "min_vol": 1.0,
-          "fresh": "100% Untested",
-          "ema": "Off",
-          "near": 3.5,
-          "gap": false
-        },
         "tfs": {
           "1Y": {
             "legin": 20.0,
@@ -250,25 +242,33 @@
             "max_z": 1
           }
         },
-        "wb": {
-          "D": 1.0,
-          "W": 2.0,
-          "M": 5.0,
-          "Q": 10.0,
-          "HY": 15.0,
-          "Y": 20.0
-        },
-        "cc": {
-          "use": false,
-          "stock": "#1e3a5f",
-          "chart": "#0f4c5c",
-          "price": "#2b2d42"
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
         },
         "v": {
           "tfv": "All Timeframes",
           "zf": "All",
           "cf": "All",
           "sf": "All"
+        },
+        "wb": {
+          "D": 2.0,
+          "W": 3.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": true,
+          "stock": "#1137d2",
+          "chart": "#0f4c5c",
+          "price": "#a224bd"
         },
         "ds_cols": [
           "Stock",
