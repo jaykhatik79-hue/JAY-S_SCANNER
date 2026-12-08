@@ -7,7 +7,7 @@ st.set_page_config(page_title="JAY'S BOOSTER", page_icon="🚀", layout="wide")
 st.title("🚀 JAY'S BOOSTER — STOCK RESEARCH SCANNER")
 ALL_COLS = ["Stock","Chart","Zone","TF","All Nearest Zones","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
 WLS = [f"Watchlist {i}" for i in range(1, 11)]
-DEF_WB, DEF_CC = {"W":2.0,"M":5.0,"Q":10.0,"HY":15.0,"Y":20.0}, {"use":False,"stock":"#1e3a5f","chart":"#0f4c5c","price":"#2b2d42"}
+DEF_WB, DEF_CC = {"D":1.0,"W":2.0,"M":5.0,"Q":10.0,"HY":15.0,"Y":20.0}, {"use":False,"stock":"#1e3a5f","chart":"#0f4c5c","price":"#2b2d42"}
 if "profiles" not in st.session_state: st.session_state["profiles"] = dl.load_cloud_profiles()
 n500, profs = dl.get_n500(), st.session_state["profiles"]
 
@@ -32,7 +32,7 @@ with st.sidebar.expander("⬜ White Box %"):
     wb_cfg = {k: st.slider(f"{k}%:", 0.0, 50.0, float(saved_wb.get(k, dv)), 0.5, key=f"wb_{k}_{k_id}") for k, dv in DEF_WB.items()}
 cd, cw, cm = st.sidebar.slider("Days", 2, 15, 3), st.sidebar.slider("Weeks", 1, 12, 2), st.sidebar.slider("Months", 1, 12, 3)
 flt = st.sidebar.selectbox("Filter:", ["All", "3W Green (W0,W-1,W-2 > 0)", "2M Green (M0,M-1 > 0)", "Vol Spike >= 1.5x"])
-hide_c_cols = st.sidebar.multiselect("🙈 Hide:", ["Chart", "Vol(x)", "52W High%", "-4%", "-5%", "-6%"], default=u_data.get("h_cols", []), key=f"hc_{k_id}")
+hide_c_cols = st.sidebar.multiselect("🙈 Hide:", ["Chart", "Vol(x)", "52W High%", "-4%", "-5%", "-6%", "-7%", "-8%", "-9%", "-10%"], default=u_data.get("h_cols", []), key=f"hc_{k_id}")
 with st.sidebar.expander("🛡️ Backup & Restore"):
     st.download_button("📥 Download Backup", json.dumps(st.session_state["profiles"], indent=2), "jays_backup.json", "application/json", use_container_width=True)
     up = st.file_uploader("📤 Upload Backup", type=["json"], key="restore_json")
@@ -67,10 +67,8 @@ if sec == "🎯 D&S Scanner":
 
 if save_top:
     ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
-    if ok:
-        st.toast(msg, icon="✅")
-    else:
-        st.warning(msg)
+    if ok: st.toast(msg, icon="✅")
+    else: st.warning(msg)
 
 if sec == "🎯 D&S Scanner":
     df_ds = scan_all_tf(dmap, live_tfs, gcfg, tf_filter=tfv, z_filter=zf)
@@ -82,7 +80,7 @@ if sec == "🎯 D&S Scanner":
     f5.metric("Stocks", len(df_ds))
     df_ds = df_ds.sort_values(["_p","_ad","_tfc","_sc"], ascending=[True,True,False,False])
     fmt = {k:"{:.2f}" for k in ["CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Vol(x)"] if k in dcols}
-    st.dataframe(df_ds[dcols].style.apply(lambda r: apply_custom_3(r, style_ds_cells(r), cc_use, cc_st, cc_ch, cc_pr), axis=1).format(fmt), use_container_width=True, height=580, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
+    st.dataframe(df_ds[dcols].style.apply(lambda r: apply_custom_3(r, style_ds_cells(r), cc_use, cc_st, cc_ch, cc_pr), axis=1).format(fmt), use_container_width=True, height=580, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Chart")})
     st.stop()
 
 df = dl.candle_df(dmap, cd, cw, cm)
@@ -96,14 +94,14 @@ def show_t(data, sc, cols, k, w_lim=0.0):
     m = st.selectbox("Sort:", ["All", "🚀 Top Gainers", "🔻 Top Losers"], key=k)
     t = data.sort_values(sc, ascending=(m == "🔻 Top Losers")).head(30 if m != "All" else len(data))
     pc = [c for c in vc if "%" in c and c != "52W High%"]
-    st.dataframe(t[vc].style.apply(lambda r: apply_custom_3(r, [get_move_bg(r[sc],0.0) if c in ["Stock","Price"] else (get_move_bg(r[c],w_lim) if c in pc else "") for c in r.index], cc_use, cc_st, cc_ch, cc_pr), axis=1).format(precision=2), use_container_width=True, height=550, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Dext")})
+    st.dataframe(t[vc].style.apply(lambda r: apply_custom_3(r, [get_move_bg(r[sc],0.0) if c in ["Stock","Price"] else (get_move_bg(r[c],w_lim) if c in pc else "") for c in r.index], cc_use, cc_st, cc_ch, cc_pr), axis=1).format(precision=2), use_container_width=True, height=550, column_config={"Chart": st.column_config.LinkColumn("Chart", display_text="📈 Chart")})
 
-t1, t2, t3, t4, t5, t6 = st.tabs(["1️⃣ Daily", "2️⃣ Weekly", "3️⃣ Monthly", "4️⃣ Quarterly", "5️⃣ Half-Yr", "6️⃣ Yearly"])
-b, s7 = ["Stock","Chart","Price"] + (["Industry"] if "Industry" in df.columns else []), lambda p: [f"{p}0%"] + [f"{p}-{i}%" for i in range(1,7)]
-with t1: show_t(df, "Today %", b + ["Today %","Vol(x)","52W High%",f"Last {cd}D%",f"Last {cw}W%",f"Last {cm}M%"], "k1")
-with t2: show_t(df, "W0%", b + s7("W"), "k2", wb_cfg["W"])
-with t3: show_t(df, "M0%", b + s7("M"), "k3", wb_cfg["M"])
-with t4: show_t(df, "Q0%", b + s7("Q"), "k4", wb_cfg["Q"])
-with t5: show_t(df, "HY0%", b + s7("HY"), "k5", wb_cfg["HY"])
-with t6: show_t(df, "Y0%", b + s7("Y"), "k6", wb_cfg["Y"])
+t1, t2, t3, t4, t5, t6 = st.tabs(["1️⃣ Daily (D0..D-10)", "2️⃣ Weekly", "3️⃣ Monthly", "4️⃣ Quarterly", "5️⃣ Half-Yr", "6️⃣ Yearly"])
+b, sn = ["Stock","Chart","Price"] + (["Industry"] if "Industry" in df.columns else []), lambda p, n: [f"{p}0%"] + [f"{p}-{i}%" for i in range(1, n + 1)]
+with t1: show_t(df, "D0%", b + sn("D", 10) + ["Vol(x)","52W High%",f"Last {cd}D%",f"Last {cw}W%",f"Last {cm}M%"], "k1", wb_cfg["D"])
+with t2: show_t(df, "W0%", b + sn("W", 6), "k2", wb_cfg["W"])
+with t3: show_t(df, "M0%", b + sn("M", 6), "k3", wb_cfg["M"])
+with t4: show_t(df, "Q0%", b + sn("Q", 6), "k4", wb_cfg["Q"])
+with t5: show_t(df, "HY0%", b + sn("HY", 6), "k5", wb_cfg["HY"])
+with t6: show_t(df, "Y0%", b + sn("Y", 6), "k6", wb_cfg["Y"])
     
