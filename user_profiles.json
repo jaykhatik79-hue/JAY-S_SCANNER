@@ -4,6 +4,14 @@
       "Watchlist 1": {
         "name": "INDISES",
         "stocks": "RELIANCE, TCS, HDFCBANK, SBIN, INFY, TRENT, BEL, HAL",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
         "tfs": {
           "1Y": {
             "legin": 20.0,
@@ -48,20 +56,6 @@
             "max_z": 1
           }
         },
-        "g": {
-          "max_b": 3,
-          "min_vol": 1.0,
-          "fresh": "100% Untested",
-          "ema": "Off",
-          "near": 3.5,
-          "gap": false
-        },
-        "v": {
-          "tfv": "All Timeframes",
-          "zf": "All",
-          "cf": "All",
-          "sf": "All"
-        },
         "wb": {
           "D": 1.0,
           "W": 2.0,
@@ -75,6 +69,12 @@
           "stock": "#1e3a5f",
           "chart": "#0f4c5c",
           "price": "#2b2d42"
+        },
+        "v": {
+          "tfv": "All Timeframes",
+          "zf": "All",
+          "cf": "All",
+          "sf": "All"
         },
         "ds_cols": [
           "Stock",
@@ -198,6 +198,14 @@
       "Watchlist 3": {
         "name": "MY FVRT 2",
         "stocks": "BIOCON, NATIONALUM, SBICARD, FORTIS, ASHOKLEY, CENTRALBK, ASTEC, ASTERDM, WIPRO, PSB, TATAMOTORS, TMPV, IOB, IOC, BANKINDIA, JSWENERGY, APOLLOTYRE, SUZLON, DABUR, NMDC, APOLLO, SONACOMS, BATAINDIA, IDFCFIRSTB, TATAPOWER, BSOFT, RECLTD, ANANTRAJ, UCOBANK, PPLPHARMA, SAIL, HDFCLIFE, BANDHANBNK, CROMPTON, NETWORK18, AWL, PFC, MOTHERSON, RBLBANK, LICHSGFIN, PFOCUS",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
         "tfs": {
           "1Y": {
             "legin": 20.0,
@@ -242,20 +250,6 @@
             "max_z": 1
           }
         },
-        "g": {
-          "max_b": 3,
-          "min_vol": 1.0,
-          "fresh": "100% Untested",
-          "ema": "Off",
-          "near": 3.5,
-          "gap": false
-        },
-        "v": {
-          "tfv": "All Timeframes",
-          "zf": "All",
-          "cf": "All",
-          "sf": "All"
-        },
         "wb": {
           "D": 1.0,
           "W": 2.0,
@@ -269,6 +263,12 @@
           "stock": "#1e3a5f",
           "chart": "#0f4c5c",
           "price": "#2b2d42"
+        },
+        "v": {
+          "tfv": "All Timeframes",
+          "zf": "All",
+          "cf": "All",
+          "sf": "All"
         },
         "ds_cols": [
           "Stock",
@@ -364,6 +364,14 @@
       "Watchlist 5": {
         "name": "NIFTY 1-250",
         "stocks": "HDFCBANK, ICICIBANK, RELIANCE, INFY, BHARTIARTL, LT, ITC, TCS, AXISBANK, SBIN, KOTAKBANK, M&M, HINDUNILVR, BAJFINANCE, SUNPHARMA, NTPC, MARUTI, TITAN, HCLTECH, TATAMOTORS, ULTRACEMCO, POWERGRID, TRENT, ASIANPAINT, BEL, BAJAJFINSV, ONGC, ADANIPORTS, JSWSTEEL, COALINDIA, TATASTEEL, NESTLEIND, GRASIM, TECHM, WIPRO, HINDALCO, BAJAJ-AUTO, EICHERMOT, CIPLA, SBILIFE, DRREDDY, SHRIRAMFIN, HDFCLIFE, APOLLOHOSP, TATACONSUM, BPCL, BRITANNIA, HEROMOTOCO, INDUSINDBK, ADANIENT, HAL, VEDL, DLF, ETERNAL, JIOFIN, DIVISLAB, PIDILITIND, SIEMENS, IOC, PFC, RECLTD, GAIL, CHOLAFIN, TVSMOTOR, BANKBARODA, VBL, HAVELLS, ABB, DIXON, LODHA, GODREJCP, CANBK, AMBUJACEM, CGPOWER, INDIGO, BAJAJHLDNG, TORNTPHARM, SHREECEM, MOTHERSON, LTIM, PNB, UNIONBANK, ADANIPOWER, ADANIGREEN, ADANIENSOL, JSWENERGY, NHPC, IDFCFIRSTB, BOSCHLTD, MAXHEALTH, POLYCAB, CUMMINSIND, PERSISTENT, COFORGE, LUPIN, ZYDUSLIFE, AUROPHARMA, DABUR, MARICO, COLPAL, ICICIGI, ICICIPRULI, HDFCAMC, MUTHOOTFIN, SBICARD, NAUKRI, BHEL, IRCTC, RVNL, IRFC, MAZDOCK, BDL, SOLARINDS, SUZLON, INOXWIND, TATAPOWER, TORNTPOWER, SRF, PIIND, UPL, SUPREMEIND, ASTRAL, PAGEIND, DMART, NYKAA, PAYTM, POLICYBZR, SWIGGY, HYUNDAI, BSE, MCX, CDSL, ANGELONE, MOTILALOFS, YESBANK, FEDERALBNK, AUBANK, BANDHANBNK, INDIANB, BANKINDIA, UCOBANK, MAHABANK, IOB, CENTRALBK, LICI, GICRE, NIACL, MFSL, ABCAPITAL, LTF, POONAWALLA, M&MFIN, LICHSGFIN, SUNDARMFIN, CANFINHOME, PNBHOUSING, APTUS, HOMEFIRST, AAVAS, SBFC, CREDITACC, FIVESTAR, MANAPPURAM, IIFL, NUVAMA, 360ONE, NAM-INDIA, UTIAMC, ABSLAMC, KFINTECH, CAMS, IEX, OFSS, MPHASIS, KPITTECH, TATAELXSI, LTTS, CYIENT, BSOFT, ZENSARTECH, SONATSOFTW, INTELLECT, HAPPSTMNDS, TANLA, LATENTVIEW, NEWGEN, ROUTE, AFFLE, INDIAMART, MAPMYINDIA, TBOTEK, FIRSTCRY, HONASA, ASHOKLEY, BHARATFORG, BALKRISIND, MRF, APOLLOTYRE, CEATLTD, JKTYRE, MSUMI, SONACOMS, EXIDEIND, ARE&M, ESCORTS, TIINDIA, ENDURANCE, UNOMINDA, SUNDRMFAST, SCHAEFFLER, SKFINDIA, TIMKEN, ZFCVINDIA, JBMA, CRAFTSMAN, SUPRAJIT, VARROC, MINDACORP, ALKEM, BIOCON, GLENMARK, IPCALAB, LAURUSLABS, ABBOTINDIA, MANKIND, JBCHEPHARM, NATCOPHARM, GRANULES, AJANTPHARM, GLAND, PFIZER, SANOFI, GLAXO, ERIS, EMCURE, AKUMS, CONCORDBIO, PPLPHARMA, SUVENPHAR, FORTIS, MEDANTA, LALPATHLAB, METROPOLIS, NH, ASTERDM, SYNGENE, KIMS, RAINBOW, VIJAYA, POLYMED",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
         "tfs": {
           "1Y": {
             "legin": 20.0,
@@ -408,20 +416,6 @@
             "max_z": 1
           }
         },
-        "g": {
-          "max_b": 3,
-          "min_vol": 1.0,
-          "fresh": "100% Untested",
-          "ema": "Off",
-          "near": 3.5,
-          "gap": false
-        },
-        "v": {
-          "tfv": "All Timeframes",
-          "zf": "All",
-          "cf": "All",
-          "sf": "All"
-        },
         "wb": {
           "D": 1.0,
           "W": 2.0,
@@ -435,6 +429,12 @@
           "stock": "#1e3a5f",
           "chart": "#0f4c5c",
           "price": "#2b2d42"
+        },
+        "v": {
+          "tfv": "All Timeframes",
+          "zf": "All",
+          "cf": "All",
+          "sf": "All"
         },
         "ds_cols": [
           "Stock",
@@ -520,18 +520,18 @@
           "sf": "All"
         },
         "wb": {
-          "D": 1.0,
-          "W": 2.0,
+          "D": 2.0,
+          "W": 3.0,
           "M": 5.0,
           "Q": 10.0,
           "HY": 15.0,
           "Y": 20.0
         },
         "cc": {
-          "use": false,
-          "stock": "#1e3a5f",
+          "use": true,
+          "stock": "#040546",
           "chart": "#0f4c5c",
-          "price": "#2b2d42"
+          "price": "#8e14a3"
         },
         "ds_cols": [
           "Stock",
