@@ -4,14 +4,6 @@
       "Watchlist 1": {
         "name": "INDISES",
         "stocks": "RELIANCE, TCS, HDFCBANK, SBIN, INFY, TRENT, BEL, HAL",
-        "g": {
-          "max_b": 3,
-          "min_vol": 1.0,
-          "fresh": "100% Untested",
-          "ema": "Off",
-          "near": 3.5,
-          "gap": false
-        },
         "tfs": {
           "1Y": {
             "legin": 20.0,
@@ -56,6 +48,20 @@
             "max_z": 1
           }
         },
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "v": {
+          "tfv": "All Timeframes",
+          "zf": "All",
+          "cf": "All",
+          "sf": "All"
+        },
         "wb": {
           "D": 1.0,
           "W": 2.0,
@@ -69,12 +75,6 @@
           "stock": "#1e3a5f",
           "chart": "#0f4c5c",
           "price": "#2b2d42"
-        },
-        "v": {
-          "tfv": "All Timeframes",
-          "zf": "All",
-          "cf": "All",
-          "sf": "All"
         },
         "ds_cols": [
           "Stock",
