@@ -3,6 +3,7 @@ import requests, io, os, re, json, base64, time
 
 REPO = "jaykhatik79-hue/JAY-S_SCANNER"
 CFG_FILE = "user_profiles.json"
+GH_API = "https://" + "https://github.com" + f"/repos/{REPO}/contents/{CFG_FILE}"
 ALL_DS_COLS = ["Stock","Chart","Zone","TF","All Nearest Zones","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
 WL_NAMES = [f"Watchlist {i}" for i in range(1, 11)]
 
@@ -18,7 +19,9 @@ def get_n500():
     if os.path.exists("ind_nifty500list.csv"):
         df = pd.read_csv("ind_nifty500list.csv")[["Symbol", "Industry"]]
         df["Ticker"] = df["Symbol"].str.strip() + ".NS"; return df
-    for u in ["https://githubusercontent.com", "https://nseindia.com"]:
+    u1 = "https://" + "https://githubusercontent.com" + "/kprohith/nse-stock-data/master/ind_nifty500list.csv"
+    u2 = "https://" + "https://nseindia.com" + "/content/indices/ind_nifty500list.csv"
+    for u in [u1, u2]:
         try:
             r = requests.get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
             if r.status_code == 200 and "Symbol" in r.text:
@@ -59,7 +62,7 @@ def load_cloud_profiles():
     try:
         tok = st.secrets.get("GITHUB_TOKEN", "")
         hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"} if tok else {"Accept": "application/vnd.github.v3+json"}
-        r = requests.get(f"https://github.com{REPO}/contents/{CFG_FILE}", headers=hdr, timeout=8)
+        r = requests.get(GH_API, headers=hdr, timeout=8)
         if r.status_code == 200: data = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
     except Exception: pass
     if not data and os.path.exists(CFG_FILE):
@@ -75,14 +78,13 @@ def push_profiles_to_github(profiles_dict, msg="Update profiles"):
     tok = st.secrets.get("GITHUB_TOKEN", "")
     if not tok: return False, "GITHUB_TOKEN missing in Secrets"
     try:
-        url = f"https://github.com{REPO}/contents/{CFG_FILE}"
         hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
-        rg = requests.get(url, headers=hdr, timeout=8)
+        rg = requests.get(GH_API, headers=hdr, timeout=8)
         sha = rg.json().get("sha") if rg.status_code == 200 else None
         enc = base64.b64encode(json.dumps(profiles_dict, indent=2).encode("utf-8")).decode("utf-8")
         pl = {"message": msg, "content": enc}
         if sha: pl["sha"] = sha
-        rp = requests.put(url, headers=hdr, json=pl, timeout=10)
+        rp = requests.put(GH_API, headers=hdr, json=pl, timeout=10)
         return (True, "Saved permanently to GitHub!") if rp.status_code in (200, 201) else (False, f"GitHub Error: {rp.status_code}")
     except Exception as e: return False, str(e)
 
@@ -124,17 +126,18 @@ def _res_7(c, rule):
 
 def candle_df(dmap, cd, cw, cm):
     rows = []
+    tv_base = "https://" + "www.tradingview.com" + "/chart/?symbol=NSE%3A"
     for sym, df in dmap.items():
         try:
             c = df["Close"]
             cmp, prev = round(float(c.iloc[-1]), 2), float(c.iloc[-2])
             va, h1y = float(df["Volume"].iloc[-21:-1].mean()), float(df["High"].iloc[-252:].max())
             wv, mv, qv, hv, yv = _res_7(c, "W-FRI"), _res_7(c, "ME"), _res_7(c, "QE"), _res_7(c, "6ME"), _res_7(c, "YE")
-            row = {"Stock": sym, "Chart": f"https://tradingview.com{sym}", "Price": cmp, "Today %": round((cmp - prev) / prev * 100, 2), "Vol(x)": round(float(df["Volume"].iloc[-1]) / va, 2) if va > 0 else 0.0, "52W High%": round((cmp - h1y) / h1y * 100, 2), f"Last {cd}D%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cd)])) / float(c.iloc[-1 - min(len(c) - 1, cd)]) * 100, 2), f"Last {cw}W%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cw * 5)])) / float(c.iloc[-1 - min(len(c) - 1, cw * 5)]) * 100, 2), f"Last {cm}M%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cm * 21)])) / float(c.iloc[-1 - min(len(c) - 1, cm * 21)]) * 100, 2)}
+            row = {"Stock": sym, "Chart": f"{tv_base}{sym}", "Price": cmp, "Today %": round((cmp - prev) / prev * 100, 2), "Vol(x)": round(float(df["Volume"].iloc[-1]) / va, 2) if va > 0 else 0.0, "52W High%": round((cmp - h1y) / h1y * 100, 2), f"Last {cd}D%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cd)])) / float(c.iloc[-1 - min(len(c) - 1, cd)]) * 100, 2), f"Last {cw}W%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cw * 5)])) / float(c.iloc[-1 - min(len(c) - 1, cw * 5)]) * 100, 2), f"Last {cm}M%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cm * 21)])) / float(c.iloc[-1 - min(len(c) - 1, cm * 21)]) * 100, 2)}
             for k in range(7):
                 s = "0" if k == 0 else f"-{k}"
                 row[f"W{s}%"], row[f"M{s}%"], row[f"Q{s}%"], row[f"HY{s}%"], row[f"Y{s}%"] = wv[k], mv[k], qv[k], hv[k], yv[k]
             rows.append(row)
         except Exception: continue
     return pd.DataFrame(rows)
-        
+    
