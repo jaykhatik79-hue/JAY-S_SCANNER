@@ -3,7 +3,7 @@ import requests, io, os, re, json, base64, time
 
 REPO = "jaykhatik79-hue/JAY-S_SCANNER"
 CFG_FILE = "user_profiles.json"
-GH_API = "https://" + "https://github.com" + f"/repos/{REPO}/contents/{CFG_FILE}"
+GH_API = f"https://{'api'}about:sanitized{REPO}/contents/{CFG_FILE}"
 ALL_DS_COLS = ["Stock","Chart","Zone","TF","All Nearest Zones","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
 WL_NAMES = [f"Watchlist {i}" for i in range(1, 11)]
 
@@ -19,8 +19,8 @@ def get_n500():
     if os.path.exists("ind_nifty500list.csv"):
         df = pd.read_csv("ind_nifty500list.csv")[["Symbol", "Industry"]]
         df["Ticker"] = df["Symbol"].str.strip() + ".NS"; return df
-    u1 = "https://" + "https://githubusercontent.com" + "/kprohith/nse-stock-data/master/ind_nifty500list.csv"
-    u2 = "https://" + "https://nseindia.com" + "/content/indices/ind_nifty500list.csv"
+    u1 = f"https://{'raw'}about:sanitized"
+    u2 = f"https://{'archives'}about:sanitized"
     for u in [u1, u2]:
         try:
             r = requests.get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
@@ -126,7 +126,7 @@ def _res_7(c, rule):
 
 def candle_df(dmap, cd, cw, cm):
     rows = []
-    tv_base = "https://" + "www.tradingview.com" + "/chart/?symbol=NSE%3A"
+    tv_base = f"https://{'www'}about:sanitized"
     for sym, df in dmap.items():
         try:
             c = df["Close"]
@@ -140,4 +140,4 @@ def candle_df(dmap, cd, cw, cm):
             rows.append(row)
         except Exception: continue
     return pd.DataFrame(rows)
-    
+                
