@@ -1,11 +1,9 @@
-import streamlit as st
-import yfinance as yf
-import pandas as pd
+import streamlit as st, yfinance as yf, pandas as pd
 import requests, io, os, re, json, base64, time
 
 REPO = "jaykhatik79-hue/JAY-S_SCANNER"
 CFG_FILE = "user_profiles.json"
-ALL_DS_COLS = ["Stock", "Chart", "Zone", "TF", "All Nearest Zones", "Status", "Score", "CMP", "Proximal", "Distal", "Dist %", "Risk %", "Leg Move %", "Leg Pts", "Pattern", "Origin", "Leg-Out", "Vol(x)"]
+ALL_DS_COLS = ["Stock","Chart","Zone","TF","All Nearest Zones","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
 WL_NAMES = [f"Watchlist {i}" for i in range(1, 11)]
 
 def clean_syms(txt):
@@ -19,53 +17,28 @@ def clean_syms(txt):
 def get_n500():
     if os.path.exists("ind_nifty500list.csv"):
         df = pd.read_csv("ind_nifty500list.csv")[["Symbol", "Industry"]]
-        df["Ticker"] = df["Symbol"].str.strip() + ".NS"
-        return df
-    urls = [
-        "https://githubusercontent.com",
-        "https://nseindia.com"
-    ]
-    for u in urls:
+        df["Ticker"] = df["Symbol"].str.strip() + ".NS"; return df
+    for u in ["https://githubusercontent.com", "https://nseindia.com"]:
         try:
             r = requests.get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
             if r.status_code == 200 and "Symbol" in r.text:
                 df = pd.read_csv(io.StringIO(r.text))[["Symbol", "Industry"]]
-                df["Ticker"] = df["Symbol"].str.strip() + ".NS"
-                return df
+                df["Ticker"] = df["Symbol"].str.strip() + ".NS"; return df
         except Exception: continue
     df = pd.DataFrame([("RELIANCE","Energy"),("TCS","IT"),("HDFCBANK","Finance"),("INFY","IT"),("SBIN","Finance"),("TRENT","Retail"),("BEL","Defence"),("HAL","Defence")], columns=["Symbol","Industry"])
-    df["Ticker"] = df["Symbol"] + ".NS"
-    return df
+    df["Ticker"] = df["Symbol"] + ".NS"; return df
 
 def default_tf_cfgs():
-    return {
-        "1Y": {"legin": 20.0, "b_rng": 15.0, "b_body": 60, "legout": 45.0, "max_z": 1},
-        "6M": {"legin": 15.0, "b_rng": 12.0, "b_body": 60, "legout": 30.0, "max_z": 1},
-        "3M": {"legin": 10.0, "b_rng": 9.0,  "b_body": 60, "legout": 20.0, "max_z": 2},
-        "1M": {"legin": 7.0,  "b_rng": 6.0,  "b_body": 60, "legout": 14.0, "max_z": 2},
-        "1W": {"legin": 4.0,  "b_rng": 4.0,  "b_body": 60, "legout": 8.0,  "max_z": 2},
-        "1D": {"legin": 2.0,  "b_rng": 2.5,  "b_body": 60, "legout": 4.0,  "max_z": 3}
-    }
+    return {"1Y":{"legin":20.0,"b_rng":15.0,"b_body":60,"legout":45.0,"max_z":1},"6M":{"legin":15.0,"b_rng":12.0,"b_body":60,"legout":30.0,"max_z":1},"3M":{"legin":10.0,"b_rng":9.0,"b_body":60,"legout":20.0,"max_z":2},"1M":{"legin":7.0,"b_rng":6.0,"b_body":60,"legout":14.0,"max_z":2},"1W":{"legin":4.0,"b_rng":4.0,"b_body":60,"legout":8.0,"max_z":2},"1D":{"legin":2.0,"b_rng":2.5,"b_body":60,"legout":4.0,"max_z":3}}
 
-def default_wb():
-    return {"W": 2.0, "M": 5.0, "Q": 10.0, "HY": 15.0, "Y": 20.0}
-
-def default_cc():
-    return {"use": False, "stock": "#1e3a5f", "chart": "#0f4c5c", "price": "#2b2d42"}
+def default_wb(): return {"W":2.0,"M":5.0,"Q":10.0,"HY":15.0,"Y":20.0}
+def default_cc(): return {"use":False,"stock":"#1e3a5f","chart":"#0f4c5c","price":"#2b2d42"}
 
 def make_wl_entry(name="", stocks_str=""):
-    gcfg = {"max_b": 3, "min_vol": 1.0, "fresh": "100% Untested", "ema": "Off", "near": 3.5, "gap": False}
-    return {"name": name, "stocks": stocks_str, "g": gcfg, "tfs": default_tf_cfgs(), "wb": default_wb(), "cc": default_cc()}
+    return {"name":name,"stocks":stocks_str,"g":{"max_b":3,"min_vol":1.0,"fresh":"100% Untested","ema":"Off","near":3.5,"gap":False},"tfs":default_tf_cfgs(),"wb":default_wb(),"cc":default_cc()}
 
 def default_profiles():
-    seeds = {
-        "Jay": "RELIANCE, TCS, HDFCBANK, SBIN, INFY, TRENT, BEL, HAL",
-        "Friend 1": "ICICIBANK, AXISBANK, KOTAKBANK, BAJFINANCE, MARUTI",
-        "Friend 2": "SUNPHARMA, CIPLA, DRREDDY, LUPIN, DIVISLAB",
-        "Friend 3": "NTPC, POWERGRID, COALINDIA, ONGC, TATASTEEL",
-        "Friend 4": "LT, SIEMENS, ABB, CUMMINSIND, BHEL",
-        "Friend 5": "BHARTIARTL, TITAN, ASIANPAINT, ULTRACEMCO, NESTLEIND"
-    }
+    seeds = {"Jay":"RELIANCE, TCS, HDFCBANK, SBIN, INFY, TRENT, BEL, HAL","Friend 1":"ICICIBANK, AXISBANK, KOTAKBANK, BAJFINANCE, MARUTI","Friend 2":"SUNPHARMA, CIPLA, DRREDDY, LUPIN, DIVISLAB","Friend 3":"NTPC, POWERGRID, COALINDIA, ONGC, TATASTEEL","Friend 4":"LT, SIEMENS, ABB, CUMMINSIND, BHEL","Friend 5":"BHARTIARTL, TITAN, ASIANPAINT, ULTRACEMCO, NESTLEIND"}
     return {u: {"wls": {w: make_wl_entry(w, s if w == "Watchlist 1" else "") for w in WL_NAMES}} for u, s in seeds.items()}
 
 def _merge_with_base(data):
@@ -78,8 +51,7 @@ def _merge_with_base(data):
                     if w not in base[u]["wls"]: base[u]["wls"][w] = make_wl_entry(w)
                     base[u]["wls"][w].update(wval)
                     if not base[u]["wls"][w].get("name"): base[u]["wls"][w]["name"] = w
-            elif "stocks" in uval:
-                base[u]["wls"]["Watchlist 1"].update(uval)
+            elif "stocks" in uval: base[u]["wls"]["Watchlist 1"].update(uval)
     return base
 
 def load_cloud_profiles():
@@ -88,8 +60,7 @@ def load_cloud_profiles():
         tok = st.secrets.get("GITHUB_TOKEN", "")
         hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"} if tok else {"Accept": "application/vnd.github.v3+json"}
         r = requests.get(f"https://github.com{REPO}/contents/{CFG_FILE}", headers=hdr, timeout=8)
-        if r.status_code == 200:
-            data = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
+        if r.status_code == 200: data = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
     except Exception: pass
     if not data and os.path.exists(CFG_FILE):
         try:
@@ -99,12 +70,10 @@ def load_cloud_profiles():
 
 def push_profiles_to_github(profiles_dict, msg="Update profiles"):
     try:
-        with open(CFG_FILE, "w", encoding="utf-8") as f:
-            json.dump(profiles_dict, f, indent=2)
+        with open(CFG_FILE, "w", encoding="utf-8") as f: json.dump(profiles_dict, f, indent=2)
     except Exception: pass
     tok = st.secrets.get("GITHUB_TOKEN", "")
-    if not tok:
-        return False, "GITHUB_TOKEN missing in Streamlit Secrets"
+    if not tok: return False, "GITHUB_TOKEN missing in Secrets"
     try:
         url = f"https://github.com{REPO}/contents/{CFG_FILE}"
         hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
@@ -114,29 +83,20 @@ def push_profiles_to_github(profiles_dict, msg="Update profiles"):
         pl = {"message": msg, "content": enc}
         if sha: pl["sha"] = sha
         rp = requests.put(url, headers=hdr, json=pl, timeout=10)
-        if rp.status_code in (200, 201):
-            return True, "Saved permanently to GitHub Cloud!"
-        return False, f"GitHub API Error: {rp.status_code}"
-    except Exception as e:
-        return False, str(e)
+        return (True, "Saved permanently to GitHub!") if rp.status_code in (200, 201) else (False, f"GitHub Error: {rp.status_code}")
+    except Exception as e: return False, str(e)
 
 def save_user_state(uch, wch, custom_name, cwl, hide_c_cols, u_data):
     saved_tfs, saved_g, saved_v = u_data.get("tfs", default_tf_cfgs()), u_data.get("g", {}), u_data.get("v", {})
     saved_wb, saved_cc = u_data.get("wb", default_wb()), u_data.get("cc", default_cc())
     k_id = f"{uch}_{wch}"
-    final_tfs = {tk: {"legin": st.session_state.get(f"li_{k_id}_{tk}", saved_tfs[tk]["legin"]), "b_rng": st.session_state.get(f"br_{k_id}_{tk}", saved_tfs[tk]["b_rng"]), "b_body": st.session_state.get(f"bb_{k_id}_{tk}", saved_tfs[tk]["b_body"]), "legout": st.session_state.get(f"lo_{k_id}_{tk}", saved_tfs[tk]["legout"]), "max_z": 1} for tk in ["1Y", "6M", "3M", "1M", "1W", "1D"]}
+    final_tfs = {tk: {"legin": st.session_state.get(f"li_{k_id}_{tk}", saved_tfs[tk]["legin"]), "b_rng": st.session_state.get(f"br_{k_id}_{tk}", saved_tfs[tk]["b_rng"]), "b_body": st.session_state.get(f"bb_{k_id}_{tk}", saved_tfs[tk]["b_body"]), "legout": st.session_state.get(f"lo_{k_id}_{tk}", saved_tfs[tk]["legout"]), "max_z": 1} for tk in ["1Y","6M","3M","1M","1W","1D"]}
     final_g = {k: st.session_state.get(f"{p}_{k_id}", saved_g.get(k, dv)) for k, p, dv in [("max_b","mb",3),("min_vol","mv",1.0),("fresh","fr","100% Untested"),("ema","em","Off"),("near","nr",3.5),("gap","gp",False)]}
     final_v = {k: st.session_state.get(f"{k}_{k_id}", saved_v.get(k, dv)) for k, dv in [("tfv","All Timeframes"),("zf","All"),("cf","All"),("sf","All")]}
     final_wb = {k: st.session_state.get(f"wb_{k}_{k_id}", saved_wb.get(k, dv)) for k, dv in default_wb().items()}
     final_cc = {k: st.session_state.get(f"cc_{k}_{k_id}", saved_cc.get(k, dv)) for k, dv in default_cc().items()}
     final_cols = list(st.session_state.get(f"dc_{k_id}", u_data.get("ds_cols", ALL_DS_COLS))) or ["Stock"]
-
-    clean_nm = custom_name.strip() or wch
-    st.session_state["profiles"][uch]["wls"][wch] = {
-        "name": clean_nm, "stocks": ", ".join(cwl), "tfs": final_tfs,
-        "g": final_g, "v": final_v, "wb": final_wb, "cc": final_cc,
-        "ds_cols": final_cols, "h_cols": list(hide_c_cols)
-    }
+    st.session_state["profiles"][uch]["wls"][wch] = {"name": custom_name.strip() or wch, "stocks": ", ".join(cwl), "tfs": final_tfs, "g": final_g, "v": final_v, "wb": final_wb, "cc": final_cc, "ds_cols": final_cols, "h_cols": list(hide_c_cols)}
     return push_profiles_to_github(st.session_state["profiles"], f"Update {uch} {wch}")
 
 @st.cache_data(ttl=1800, show_spinner=False)
