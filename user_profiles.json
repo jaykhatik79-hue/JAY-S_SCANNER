@@ -4,6 +4,103 @@
       "Watchlist 1": {
         "name": "INDISES",
         "stocks": "RELIANCE, TCS, HDFCBANK, SBIN, INFY, TRENT, BEL, HAL",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 1
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 1
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 1
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 1
+          }
+        },
+        "wb": {
+          "D": 1.0,
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        },
+        "v": {
+          "tfv": "All Timeframes",
+          "zf": "All",
+          "cf": "All",
+          "sf": "All"
+        },
+        "ds_cols": [
+          "Stock",
+          "Chart",
+          "Zone",
+          "TF",
+          "All Nearest Zones",
+          "Status",
+          "Score",
+          "CMP",
+          "Proximal",
+          "Distal",
+          "Dist %",
+          "Risk %",
+          "Leg Move %",
+          "Leg Pts",
+          "Pattern",
+          "Origin",
+          "Leg-Out",
+          "Vol(x)"
+        ],
+        "h_cols": []
+      },
+      "Watchlist 2": {
+        "name": "MY FVRT 1",
+        "stocks": "HDFCBANK, ICICIBANK, RELIANCE, SBIN, KOTAKBANK, SUNPHARMA, AXISBANK, BAJFINANCE, TITAN, MARUTI, ITC, INFY, PVRINOX, ZEEL, NAZARA, M&M, TCS, DLF, PHOENIXLTD, DIXON, TATASTEEL, HINDALCO, HINDUNILVR, BHARTIARTL, LT, SHRIRAMFIN, CIPLA, NESTLEIND, BAJAJ-AUTO, BPCL, HCLTECH, TECHM, FEDERALBNK, INDUSINDBK, BANKBARODA, CANBK, PNB, LODHA, PRESTIGE, GODREJPROP, JSWSTEEL, SUNTV, BSE, UNIONBANK, ONGC, COALINDIA, VEDL, VOLTAS, KALYANKJIL, LAURUSLABS, APOLLOHOSP, MAXHEALTH, SAREGAMA, TATACONSUM, BRITANNIA, EICHERMOT, TVSMOTOR, IOC, GAIL, COFORGE, JIOFIN, NTPC, ULTRACEMCO, STARHEALTHDIVISLAB",
         "tfs": {
           "1Y": {
             "legin": 20.0,
@@ -97,75 +194,6 @@
           "Vol(x)"
         ],
         "h_cols": []
-      },
-      "Watchlist 2": {
-        "name": "Watchlist 2",
-        "stocks": "",
-        "g": {
-          "max_b": 3,
-          "min_vol": 1.0,
-          "fresh": "100% Untested",
-          "ema": "Off",
-          "near": 3.5,
-          "gap": false
-        },
-        "tfs": {
-          "1Y": {
-            "legin": 20.0,
-            "b_rng": 15.0,
-            "b_body": 60,
-            "legout": 45.0,
-            "max_z": 1
-          },
-          "6M": {
-            "legin": 15.0,
-            "b_rng": 12.0,
-            "b_body": 60,
-            "legout": 30.0,
-            "max_z": 1
-          },
-          "3M": {
-            "legin": 10.0,
-            "b_rng": 9.0,
-            "b_body": 60,
-            "legout": 20.0,
-            "max_z": 2
-          },
-          "1M": {
-            "legin": 7.0,
-            "b_rng": 6.0,
-            "b_body": 60,
-            "legout": 14.0,
-            "max_z": 2
-          },
-          "1W": {
-            "legin": 4.0,
-            "b_rng": 4.0,
-            "b_body": 60,
-            "legout": 8.0,
-            "max_z": 2
-          },
-          "1D": {
-            "legin": 2.0,
-            "b_rng": 2.5,
-            "b_body": 60,
-            "legout": 4.0,
-            "max_z": 3
-          }
-        },
-        "wb": {
-          "W": 2.0,
-          "M": 5.0,
-          "Q": 10.0,
-          "HY": 15.0,
-          "Y": 20.0
-        },
-        "cc": {
-          "use": false,
-          "stock": "#1e3a5f",
-          "chart": "#0f4c5c",
-          "price": "#2b2d42"
-        }
       },
       "Watchlist 3": {
         "name": "Watchlist 3",
