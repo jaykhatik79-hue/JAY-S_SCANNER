@@ -137,4 +137,4 @@ def candle_df(dmap, cd, cw, cm):
             rows.append(row)
         except Exception: continue
     return pd.DataFrame(rows)
-    
+        
