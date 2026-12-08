@@ -1,6 +1,6 @@
 import streamlit as st, yfinance as yf, pandas as pd
 import requests, io, os, re, json, base64, time
-from sector_map import SEC_IDX, get_sym_sector
+from sector_map import SEC_IDX, get_sym_sector, to_yf_ticker, from_yf_ticker
 
 REPO, CFG_FILE = "jaykhatik79-hue/JAY-S_SCANNER", "user_profiles.json"
 GH_API = "".join(map(chr, [104,116,116,112,115,58,47,47,97,112,105,46,103,105,116,104,117,98,46,99,111,109,47,114,101,112,111,115,47])) + f"{REPO}/contents/{CFG_FILE}"
@@ -108,7 +108,7 @@ def get_hist(tickers):
         for t in b:
             try:
                 df = (raw.copy() if len(b) == 1 else raw[t].copy()).dropna(subset=["Close", "Open", "High", "Low"])
-                if len(df) >= 30: dmap[t.replace(".NS", "")] = df
+                if len(df) >= 30: dmap[from_yf_ticker(t)] = df
             except Exception: continue
     return dmap
 
@@ -131,5 +131,4 @@ def candle_df(dmap, cd, cw, cm):
                 s = "0" if k == 0 else f"-{k}"
                 row[f"W{s}%"], row[f"M{s}%"], row[f"Q{s}%"], row[f"HY{s}%"], row[f"Y{s}%"] = wv[k], mv[k], qv[k], hv[k], yv[k]
             rows.append(row)
-        except Exception: continue
             
