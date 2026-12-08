@@ -21,7 +21,11 @@ def get_n500():
         df = pd.read_csv("ind_nifty500list.csv")[["Symbol", "Industry"]]
         df["Ticker"] = df["Symbol"].str.strip() + ".NS"
         return df
-    for u in ["https://githubusercontent.com", "https://nseindia.com"]:
+    urls = [
+        "https://githubusercontent.com",
+        "https://nseindia.com"
+    ]
+    for u in urls:
         try:
             r = requests.get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
             if r.status_code == 200 and "Symbol" in r.text:
@@ -64,29 +68,57 @@ def default_profiles():
     }
     return {u: {"wls": {w: make_wl_entry(w, s if w == "Watchlist 1" else "") for w in WL_NAMES}} for u, s in seeds.items()}
 
-def load_cloud_profiles():
-    data = None
-    try:
-        tok = st.secrets.get("GITHUB_TOKEN", "")
-        hdr = {"Authorization": f"token {tok}"} if tok else {}
-        r = requests.get(f"https://github.com{REPO}/contents/{CFG_FILE}", headers=hdr, timeout=8)
-        if r.status_code == 200: data = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
-    except Exception: pass
-    if not data and os.path.exists(CFG_FILE):
-        try:
-            with open(CFG_FILE, "r", encoding="utf-8") as f: data = json.load(f)
-        except Exception: pass
+def _merge_with_base(data):
     base = default_profiles()
     if data:
         for u, uval in data.items():
             if u not in base: base[u] = {"wls": {w: make_wl_entry(w) for w in WL_NAMES}}
             if "wls" in uval:
                 for w, wval in uval["wls"].items():
+                    if w not in base[u]["wls"]: base[u]["wls"][w] = make_wl_entry(w)
                     base[u]["wls"][w].update(wval)
                     if not base[u]["wls"][w].get("name"): base[u]["wls"][w]["name"] = w
             elif "stocks" in uval:
                 base[u]["wls"]["Watchlist 1"].update(uval)
     return base
+
+def load_cloud_profiles():
+    data = None
+    try:
+        tok = st.secrets.get("GITHUB_TOKEN", "")
+        hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"} if tok else {"Accept": "application/vnd.github.v3+json"}
+        r = requests.get(f"https://github.com{REPO}/contents/{CFG_FILE}", headers=hdr, timeout=8)
+        if r.status_code == 200:
+            data = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
+    except Exception: pass
+    if not data and os.path.exists(CFG_FILE):
+        try:
+            with open(CFG_FILE, "r", encoding="utf-8") as f: data = json.load(f)
+        except Exception: pass
+    return _merge_with_base(data)
+
+def push_profiles_to_github(profiles_dict, msg="Update profiles"):
+    try:
+        with open(CFG_FILE, "w", encoding="utf-8") as f:
+            json.dump(profiles_dict, f, indent=2)
+    except Exception: pass
+    tok = st.secrets.get("GITHUB_TOKEN", "")
+    if not tok:
+        return False, "GITHUB_TOKEN missing in Streamlit Secrets"
+    try:
+        url = f"https://github.com{REPO}/contents/{CFG_FILE}"
+        hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
+        rg = requests.get(url, headers=hdr, timeout=8)
+        sha = rg.json().get("sha") if rg.status_code == 200 else None
+        enc = base64.b64encode(json.dumps(profiles_dict, indent=2).encode("utf-8")).decode("utf-8")
+        pl = {"message": msg, "content": enc}
+        if sha: pl["sha"] = sha
+        rp = requests.put(url, headers=hdr, json=pl, timeout=10)
+        if rp.status_code in (200, 201):
+            return True, "Saved permanently to GitHub Cloud!"
+        return False, f"GitHub API Error: {rp.status_code}"
+    except Exception as e:
+        return False, str(e)
 
 def save_user_state(uch, wch, custom_name, cwl, hide_c_cols, u_data):
     saved_tfs, saved_g, saved_v = u_data.get("tfs", default_tf_cfgs()), u_data.get("g", {}), u_data.get("v", {})
@@ -100,22 +132,12 @@ def save_user_state(uch, wch, custom_name, cwl, hide_c_cols, u_data):
     final_cols = list(st.session_state.get(f"dc_{k_id}", u_data.get("ds_cols", ALL_DS_COLS))) or ["Stock"]
 
     clean_nm = custom_name.strip() or wch
-    st.session_state["profiles"][uch]["wls"][wch] = {"name": clean_nm, "stocks": ", ".join(cwl), "tfs": final_tfs, "g": final_g, "v": final_v, "wb": final_wb, "cc": final_cc, "ds_cols": final_cols, "h_cols": list(hide_c_cols)}
-    try:
-        with open(CFG_FILE, "w", encoding="utf-8") as f: json.dump(st.session_state["profiles"], f, indent=2)
-    except Exception: pass
-    try:
-        tok = st.secrets.get("GITHUB_TOKEN", "")
-        if tok:
-            url = f"https://github.com{REPO}/contents/{CFG_FILE}"
-            hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
-            rg = requests.get(url, headers=hdr, timeout=8)
-            sha = rg.json().get("sha") if rg.status_code == 200 else None
-            enc = base64.b64encode(json.dumps(st.session_state["profiles"], indent=2).encode("utf-8")).decode("utf-8")
-            pl = {"message": f"Update {uch} {wch}", "content": enc}
-            if sha: pl["sha"] = sha
-            requests.put(url, headers=hdr, json=pl, timeout=10)
-    except Exception: pass
+    st.session_state["profiles"][uch]["wls"][wch] = {
+        "name": clean_nm, "stocks": ", ".join(cwl), "tfs": final_tfs,
+        "g": final_g, "v": final_v, "wb": final_wb, "cc": final_cc,
+        "ds_cols": final_cols, "h_cols": list(hide_c_cols)
+    }
+    return push_profiles_to_github(st.session_state["profiles"], f"Update {uch} {wch}")
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def get_hist(tickers):
@@ -148,7 +170,7 @@ def candle_df(dmap, cd, cw, cm):
             cmp, prev = round(float(c.iloc[-1]), 2), float(c.iloc[-2])
             va, h1y = float(df["Volume"].iloc[-21:-1].mean()), float(df["High"].iloc[-252:].max())
             wv, mv, qv, hv, yv = _res_7(c, "W-FRI"), _res_7(c, "ME"), _res_7(c, "QE"), _res_7(c, "6ME"), _res_7(c, "YE")
-            row = {"Stock": sym, "Chart": "https://dhan.co", "Price": cmp, "Today %": round((cmp - prev) / prev * 100, 2), "Vol(x)": round(float(df["Volume"].iloc[-1]) / va, 2) if va > 0 else 0.0, "52W High%": round((cmp - h1y) / h1y * 100, 2), f"Last {cd}D%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cd)])) / float(c.iloc[-1 - min(len(c) - 1, cd)]) * 100, 2), f"Last {cw}W%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cw * 5)])) / float(c.iloc[-1 - min(len(c) - 1, cw * 5)]) * 100, 2), f"Last {cm}M%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cm * 21)])) / float(c.iloc[-1 - min(len(c) - 1, cm * 21)]) * 100, 2)}
+            row = {"Stock": sym, "Chart": f"https://tradingview.com{sym}", "Price": cmp, "Today %": round((cmp - prev) / prev * 100, 2), "Vol(x)": round(float(df["Volume"].iloc[-1]) / va, 2) if va > 0 else 0.0, "52W High%": round((cmp - h1y) / h1y * 100, 2), f"Last {cd}D%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cd)])) / float(c.iloc[-1 - min(len(c) - 1, cd)]) * 100, 2), f"Last {cw}W%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cw * 5)])) / float(c.iloc[-1 - min(len(c) - 1, cw * 5)]) * 100, 2), f"Last {cm}M%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cm * 21)])) / float(c.iloc[-1 - min(len(c) - 1, cm * 21)]) * 100, 2)}
             for k in range(7):
                 s = "0" if k == 0 else f"-{k}"
                 row[f"W{s}%"], row[f"M{s}%"], row[f"Q{s}%"], row[f"HY{s}%"], row[f"Y{s}%"] = wv[k], mv[k], qv[k], hv[k], yv[k]
