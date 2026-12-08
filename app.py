@@ -82,14 +82,16 @@ if sec == "🎯 D&S Scanner":
     st.stop()
 
 df = dl.candle_df(dmap, cd, cw, cm)
-sec_ch = st.selectbox("🏛️ Filter by Real NSE Sector Index:", ["All"] + sorted(df["Sector"].dropna().unique().tolist()))
+if "Sector" not in df.columns: df["Sector"], df["Sec Chart"] = "NIFTY", ""
+df["Sector"] = df["Sector"].fillna("NIFTY").astype(str)
+sec_ch = st.selectbox("🏛️ Filter by Real NSE Sector Index:", ["All"] + sorted(df["Sector"].unique().tolist()))
 if sec_ch != "All": df = df[df["Sector"] == sec_ch]
 if flt == "3W Green (W0,W-1,W-2 > 0)": df = df[(df["W0%"]>0)&(df["W-1%"]>0)&(df["W-2%"]>0)]
 elif flt == "2M Green (M0,M-1 > 0)": df = df[(df["M0%"]>0)&(df["M-1%"]>0)]
 elif flt == "Vol Spike >= 1.5x": df = df[df["Vol(x)"]>=1.5]
 
 def show_t(data, sc, cols, k, w_lim=0.0):
-    vc = [c for c in cols if c not in hide_c_cols and not any(h in c for h in hide_c_cols if h.startswith("-"))]
+    vc = [c for c in cols if c in data.columns and c not in hide_c_cols and not any(h in c for h in hide_c_cols if h.startswith("-"))]
     m = st.selectbox("Sort:", ["All", "🚀 Top Gainers", "🔻 Top Losers"], key=k)
     t = data.sort_values(sc, ascending=(m == "🔻 Top Losers")).head(30 if m != "All" else len(data))
     pc = [c for c in vc if "%" in c and c != "52W High%"]
