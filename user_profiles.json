@@ -1,1 +1,4193 @@
-{}
+{
+  "Jay": {
+    "wls": {
+      "Watchlist 1": {
+        "name": "Watchlist 1",
+        "stocks": "RELIANCE, TCS, HDFCBANK, SBIN, INFY, TRENT, BEL, HAL",
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 1
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 1
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 1
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 1
+          }
+        },
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "v": {
+          "tfv": "All Timeframes",
+          "zf": "All",
+          "cf": "All",
+          "sf": "All"
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        },
+        "ds_cols": [
+          "Stock",
+          "Chart",
+          "Zone",
+          "TF",
+          "All Nearest Zones",
+          "Status",
+          "Score",
+          "CMP",
+          "Proximal",
+          "Distal",
+          "Dist %",
+          "Risk %",
+          "Leg Move %",
+          "Leg Pts",
+          "Pattern",
+          "Origin",
+          "Leg-Out",
+          "Vol(x)"
+        ],
+        "h_cols": []
+      },
+      "Watchlist 2": {
+        "name": "Watchlist 2",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 3": {
+        "name": "Watchlist 3",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 4": {
+        "name": "Watchlist 4",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 5": {
+        "name": "Watchlist 5",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 6": {
+        "name": "Watchlist 6",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 7": {
+        "name": "Watchlist 7",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 8": {
+        "name": "Watchlist 8",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 9": {
+        "name": "Watchlist 9",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 10": {
+        "name": "Watchlist 10",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      }
+    }
+  },
+  "Friend 1": {
+    "wls": {
+      "Watchlist 1": {
+        "name": "Watchlist 1",
+        "stocks": "ICICIBANK, AXISBANK, KOTAKBANK, BAJFINANCE, MARUTI",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 2": {
+        "name": "Watchlist 2",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 3": {
+        "name": "Watchlist 3",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 4": {
+        "name": "Watchlist 4",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 5": {
+        "name": "Watchlist 5",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 6": {
+        "name": "Watchlist 6",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 7": {
+        "name": "Watchlist 7",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 8": {
+        "name": "Watchlist 8",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 9": {
+        "name": "Watchlist 9",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 10": {
+        "name": "Watchlist 10",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      }
+    }
+  },
+  "Friend 2": {
+    "wls": {
+      "Watchlist 1": {
+        "name": "Watchlist 1",
+        "stocks": "SUNPHARMA, CIPLA, DRREDDY, LUPIN, DIVISLAB",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 2": {
+        "name": "Watchlist 2",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 3": {
+        "name": "Watchlist 3",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 4": {
+        "name": "Watchlist 4",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 5": {
+        "name": "Watchlist 5",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 6": {
+        "name": "Watchlist 6",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 7": {
+        "name": "Watchlist 7",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 8": {
+        "name": "Watchlist 8",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 9": {
+        "name": "Watchlist 9",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 10": {
+        "name": "Watchlist 10",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      }
+    }
+  },
+  "Friend 3": {
+    "wls": {
+      "Watchlist 1": {
+        "name": "Watchlist 1",
+        "stocks": "NTPC, POWERGRID, COALINDIA, ONGC, TATASTEEL",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 2": {
+        "name": "Watchlist 2",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 3": {
+        "name": "Watchlist 3",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 4": {
+        "name": "Watchlist 4",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 5": {
+        "name": "Watchlist 5",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 6": {
+        "name": "Watchlist 6",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 7": {
+        "name": "Watchlist 7",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 8": {
+        "name": "Watchlist 8",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 9": {
+        "name": "Watchlist 9",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 10": {
+        "name": "Watchlist 10",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      }
+    }
+  },
+  "Friend 4": {
+    "wls": {
+      "Watchlist 1": {
+        "name": "Watchlist 1",
+        "stocks": "LT, SIEMENS, ABB, CUMMINSIND, BHEL",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 2": {
+        "name": "Watchlist 2",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 3": {
+        "name": "Watchlist 3",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 4": {
+        "name": "Watchlist 4",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 5": {
+        "name": "Watchlist 5",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 6": {
+        "name": "Watchlist 6",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 7": {
+        "name": "Watchlist 7",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 8": {
+        "name": "Watchlist 8",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 9": {
+        "name": "Watchlist 9",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 10": {
+        "name": "Watchlist 10",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      }
+    }
+  },
+  "Friend 5": {
+    "wls": {
+      "Watchlist 1": {
+        "name": "Watchlist 1",
+        "stocks": "BHARTIARTL, TITAN, ASIANPAINT, ULTRACEMCO, NESTLEIND",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 2": {
+        "name": "Watchlist 2",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 3": {
+        "name": "Watchlist 3",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 4": {
+        "name": "Watchlist 4",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 5": {
+        "name": "Watchlist 5",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 6": {
+        "name": "Watchlist 6",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 7": {
+        "name": "Watchlist 7",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 8": {
+        "name": "Watchlist 8",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 9": {
+        "name": "Watchlist 9",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      },
+      "Watchlist 10": {
+        "name": "Watchlist 10",
+        "stocks": "",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
+        "tfs": {
+          "1Y": {
+            "legin": 20.0,
+            "b_rng": 15.0,
+            "b_body": 60,
+            "legout": 45.0,
+            "max_z": 1
+          },
+          "6M": {
+            "legin": 15.0,
+            "b_rng": 12.0,
+            "b_body": 60,
+            "legout": 30.0,
+            "max_z": 1
+          },
+          "3M": {
+            "legin": 10.0,
+            "b_rng": 9.0,
+            "b_body": 60,
+            "legout": 20.0,
+            "max_z": 2
+          },
+          "1M": {
+            "legin": 7.0,
+            "b_rng": 6.0,
+            "b_body": 60,
+            "legout": 14.0,
+            "max_z": 2
+          },
+          "1W": {
+            "legin": 4.0,
+            "b_rng": 4.0,
+            "b_body": 60,
+            "legout": 8.0,
+            "max_z": 2
+          },
+          "1D": {
+            "legin": 2.0,
+            "b_rng": 2.5,
+            "b_body": 60,
+            "legout": 4.0,
+            "max_z": 3
+          }
+        },
+        "wb": {
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        }
+      }
+    }
+  }
+}
