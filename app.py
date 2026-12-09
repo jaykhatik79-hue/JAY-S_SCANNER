@@ -1,6 +1,7 @@
 import streamlit as st, json
 from ds_engine import scan_all_tf
 from ui_styles import style_ds_cells, get_move_bg, apply_custom_3
+from sector_mindmap import render_mindmap
 import data_loader as dl
 
 st.set_page_config(page_title="JAY'S BOOSTER", page_icon="🚀", layout="wide")
@@ -39,7 +40,7 @@ with st.sidebar.expander("🛡️ Backup & Restore"):
     if up and st.button("✅ Restore", use_container_width=True):
         st.session_state["profiles"] = dl._merge_with_base(json.load(up)); dl.push_profiles_to_github(st.session_state["profiles"], "Restore"); st.rerun()
 
-sec = st.radio("📂 Section:", [f"⭐ {uch} • {custom_nm} ({len(wl)})", "🏢 Nifty 500", "🎯 D&S Scanner"], horizontal=True)
+sec = st.radio("📂 Section:", [f"⭐ {uch} • {custom_nm} ({len(wl)})", "🏢 Nifty 500", "🎯 D&S Scanner", "🗺️ Sector Mind-Map"], horizontal=True)
 if sec == "🎯 D&S Scanner":
     src = st.radio("Scan:", [f"{custom_nm} ({len(wl)})", "Nifty 500"], horizontal=True)
     tks = wl if src.startswith(custom_nm) else n500["Ticker"].tolist()
@@ -85,6 +86,8 @@ df = dl.candle_df(dmap, cd, cw, cm)
 if df is None or df.empty: st.warning("No valid data loaded for these symbols."); st.stop()
 if "Sector" not in df.columns: df["Sector"], df["Sec Chart"] = "NIFTY", ""
 df["Sector"] = df["Sector"].fillna("NIFTY").astype(str)
+if sec == "🗺️ Sector Mind-Map": render_mindmap(df); st.stop()
+
 sec_ch = st.selectbox("🏛️ Filter by Real NSE Sector Index:", ["All"] + sorted(df["Sector"].unique().tolist()))
 if sec_ch != "All": df = df[df["Sector"] == sec_ch]
 if flt == "3W Green (W0,W-1,W-2 > 0)": df = df[(df["W0%"]>0)&(df["W-1%"]>0)&(df["W-2%"]>0)]
@@ -107,4 +110,4 @@ with t3: show_t(df, "M0%", b + sn("M", 6), "k3", wb_cfg["M"])
 with t4: show_t(df, "Q0%", b + sn("Q", 6), "k4", wb_cfg["Q"])
 with t5: show_t(df, "HY0%", b + sn("HY", 6), "k5", wb_cfg["HY"])
 with t6: show_t(df, "Y0%", b + sn("Y", 6), "k6", wb_cfg["Y"])
-    
+                                                
