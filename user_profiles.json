@@ -161,9 +161,9 @@
         },
         "wb": {
           "D": 2.0,
-          "W": 3.5,
-          "M": 5.0,
-          "Q": 10.0,
+          "W": 4.0,
+          "M": 10.0,
+          "Q": 15.0,
           "HY": 15.0,
           "Y": 20.0
         },
@@ -198,6 +198,14 @@
       "Watchlist 3": {
         "name": "MY FVRT 2",
         "stocks": "BIOCON, NATIONALUM, SBICARD, FORTIS, ASHOKLEY, CENTRALBK, ASTEC, ASTERDM, WIPRO, PSB, TATAMOTORS, TMPV, IOB, IOC, BANKINDIA, JSWENERGY, APOLLOTYRE, SUZLON, DABUR, NMDC, APOLLO, SONACOMS, BATAINDIA, IDFCFIRSTB, TATAPOWER, BSOFT, RECLTD, ANANTRAJ, UCOBANK, PPLPHARMA, SAIL, HDFCLIFE, BANDHANBNK, CROMPTON, NETWORK18, AWL, PFC, MOTHERSON, RBLBANK, LICHSGFIN, PFOCUS",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
         "tfs": {
           "1Y": {
             "legin": 20.0,
@@ -242,20 +250,6 @@
             "max_z": 1
           }
         },
-        "g": {
-          "max_b": 3,
-          "min_vol": 1.0,
-          "fresh": "100% Untested",
-          "ema": "Off",
-          "near": 3.5,
-          "gap": false
-        },
-        "v": {
-          "tfv": "All Timeframes",
-          "zf": "All",
-          "cf": "All",
-          "sf": "All"
-        },
         "wb": {
           "D": 2.0,
           "W": 3.0,
@@ -269,6 +263,12 @@
           "stock": "#1137d2",
           "chart": "#0f4c5c",
           "price": "#a224bd"
+        },
+        "v": {
+          "tfv": "All Timeframes",
+          "zf": "All",
+          "cf": "All",
+          "sf": "All"
         },
         "ds_cols": [
           "Stock",
@@ -461,6 +461,14 @@
       "Watchlist 6": {
         "name": "Nifty 250-500",
         "stocks": "MEDPLUS, UBL, UNITDSPR, MCDOWELL-N, EMAMILTD, PGHH, RADICO, PATANJALI, BALRAMCHIN, BIKAJI, JYOTHYLAB, GILLETTE, GODREJAGRO, GODREJIND, GODFRYPHLP, AVANTIFEED, CCL, KRBL, RENUKA, TRIVENI, EIDPARRY, JINDALSTEL, SAIL, NMDC, NATIONALUM, HINDZINC, APLAPOLLO, JSL, WELCORP, RATNAMANI, HINDCOPPER, MOIL, SHYAMMETL, LLOYDSME, JINDALSAW, MAHSEAMLES, USHAMART, GRAVITA, GPIL, GMDCLTD, NLCINDIA, SJVN, CESC, JPPOWER, RPOWER, RTNINDIA, SWANENERGY, HINDPETRO, PETRONET, IGL, MGL, GUJGASLTD, OIL, ATGL, GSPL, MRPL, CHENNPETRO, CASTROLIND, AEGISLOG, COCHINSHIP, GRSE, DATAPATTNS, PARAS, ASTRAMICRO, ZENTEC, BEML, IRCON, RITES, RAILTEL, TITAGARH, TEXRAIL, JWL, KEI, THERMAX, NBCC, NCC, KNRCON, PNCINFRA, GRINFRA, KEC, KPIL, GMRAIRPORT, IRB, DBL, ENGINERSIN, TECHNOE, POWERINDIA, GVT&D, SCHNEIDER, HONAUT, 3MINDIA, AIAENG, CARBORUNIV, GRINDWELL, ELGIEQUIP, KIRLOSBROS, KIRLOSENG, KSB, TRITURBINE, PRAJIND, ELECON, ACE, BBL, DEEPAKNTR, NAVINFLUOR, ATUL, COROMANDEL, TATACHEM, AARTIIND, CLEAN, FLUOROCHEM, SUMICHEM, CHAMBLFERT, GNFC, GSFC, FACT, RCF, ALKYLAMINE, BALAMINES, LINDEINDIA, BASF, BAYERCROP, DEEPAKFERT, GALAXYSURF, ACI, PCBL, HEG, GRAPHITE, FINEORG, JUBLINGREA, JUBLPHARMA, INDHOTEL, EIHOTEL, CHALET, LEMONTREE, EASEMYTRIP, MHRIL, JUBLFOOD, DEVYANI, WESTLIFE, SAPPHIRE, BHARTIHEXA, INDUSTOWER, IDEA, TATACOMM, HFCL, TEJASNET, ITI, TTML, CONCOR, DELHIVERY, BLUEDART, VRL, ALLCARGO, GPPL, JSWINFRA, GESHIP, SCI, GODREJPROP, OBEROIRLTY, PRESTIGE, PHOENIXLTD, BRIGADE, SOBHA, ANANTRAJ, SIGNATURE, MAHLIFE, SUNTECK, IBREALEST, KOLTEPATIL, PURVA, ASHIANA, BERGEPAINT, KANSAINER, VOLTAS, KALYANKJIL, ABFRL, MANYAVAR, BATAINDIA, RELAXO, METROBRAND, CAMPUS, KAJARIACER, CERA, CROMPTON, WHIRLPOOL, BLUESTARCO, AMBER, VGUARD, FINCABLES, FINPIPE, CENTURYPLY, RAYMOND, KPRMILL, TRIDENT, WELSPUNLIV, VTL, ALOKINDS, LUXIND, DOMS, CELLO, VIPIND, RAJESHEXPO, VAIBHAVGBL, ZEEL, SUNTV, PVRINOX, NETWORK18, DBCORP, SAREGAMA, DALBHARAT, JKCEMENT, RAMCOCEM, INDIACEM, NUVOCO, BIRLACORPN, PRSMJOHNSN, JKLAKSHMI, RHIM, ASAHIINDIA, EPL, GARFIBRES, RAIN, BLS, QUESS, ECLERX, FSL, REDINGTON, INFIBEAM, OPTIEMUS, SYRMA, KAYNES, SAMMAANCAP, HUDCO, IFCI, JMFINANCIL, ANANDRATHI, CRISIL, DCMSHRIRAM, APLLTD, SPARC, IOLCP, MMTC, RBLBANK, KARURVYSYA, CUB, IDBI, J&KBANK, EQUITASBNK, UJJIVANSFB",
+        "g": {
+          "max_b": 3,
+          "min_vol": 1.0,
+          "fresh": "100% Untested",
+          "ema": "Off",
+          "near": 3.5,
+          "gap": false
+        },
         "tfs": {
           "1Y": {
             "legin": 20.0,
@@ -505,20 +513,6 @@
             "max_z": 1
           }
         },
-        "g": {
-          "max_b": 3,
-          "min_vol": 1.0,
-          "fresh": "100% Untested",
-          "ema": "Off",
-          "near": 3.5,
-          "gap": false
-        },
-        "v": {
-          "tfv": "All Timeframes",
-          "zf": "All",
-          "cf": "All",
-          "sf": "All"
-        },
         "wb": {
           "D": 2.0,
           "W": 3.0,
@@ -532,6 +526,12 @@
           "stock": "#040546",
           "chart": "#0f4c5c",
           "price": "#8e14a3"
+        },
+        "v": {
+          "tfv": "All Timeframes",
+          "zf": "All",
+          "cf": "All",
+          "sf": "All"
         },
         "ds_cols": [
           "Stock",
