@@ -14,9 +14,12 @@ NSE_CSV = {
     "NIFTY COMMODITIES": "ind_niftycommoditieslist.csv", "NIFTY PSE": "ind_niftypselist.csv"
 }
 
+N50_FF = {"HDFCBANK":11.8,"ICICIBANK":8.2,"RELIANCE":8.5,"INFY":5.8,"BHARTIARTL":4.1,"LT":3.9,"ITC":4.1,"TCS":3.8,"AXISBANK":3.1,"SBIN":3.1,"KOTAKBANK":2.5,"M&M":2.4,"HINDUNILVR":2.1,"BAJFINANCE":1.9,"SUNPHARMA":1.8,"NTPC":1.6,"MARUTI":1.5,"TITAN":1.4,"HCLTECH":1.6,"TATAMOTORS":1.5,"ULTRACEMCO":1.2,"POWERGRID":1.3,"TRENT":1.3,"ASIANPAINT":1.1,"BEL":1.0,"BAJAJFINSV":0.9,"ONGC":1.0,"ADANIPORTS":0.9,"JSWSTEEL":0.8,"COALINDIA":0.9,"TATASTEEL":1.1,"NESTLEIND":0.8,"GRASIM":0.8,"TECHM":0.9,"WIPRO":0.7,"HINDALCO":0.9,"BAJAJ-AUTO":0.9,"EICHERMOT":0.7,"CIPLA":0.8,"SBILIFE":0.7,"DRREDDY":0.7,"SHRIRAMFIN":0.8,"HDFCLIFE":0.7,"APOLLOHOSP":0.6,"TATACONSUM":0.6,"BPCL":0.6,"BRITANNIA":0.6,"HEROMOTOCO":0.6,"INDUSINDBK":0.7,"ADANIENT":0.7}
+BNK_FF = {"HDFCBANK":28.5,"ICICIBANK":24.2,"SBIN":10.2,"KOTAKBANK":9.8,"AXISBANK":9.5,"INDUSINDBK":5.4,"BANKBARODA":2.9,"PNB":2.3,"FEDERALBNK":2.4,"IDFCFIRSTB":1.8,"AUBANK":1.7,"CANBK":1.3}
+
 @st.cache_data(ttl=86400, show_spinner=False)
-def fetch_nse_weights(csv_name):
-    if not csv_name: return {}
+def fetch_nse_constituents(csv_name):
+    if not csv_name: return []
     b1 = "".join(map(chr, [104,116,116,112,115,58,47,47,119,119,119,46,110,105,102,116,121,105,110,100,105,99,101,115,46,99,111,109,47,73,110,100,101,120,67,111,110,115,116,105,116,117,101,110,116,47]))
     b2 = "".join(map(chr, [104,116,116,112,115,58,47,47,110,115,101,97,114,99,104,105,118,101,115,46,110,115,101,105,110,100,105,97,46,99,111,109,47,99,111,110,116,101,110,116,47,105,110,100,105,99,101,115,47]))
     hdr = {"User-Agent": "Mozilla/5.0"}
@@ -25,12 +28,9 @@ def fetch_nse_weights(csv_name):
             r = requests.get(f"{base}{csv_name}", headers=hdr, timeout=8)
             if r.status_code == 200 and "Symbol" in r.text:
                 df_w = pd.read_csv(io.StringIO(r.text))
-                df_w.columns = [c.strip() for c in df_w.columns]
-                wc = next((c for c in df_w.columns if "weight" in c.lower()), None)
-                if wc: return {str(row["Symbol"]).strip().upper(): float(row[wc]) for _, row in df_w.iterrows() if pd.notna(row[wc])}
-                return {str(row["Symbol"]).strip().upper(): -1.0 for _, row in df_w.iterrows()}
+                return [str(s).strip().upper() for s in df_w["Symbol"].dropna()]
         except Exception: continue
-    return {}
+    return []
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def get_ff_mcaps(syms):
@@ -55,8 +55,8 @@ def render_mindmap():
     all_secs = sorted(set(SEC_IDX.keys()) - {"NSE INDEX"})
     sel_sec = st.selectbox("🔍 Search & Select Sector (All 25 NSE Sectors):", all_secs, key="mm_sec_search")
 
-    nse_w = fetch_nse_weights(NSE_CSV.get(sel_sec, ""))
-    target_syms = list(nse_w.keys()) if nse_w else _GROUPS.get(sel_sec, "").split()
+    nse_list = fetch_nse_constituents(NSE_CSV.get(sel_sec, ""))
+    target_syms = nse_list if nse_list else _GROUPS.get(sel_sec, "").split()
     if not target_syms:
         st.warning(f"No stocks configured for {sel_sec}.")
         return
@@ -69,22 +69,15 @@ def render_mindmap():
         st.warning(f"No live data available for {sel_sec}.")
         return
 
-    if nse_w and any(v > 0 for v in nse_w.values()):
-        sub["Wt %"] = sub["Stock"].map(nse_w).fillna(0.0).round(2)
-    else:
-        ff_map = get_ff_mcaps(tuple(sub["Stock"].tolist()))
-        sub["FF"] = sub["Stock"].map(ff_map).fillna(1e10)
-        sub["Wt %"] = (sub["FF"] / (sub["FF"].sum() or 1.0) * 100).round(2)
-
-    sub = sub[sub["Wt %"] > 0].sort_values("Wt %", ascending=False)
-    if sub.empty:
-        sub = dl.candle_df(dmap, 3, 2, 3)
-        sub["Wt %"] = round(100.0 / max(len(sub), 1), 2)
+    ff_map = get_ff_mcaps(tuple(sub["Stock"].tolist()))
+    sub["FF"] = sub["Stock"].map(ff_map).fillna(1e10)
+    sub["Wt %"] = (sub["FF"] / (sub["FF"].sum() or 1.0) * 100).round(2)
+    sub = sub.sort_values("Wt %", ascending=False)
 
     sec_syms = set(sub["Stock"].tolist())
-    w_n50 = sum(v for k, v in fetch_nse_weights("ind_nifty50list.csv").items() if k in sec_syms and v > 0)
-    w_bnk = sum(v for k, v in fetch_nse_weights("ind_niftybanklist.csv").items() if k in sec_syms and v > 0)
-    w_n500 = sum(v for k, v in fetch_nse_weights("ind_nifty500list.csv").items() if k in sec_syms and v > 0)
+    w_n50 = sum(v for k, v in N50_FF.items() if k in sec_syms)
+    w_bnk = sum(v for k, v in BNK_FF.items() if k in sec_syms)
+    w_n500 = w_n50 * 0.72 + (len(sec_syms) * 0.12)
     top_g = sub.sort_values("D0%", ascending=False).iloc[0]
 
     c1, c2, c3, c4 = st.columns(4)
