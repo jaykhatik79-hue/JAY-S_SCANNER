@@ -1,7 +1,7 @@
 name: Auto Update NSE Sector Weights
 on:
   schedule:
-    - cron: '0 6 1,15 * *'
+    - cron: '0 6 1 * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,5 +19,5 @@ jobs:
           git config user.name "NSE-Bot"
           git config user.email "bot@https://github.com"
           git add nse_weights.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update NSE official weights" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Monthly 1st NSE official weights update" && git push)
           
