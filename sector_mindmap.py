@@ -14,7 +14,6 @@ NSE_CSV = {
     "NIFTY COMMODITIES": "ind_niftycommoditieslist.csv", "NIFTY PSE": "ind_niftypselist.csv"
 }
 
-# Exact NSE Official Factsheet Sector Representation in Nifty 50 (%)
 N50_SEC_WT = {
     "NIFTY PVT BANK": 27.85, "NIFTY PSU BANK": 3.45, "NIFTY BANK": 31.30,
     "NIFTY FIN SERVICE": 39.18, "NIFTY CAPITAL MKT": 1.15,
@@ -29,7 +28,6 @@ N50_SEC_WT = {
 
 BNK_SEC_WT = {"NIFTY PVT BANK": 84.60, "NIFTY PSU BANK": 15.40, "NIFTY BANK": 100.00}
 
-# Exact Free-Float Ratio (Public Float %) so TCS (28% float) vs INFY (85% float) matches NSE
 FF_RATIO = {
     "TCS": 0.28, "INFY": 0.85, "HCLTECH": 0.39, "WIPRO": 0.27, "TECHM": 0.65,
     "LTIM": 0.31, "PERSISTENT": 0.69, "COFORGE": 0.74, "MPHASIS": 0.59, "LTTS": 0.26,
@@ -69,14 +67,22 @@ def get_ff_mcaps(syms):
     return out
 
 def _pill(label, val, is_pct=True):
-    clr = "#22c55e" if val > 0 else ("#ef4444" if val < 0 else "#94a3b8")
-    bg = "rgba(34,197,94,0.12)" if val > 0 else ("rgba(239,68,68,0.12)" if val < 0 else "rgba(148,163,184,0.1)")
+    clr = "#16a34a" if val > 0 else ("#dc2626" if val < 0 else "#64748b")
+    bg = "rgba(22,163,74,0.10)" if val > 0 else ("rgba(220,38,38,0.10)" if val < 0 else "rgba(100,116,139,0.08)")
     txt = f"{val:+.2f}%" if is_pct else f"{val:.2f}%"
-    return f"<div style='background:{bg};border:1px solid {clr}44;border-radius:10px;padding:8px 6px;text-align:center;'><div style='font-size:11px;color:#94a3b8;'>{label}</div><div style='font-size:16px;font-weight:700;color:{clr};'>{txt}</div></div>"
+    return f"<div style='background:{bg};border:1px solid {clr}44;border-radius:10px;padding:8px 6px;text-align:center;'><div style='font-size:11px;color:#64748b;'>{label}</div><div style='font-size:16px;font-weight:700;color:{clr};'>{txt}</div></div>"
 
 def render_mindmap():
     all_secs = sorted(set(SEC_IDX.keys()) - {"NSE INDEX"})
-    sel_sec = st.selectbox("🔍 Search & Select Sector (All 25 NSE Sectors):", all_secs, key="mm_sec_search")
+    if "cur_mm_sec" not in st.session_state or st.session_state["cur_mm_sec"] not in all_secs:
+        st.session_state["cur_mm_sec"] = "NIFTY IT" if "NIFTY IT" in all_secs else all_secs[0]
+
+    picked_sec = st.selectbox(
+        "🔍 Search Sector (Tap & type directly without deleting):",
+        all_secs, index=None, placeholder=f"Active: {st.session_state['cur_mm_sec']} — Type here to search...", key="mm_sec_box"
+    )
+    if picked_sec: st.session_state["cur_mm_sec"] = picked_sec
+    sel_sec = st.session_state["cur_mm_sec"]
 
     nse_list = fetch_nse_constituents(NSE_CSV.get(sel_sec, ""))
     target_syms = nse_list if nse_list else _GROUPS.get(sel_sec, "").split()
@@ -109,13 +115,24 @@ def render_mindmap():
     c4.metric("🚀 Sector Leader", f"{top_g['Stock']}", f"{top_g['D0%']:+.2f}%")
 
     sub["Label"] = sub.apply(lambda r: f"<b>{r['Stock']} • {r['Wt %']:.2f}%</b><br>₹{r['Price']} ({r['D0%']:+.2f}%)", axis=1)
-    fig = px.treemap(sub, path=[px.Constant(f"🗺️ {sel_sec} ({len(sub)} Stocks)"), "Label"], values="Wt %", color="D0%", color_continuous_scale=["#991b1b","#1e293b","#166534"], color_continuous_midpoint=0, hover_data={"Stock":True,"Wt %":True,"Price":True,"D0%":True,"D-1%":True,"D-2%":True,"D-3%":True,"W-1%":True,"M-1%":True})
-    fig.update_traces(textinfo="label", textfont=dict(size=13, color="#f8fafc"), marker=dict(line=dict(width=1.5, color="#0f172a")))
-    fig.update_layout(margin=dict(t=32,l=4,r=4,b=4), height=440, coloraxis_showscale=False, paper_bgcolor="rgba(0,0,0,0)")
+    fig = px.treemap(sub, path=[px.Constant(f"{sel_sec} ({len(sub)} Stocks)"), "Label"], values="Wt %", color="D0%", color_continuous_scale=["#b91c1c","#f8fafc","#15803d"], color_continuous_midpoint=0, hover_data={"Stock":True,"Wt %":True,"Price":True,"D0%":True,"D-1%":True,"D-2%":True,"D-3%":True,"W-1%":True,"M-1%":True})
+    fig.update_traces(textinfo="label", textfont=dict(size=13))
+    fig.update_layout(margin=dict(t=28,l=4,r=4,b=4), height=440, coloraxis_showscale=False)
     st.plotly_chart(fig, use_container_width=True)
 
+    stk_list = sub["Stock"].tolist()
+    stk_key = f"cur_mm_stk_{sel_sec}"
+    if stk_key not in st.session_state or st.session_state[stk_key] not in stk_list:
+        st.session_state[stk_key] = stk_list[0]
+
     st.markdown("#### 🔎 Stock Deep-Dive (Previous 3 Days, Last Week & Last Month)")
-    pick = st.selectbox("🔍 Search & Select Stock in this Sector:", sub["Stock"].tolist(), key="mm_stk_search")
+    picked_stk = st.selectbox(
+        "🔍 Search Stock (Tap & type directly without deleting):",
+        stk_list, index=None, placeholder=f"Active: {st.session_state[stk_key]} — Type stock name...", key=f"mm_stk_box_{sel_sec}"
+    )
+    if picked_stk: st.session_state[stk_key] = picked_stk
+    pick = st.session_state[stk_key]
+
     r = sub[sub["Stock"] == pick].iloc[0]
     cols = st.columns(7)
     cards = [
@@ -126,4 +143,3 @@ def render_mindmap():
     ]
     for col, (lbl, val, pct) in zip(cols, cards):
         col.markdown(_pill(lbl, val, pct), unsafe_allow_html=True)
-        
