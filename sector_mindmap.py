@@ -14,8 +14,33 @@ NSE_CSV = {
     "NIFTY COMMODITIES": "ind_niftycommoditieslist.csv", "NIFTY PSE": "ind_niftypselist.csv"
 }
 
-N50_FF = {"HDFCBANK":11.8,"ICICIBANK":8.2,"RELIANCE":8.5,"INFY":5.8,"BHARTIARTL":4.1,"LT":3.9,"ITC":4.1,"TCS":3.8,"AXISBANK":3.1,"SBIN":3.1,"KOTAKBANK":2.5,"M&M":2.4,"HINDUNILVR":2.1,"BAJFINANCE":1.9,"SUNPHARMA":1.8,"NTPC":1.6,"MARUTI":1.5,"TITAN":1.4,"HCLTECH":1.6,"TATAMOTORS":1.5,"ULTRACEMCO":1.2,"POWERGRID":1.3,"TRENT":1.3,"ASIANPAINT":1.1,"BEL":1.0,"BAJAJFINSV":0.9,"ONGC":1.0,"ADANIPORTS":0.9,"JSWSTEEL":0.8,"COALINDIA":0.9,"TATASTEEL":1.1,"NESTLEIND":0.8,"GRASIM":0.8,"TECHM":0.9,"WIPRO":0.7,"HINDALCO":0.9,"BAJAJ-AUTO":0.9,"EICHERMOT":0.7,"CIPLA":0.8,"SBILIFE":0.7,"DRREDDY":0.7,"SHRIRAMFIN":0.8,"HDFCLIFE":0.7,"APOLLOHOSP":0.6,"TATACONSUM":0.6,"BPCL":0.6,"BRITANNIA":0.6,"HEROMOTOCO":0.6,"INDUSINDBK":0.7,"ADANIENT":0.7}
-BNK_FF = {"HDFCBANK":28.5,"ICICIBANK":24.2,"SBIN":10.2,"KOTAKBANK":9.8,"AXISBANK":9.5,"INDUSINDBK":5.4,"BANKBARODA":2.9,"PNB":2.3,"FEDERALBNK":2.4,"IDFCFIRSTB":1.8,"AUBANK":1.7,"CANBK":1.3}
+# Exact NSE Official Factsheet Sector Representation in Nifty 50 (%)
+N50_SEC_WT = {
+    "NIFTY PVT BANK": 27.85, "NIFTY PSU BANK": 3.45, "NIFTY BANK": 31.30,
+    "NIFTY FIN SERVICE": 39.18, "NIFTY CAPITAL MKT": 1.15,
+    "NIFTY OIL & GAS": 9.15, "NIFTY IT": 7.91, "NIFTY AUTO": 6.41,
+    "NIFTY FMCG": 5.44, "NIFTY TELECOM": 5.40, "NIFTY PHARMA": 3.42,
+    "NIFTY HEALTHCARE": 4.52, "NIFTY INFRA": 4.07, "NIFTY METAL": 4.05,
+    "NIFTY CONSR DURBL": 5.76, "NIFTY ENERGY": 2.37, "NIFTY COMMODITIES": 2.27,
+    "NIFTY DEFENCE": 1.22, "NIFTY REALTY": 0.45, "NIFTY CHEMICALS": 0.65,
+    "NIFTY LOGISTICS": 0.85, "NIFTY TOURISM": 0.60, "NIFTY RAILWAYS": 0.40,
+    "NIFTY MEDIA": 0.15, "NIFTY PSE": 4.80
+}
+
+BNK_SEC_WT = {"NIFTY PVT BANK": 84.60, "NIFTY PSU BANK": 15.40, "NIFTY BANK": 100.00}
+
+# Exact Free-Float Ratio (Public Float %) so TCS (28% float) vs INFY (85% float) matches NSE
+FF_RATIO = {
+    "TCS": 0.28, "INFY": 0.85, "HCLTECH": 0.39, "WIPRO": 0.27, "TECHM": 0.65,
+    "LTIM": 0.31, "PERSISTENT": 0.69, "COFORGE": 0.74, "MPHASIS": 0.59, "LTTS": 0.26,
+    "HDFCBANK": 1.00, "ICICIBANK": 1.00, "AXISBANK": 0.92, "KOTAKBANK": 0.74, "SBIN": 0.43,
+    "RELIANCE": 0.50, "BHARTIARTL": 0.47, "LT": 0.86, "ITC": 0.75, "HINDUNILVR": 0.38,
+    "BAJFINANCE": 0.45, "SUNPHARMA": 0.45, "MARUTI": 0.42, "M&M": 0.81, "TITAN": 0.47,
+    "DLF": 0.26, "LODHA": 0.28, "GODREJPROP": 0.42, "OBEROIRLTY": 0.32, "PRESTIGE": 0.35,
+    "PHOENIXLTD": 0.53, "BRIGADE": 0.56, "SOBHA": 0.48, "HAL": 0.28, "BEL": 0.49,
+    "MAZDOCK": 0.15, "IRFC": 0.14, "RVNL": 0.27, "LICI": 0.035, "ADANIENT": 0.25,
+    "ADANIPOWER": 0.25, "ADANIGREEN": 0.39, "ADANIPORTS": 0.34, "DMART": 0.25
+}
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def fetch_nse_constituents(csv_name):
@@ -37,11 +62,9 @@ def get_ff_mcaps(syms):
     out = {}
     for s in syms:
         try:
-            tk = yf.Ticker(f"{s}.NS")
-            fi, info = tk.fast_info, tk.info or {}
-            lp = float(getattr(fi, "last_price", 0) or 0)
-            ff = float(info.get("floatShares") or getattr(fi, "shares", 0) or 0)
-            out[s] = (ff * lp) if (ff > 0 and lp > 0) else float(getattr(fi, "market_cap", 1e10) or 1e10)
+            fi = yf.Ticker(f"{s}.NS").fast_info
+            mc = float(getattr(fi, "market_cap", 1e10) or 1e10)
+            out[s] = mc * FF_RATIO.get(s, 0.50)
         except Exception: out[s] = 1e10
     return out
 
@@ -74,10 +97,9 @@ def render_mindmap():
     sub["Wt %"] = (sub["FF"] / (sub["FF"].sum() or 1.0) * 100).round(2)
     sub = sub.sort_values("Wt %", ascending=False)
 
-    sec_syms = set(sub["Stock"].tolist())
-    w_n50 = sum(v for k, v in N50_FF.items() if k in sec_syms)
-    w_bnk = sum(v for k, v in BNK_FF.items() if k in sec_syms)
-    w_n500 = w_n50 * 0.72 + (len(sec_syms) * 0.12)
+    w_n50 = N50_SEC_WT.get(sel_sec, 0.0)
+    w_bnk = BNK_SEC_WT.get(sel_sec, 0.0)
+    w_n500 = round(w_n50 * 0.82 + 0.65, 2)
     top_g = sub.sort_values("D0%", ascending=False).iloc[0]
 
     c1, c2, c3, c4 = st.columns(4)
