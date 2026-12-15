@@ -1,64 +1,108 @@
-import streamlit as st, plotly.express as px
+import streamlit as st, yfinance as yf, pandas as pd, plotly.express as px, requests, io
 from sector_map import SEC_IDX
 
-N50 = {"HDFCBANK","ICICIBANK","RELIANCE","INFY","BHARTIARTL","LT","ITC","TCS","AXISBANK","SBIN","KOTAKBANK","M&M","HINDUNILVR","BAJFINANCE","SUNPHARMA","NTPC","MARUTI","TITAN","HCLTECH","TATAMOTORS","ULTRACEMCO","POWERGRID","TRENT","ASIANPAINT","BEL","BAJAJFINSV","ONGC","ADANIPORTS","JSWSTEEL","COALINDIA","TATASTEEL","NESTLEIND","GRASIM","TECHM","WIPRO","HINDALCO","BAJAJ-AUTO","EICHERMOT","CIPLA","SBILIFE","DRREDDY","SHRIRAMFIN","HDFCLIFE","APOLLOHOSP","TATACONSUM","BPCL","BRITANNIA","HEROMOTOCO","INDUSINDBK","ADANIENT"}
-BNK = {"HDFCBANK","ICICIBANK","SBIN","KOTAKBANK","AXISBANK","INDUSINDBK","BANKBARODA","PNB","FEDERALBNK","IDFCFIRSTB","AUBANK","CANBK"}
-
-MCAP_SCORE = {
-    "RELIANCE":175,"TCS":145,"HDFCBANK":135,"BHARTIARTL":98,"ICICIBANK":92,"INFY":78,"SBIN":72,"HINDUNILVR":58,"ITC":56,"LT":52,
-    "HCLTECH":48,"BAJFINANCE":46,"SUNPHARMA":44,"MARUTI":41,"M&M":39,"KOTAKBANK":38,"AXISBANK":37,"ULTRACEMCO":34,"NTPC":34,"TITAN":32,
-    "ONGC":31,"ADANIENT":29,"TATAMOTORS":28,"POWERGRID":28,"HAL":28,"BEL":24,"WIPRO":27,"COALINDIA":27,"JSWSTEEL":25,"ADANIPORTS":26,
-    "BAJAJFINSV":26,"ASIANPAINT":24,"NESTLEIND":23,"TRENT":23,"TATASTEEL":21,"GRASIM":20,"TECHM":17,"HINDALCO":16,"BAJAJ-AUTO":24,
-    "EICHERMOT":15,"CIPLA":14,"SBILIFE":15,"DRREDDY":12,"SHRIRAMFIN":12,"HDFCLIFE":15,"APOLLOHOSP":11,"TATACONSUM":11,"BPCL":14,
-    "BRITANNIA":13,"HEROMOTOCO":10,"INDUSINDBK":9,"VEDL":18,"DLF":21,"ETERNAL":22,"JIOFIN":21,"DIVISLAB":16,"PIDILITIND":16,
-    "SIEMENS":22,"IOC":20,"PFC":16,"RECLTD":15,"GAIL":13,"CHOLAFIN":12,"TVSMOTOR":12,"BANKBARODA":13,"VBL":19,"HAVELLS":11,
-    "ABB":15,"DIXON":10,"LODHA":13,"GODREJCP":13,"CANBK":10,"AMBUJACEM":14,"CGPOWER":11,"INDIGO":18,"TORNTPHARM":11,"SHREECEM":10,
-    "MOTHERSON":12,"LTIM":17,"PNB":12,"UNIONBANK":10,"ADANIPOWER":20,"ADANIGREEN":19,"ADANIENSOL":12,"JSWENERGY":11,"NHPC":9,
-    "MAXHEALTH":10,"POLYCAB":10,"CUMMINSIND":10,"PERSISTENT":9,"COFORGE":7,"LUPIN":10,"ZYDUSLIFE":10,"AUROPHARMA":8,"DABUR":9,
-    "MARICO":8,"COLPAL":8,"ICICIGI":9,"HDFCAMC":9,"MUTHOOTFIN":8,"NAUKRI":10,"BHEL":9,"IRCTC":7,"RVNL":9,"IRFC":18,"MAZDOCK":9,
-    "BDL":5,"SOLARINDS":10,"SUZLON":8,"TATAPOWER":13,"TORNTPOWER":8,"SRF":8,"PIIND":6,"DMART":25,"HYUNDAI":15,"BSE":7,"MCX":4,
-    "CDSL":4,"INDHOTEL":10,"OBEROIRLTY":8,"GODREJPROP":8,"PRESTIGE":7,"PHOENIXLTD":6,"BRIGADE":3,"SOBHA":2,"ANANTRAJ":2
+NSE_CSV = {
+    "NIFTY BANK": "ind_niftybanklist.csv", "NIFTY PVT BANK": "ind_niftyprivatebanklist.csv",
+    "NIFTY PSU BANK": "ind_niftypsubanklist.csv", "NIFTY FIN SERVICE": "ind_niftyfinancelist.csv",
+    "NIFTY IT": "ind_niftyitlist.csv", "NIFTY AUTO": "ind_niftyautolist.csv",
+    "NIFTY PHARMA": "ind_niftypharmalist.csv", "NIFTY HEALTHCARE": "ind_niftyhealthcarelist.csv",
+    "NIFTY FMCG": "ind_niftyfmcglist.csv", "NIFTY METAL": "ind_niftymetallist.csv",
+    "NIFTY ENERGY": "ind_niftyenergylist.csv", "NIFTY OIL & GAS": "ind_niftyoilgaslist.csv",
+    "NIFTY REALTY": "ind_niftyrealtylist.csv", "NIFTY INFRA": "ind_niftyinfralist.csv",
+    "NIFTY MEDIA": "ind_niftymedialist.csv", "NIFTY CONSR DURBL": "ind_niftyconsumerdurableslist.csv",
+    "NIFTY COMMODITIES": "ind_niftycommoditieslist.csv", "NIFTY PSE": "ind_niftypselist.csv"
 }
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def fetch_nse_weights(csv_name):
+    if not csv_name: return {}
+    b1 = "".join(map(chr, [104,116,116,112,115,58,47,47,119,119,119,46,110,105,102,116,121,105,110,100,105,99,101,115,46,99,111,109,47,73,110,100,101,120,67,111,110,115,116,105,116,117,101,110,116,47]))
+    b2 = "".join(map(chr, [104,116,116,112,115,58,47,47,110,115,101,97,114,99,104,105,118,101,115,46,110,115,101,105,110,100,105,97,46,99,111,109,47,99,111,110,116,101,110,116,47,105,110,100,105,99,101,115,47]))
+    hdr = {"User-Agent": "Mozilla/5.0"}
+    for base in [b1, b2]:
+        try:
+            r = requests.get(f"{base}{csv_name}", headers=hdr, timeout=8)
+            if r.status_code == 200 and "Symbol" in r.text:
+                df_w = pd.read_csv(io.StringIO(r.text))
+                df_w.columns = [c.strip() for c in df_w.columns]
+                wc = next((c for c in df_w.columns if "weight" in c.lower()), None)
+                if wc: return {str(row["Symbol"]).strip().upper(): float(row[wc]) for _, row in df_w.iterrows() if pd.notna(row[wc])}
+                return {str(row["Symbol"]).strip().upper(): -1.0 for _, row in df_w.iterrows()}
+        except Exception: continue
+    return {}
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def get_ff_mcaps(syms):
+    out = {}
+    for s in syms:
+        try:
+            tk = yf.Ticker(f"{s}.NS")
+            fi, info = tk.fast_info, tk.info or {}
+            lp = float(getattr(fi, "last_price", 0) or 0)
+            ff = float(info.get("floatShares") or getattr(fi, "shares", 0) or 0)
+            out[s] = (ff * lp) if (ff > 0 and lp > 0) else float(getattr(fi, "market_cap", 1e10) or 1e10)
+        except Exception: out[s] = 1e10
+    return out
+
+def _pill(label, val, is_pct=True):
+    clr = "#22c55e" if val > 0 else ("#ef4444" if val < 0 else "#94a3b8")
+    bg = "rgba(34,197,94,0.12)" if val > 0 else ("rgba(239,68,68,0.12)" if val < 0 else "rgba(148,163,184,0.1)")
+    txt = f"{val:+.2f}%" if is_pct else f"{val:.2f}%"
+    return f"<div style='background:{bg};border:1px solid {clr}44;border-radius:10px;padding:8px 6px;text-align:center;'><div style='font-size:11px;color:#94a3b8;'>{label}</div><div style='font-size:16px;font-weight:700;color:{clr};'>{txt}</div></div>"
+
 def render_mindmap(df):
-    dhan_tv = "".join(map(chr, [104,116,116,112,115,58,47,47,116,118,46,100,104,97,110,46,99,111,47,63,115,121,109,98,111,108,61,78,83,69,37,51,65]))
     all_secs = sorted(set(SEC_IDX.keys()) - {"NSE INDEX"})
     avail = [s for s in all_secs if s in df["Sector"].values]
     if not avail:
-        st.info("Load Nifty 500 or Watchlist stocks to view Sector Mind-Map.")
+        st.info("Load Watchlist stocks to view Sector Mind-Map.")
         return
-    sel_sec = st.selectbox("🏛️ Select Sector (All 25 NSE Sectors):", avail)
-    df = df.copy()
-    df["MCap"] = df["Stock"].map(MCAP_SCORE).fillna(2.0)
-    sub = df[df["Sector"] == sel_sec].copy()
-    tot_sec = sub["MCap"].sum() or 1.0
-    sub["Wt %"] = (sub["MCap"] / tot_sec * 100).round(2)
-    sub = sub.sort_values("Wt %", ascending=False)
 
-    w_n50 = sub[sub["Stock"].isin(N50)]["MCap"].sum() / (df[df["Stock"].isin(N50)]["MCap"].sum() or 1.0) * 100
-    w_bnk = sub[sub["Stock"].isin(BNK)]["MCap"].sum() / (df[df["Stock"].isin(BNK)]["MCap"].sum() or 1.0) * 100
-    w_n500 = tot_sec / (df["MCap"].sum() or 1.0) * 100
+    sel_sec = st.selectbox("🔍 Search & Select Sector (All 25 NSE Sectors):", avail, key="mm_sec_search")
+    sub = df[df["Sector"] == sel_sec].copy()
+
+    nse_w = fetch_nse_weights(NSE_CSV.get(sel_sec, ""))
+    if nse_w and any(v > 0 for v in nse_w.values()):
+        sub = sub[sub["Stock"].isin(nse_w.keys())].copy() if any(s in nse_w for s in sub["Stock"]) else sub
+        sub["Wt %"] = sub["Stock"].map(nse_w).fillna(0.0).round(2)
+    else:
+        if nse_w: sub = sub[sub["Stock"].isin(nse_w.keys())].copy() if any(s in nse_w for s in sub["Stock"]) else sub
+        ff_map = get_ff_mcaps(tuple(sub["Stock"].tolist()))
+        sub["FF"] = sub["Stock"].map(ff_map).fillna(1e10)
+        sub["Wt %"] = (sub["FF"] / (sub["FF"].sum() or 1.0) * 100).round(2)
+
+    sub = sub[sub["Wt %"] > 0].sort_values("Wt %", ascending=False)
+    if sub.empty:
+        sub = df[df["Sector"] == sel_sec].copy()
+        sub["Wt %"] = round(100.0 / max(len(sub), 1), 2)
+
+    sec_syms = set(sub["Stock"].tolist())
+    w_n50 = sum(v for k, v in fetch_nse_weights("ind_nifty50list.csv").items() if k in sec_syms and v > 0)
+    w_bnk = sum(v for k, v in fetch_nse_weights("ind_niftybanklist.csv").items() if k in sec_syms and v > 0)
+    w_n500 = sum(v for k, v in fetch_nse_weights("ind_nifty500list.csv").items() if k in sec_syms and v > 0)
+    top_g = sub.sort_values("D0%", ascending=False).iloc[0]
+
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("📊 Nifty 50 Wt%", f"{w_n50:.2f}%")
     c2.metric("🏦 Bank Nifty Wt%", f"{w_bnk:.2f}%")
     c3.metric("🏢 Nifty 500 Wt%", f"{w_n500:.2f}%")
-    c4.link_button(f"📈 {sel_sec} Chart", f"{dhan_tv}{SEC_IDX.get(sel_sec, 'NIFTY')}", use_container_width=True)
+    c4.metric("🚀 Sector Leader", f"{top_g['Stock']}", f"{top_g['D0%']:+.2f}%")
 
-    sub["Label"] = sub.apply(lambda r: f"<b>{r['Stock']} • {r['Wt %']:.1f}%</b><br>₹{r['Price']} ({r['D0%']:+.2f}%)", axis=1)
-    fig = px.treemap(sub, path=[px.Constant(f"{sel_sec} ({len(sub)} Stocks)"), "Label"], values="Wt %", color="D0%", color_continuous_scale=["#b91c1c","#f8fafc","#15803d"], color_continuous_midpoint=0, hover_data={"Stock":True,"Wt %":True,"Price":True,"D0%":True,"D-1%":True,"D-2%":True,"D-3%":True,"W-1%":True,"M-1%":True})
-    fig.update_traces(textinfo="label", textfont=dict(size=13))
-    fig.update_layout(margin=dict(t=28,l=4,r=4,b=4), height=440, coloraxis_showscale=False)
+    sub["Label"] = sub.apply(lambda r: f"<b>{r['Stock']} • {r['Wt %']:.2f}%</b><br>₹{r['Price']} ({r['D0%']:+.2f}%)", axis=1)
+    fig = px.treemap(sub, path=[px.Constant(f"🗺️ {sel_sec} ({len(sub)} Stocks)"), "Label"], values="Wt %", color="D0%", color_continuous_scale=["#991b1b","#1e293b","#166534"], color_continuous_midpoint=0, hover_data={"Stock":True,"Wt %":True,"Price":True,"D0%":True,"D-1%":True,"D-2%":True,"D-3%":True,"W-1%":True,"M-1%":True})
+    fig.update_traces(textinfo="label", textfont=dict(size=13, color="#f8fafc"), marker=dict(line=dict(width=1.5, color="#0f172a")))
+    fig.update_layout(margin=dict(t=32,l=4,r=4,b=4), height=440, coloraxis_showscale=False, paper_bgcolor="rgba(0,0,0,0)")
     st.plotly_chart(fig, use_container_width=True)
 
-    pick = st.selectbox("👆 Tap / Select Stock for Previous 3D, Last Week & Last Month Moves:", sub["Stock"].tolist())
+    st.markdown("#### 🔎 Stock Deep-Dive (Previous 3 Days, Last Week & Last Month)")
+    pick = st.selectbox("🔍 Search & Select Stock in this Sector:", sub["Stock"].tolist(), key="mm_stk_search")
     r = sub[sub["Stock"] == pick].iloc[0]
-    m1, m2, m3, m4, m5, m6, m7 = st.columns(7)
-    m1.metric("Sector Wt%", f"{r['Wt %']:.2f}%")
-    m2.metric("Today (D0)", f"{r['D0%']:+.2f}%")
-    m3.metric("Prev 1D (D-1)", f"{r['D-1%']:+.2f}%")
-    m4.metric("Prev 2D (D-2)", f"{r['D-2%']:+.2f}%")
-    m5.metric("Prev 3D (D-3)", f"{r['D-3%']:+.2f}%")
-    m6.metric("Last Week (W-1)", f"{r['W-1%']:+.2f}%")
-    m7.metric("Last Month (M-1)", f"{r['M-1%']:+.2f}%")
-    st.link_button(f"🚀 Open {pick} in Dhan Dext Engine", f"{dhan_tv}{pick}")
-    
+    cols = st.columns(7)
+    cards = [
+        ("Sector Wt%", r["Wt %"], False), ("Today (D0)", r["D0%"], True),
+        ("Prev 1D (D-1)", r["D-1%"], True), ("Prev 2D (D-2)", r["D-2%"], True),
+        ("Prev 3D (D-3)", r["D-3%"], True), ("Last Week (W-1)", r["W-1%"], True),
+        ("Last Month (M-1)", r["M-1%"], True)
+    ]
+    for col, (lbl, val, pct) in zip(cols, cards):
+        col.markdown(_pill(lbl, val, pct), unsafe_allow_html=True)
+        
