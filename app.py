@@ -49,7 +49,16 @@ with st.sidebar.expander("🛡️ Backup & Restore"):
     if up and st.button("✅ Restore", use_container_width=True):
         st.session_state["profiles"] = dl._merge_with_base(json.load(up)); dl.push_profiles_to_github(st.session_state["profiles"], "Restore"); st.rerun()
 
+if save_top:
+    ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
+    if ok: st.toast(msg, icon="✅")
+    else: st.warning(msg)
+
 sec = st.radio("📂 Section:", [f"⭐ {uch} • {custom_nm} ({len(wl)})", "🎯 D&S Scanner", "🗺️ Sector Mind-Map"], horizontal=True)
+if sec == "🗺️ Sector Mind-Map":
+    render_mindmap()
+    st.stop()
+
 with st.spinner(f"Loading {len(wl)} stocks..."): dmap = dl.get_hist(tuple(wl))
 if not dmap: st.warning("Paste stock symbols in sidebar."); st.stop()
 saved_g, saved_tfs, saved_cols = u_data.get("g", {}), u_data.get("tfs", dl.default_tf_cfgs()), [c for c in u_data.get("ds_cols", ALL_COLS) if c in ALL_COLS] or ALL_COLS
@@ -66,13 +75,6 @@ if sec == "🎯 D&S Scanner":
         dcols = st.multiselect("Columns:", ALL_COLS, default=saved_cols, key=f"dc_{k_id}") or ["Stock"]
     f1,f2,f3,f4,f5 = st.columns(5)
     tfv, zf, cf, sf = f1.selectbox("TF:",["All Timeframes","1Y","6M","3M","1M","1W","1D"],key=f"tfv_{k_id}"), f2.selectbox("Zone:",["All","🟢 DEMAND","🔴 SUPPLY"],key=f"zf_{k_id}"), f3.selectbox("Multi-TF:",["All","🌟 2+ TFs Active","🔥 3 TFs Active"],key=f"cf_{k_id}"), f4.selectbox("Score:",["All","A+ (9-10/10)","A & A+ (7-10/10)"],key=f"sf_{k_id}")
-
-if save_top:
-    ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
-    if ok: st.toast(msg, icon="✅")
-    else: st.warning(msg)
-
-if sec == "🎯 D&S Scanner":
     df_ds = scan_all_tf(dmap, live_tfs, gcfg, tf_filter=tfv, z_filter=zf)
     if df_ds.empty: st.info("No zones matched."); st.stop()
     if cf == "🌟 2+ TFs Active": df_ds = df_ds[df_ds["_tfc"] >= 2]
@@ -89,7 +91,6 @@ df = dl.candle_df(dmap, cd, cw, cm)
 if df is None or df.empty: st.warning("No valid data loaded for these symbols."); st.stop()
 if "Sector" not in df.columns: df["Sector"] = "NIFTY"
 df["Sector"] = df["Sector"].fillna("NIFTY").astype(str)
-if sec == "🗺️ Sector Mind-Map": render_mindmap(df); st.stop()
 
 sec_ch = st.selectbox("🔍 Search & Filter by Real NSE Sector Index:", ["All"] + sorted(df["Sector"].unique().tolist()))
 if sec_ch != "All": df = df[df["Sector"] == sec_ch]
