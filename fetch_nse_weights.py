@@ -1,5 +1,6 @@
-import requests, io, re, json, pandas as pd
+import requests, io, re, json, urllib3, pandas as pd
 from pypdf import PdfReader
+urllib3.disable_warnings()
 
 PDFS = {
     "NIFTY BANK":"ind_nifty_bank.pdf","NIFTY PVT BANK":"ind_nifty_private_bank.pdf",
@@ -28,13 +29,13 @@ data = {}
 for sec, pfn in PDFS.items():
     cmap = {}
     try:
-        rc = requests.get(f"{u_csv}{CSVS[sec]}", headers=hdr, timeout=15)
+        rc = requests.get(f"{u_csv}{CSVS[sec]}", headers=hdr, timeout=15, verify=False)
         if rc.status_code == 200 and "Symbol" in rc.text:
             df = pd.read_csv(io.StringIO(rc.text))
             cmap = {nm(r["Company Name"]): str(r["Symbol"]).strip().upper() for _, r in df.iterrows()}
     except Exception: pass
     try:
-        rp = requests.get(f"{u_pdf}{pfn}", headers={**hdr,"Referer":u_pdf}, timeout=15)
+        rp = requests.get(f"{u_pdf}{pfn}", headers={**hdr,"Referer":u_pdf}, timeout=15, verify=False)
         if rp.status_code == 200 and rp.content[:4] == b"%PDF":
             txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(rp.content)).pages)
             sec_out = {}
@@ -52,4 +53,4 @@ for sec, pfn in PDFS.items():
 
 with open("nse_weights.json", "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2)
-  
+    
