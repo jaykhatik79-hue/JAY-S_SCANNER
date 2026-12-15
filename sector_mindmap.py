@@ -51,21 +51,21 @@ def _pill(label, val, is_pct=True):
     txt = f"{val:+.2f}%" if is_pct else f"{val:.2f}%"
     return f"<div style='background:{bg};border:1px solid {clr}44;border-radius:10px;padding:8px 6px;text-align:center;'><div style='font-size:11px;color:#94a3b8;'>{label}</div><div style='font-size:16px;font-weight:700;color:{clr};'>{txt}</div></div>"
 
-def render_mindmap(df):
+def render_mindmap():
     all_secs = sorted(set(SEC_IDX.keys()) - {"NSE INDEX"})
     sel_sec = st.selectbox("🔍 Search & Select Sector (All 25 NSE Sectors):", all_secs, key="mm_sec_search")
 
     nse_w = fetch_nse_weights(NSE_CSV.get(sel_sec, ""))
     target_syms = list(nse_w.keys()) if nse_w else _GROUPS.get(sel_sec, "").split()
-    sub = df[df["Stock"].isin(target_syms)].copy() if target_syms else df[df["Sector"] == sel_sec].copy()
+    if not target_syms:
+        st.warning(f"No stocks configured for {sel_sec}.")
+        return
 
-    if len(sub) < 3 and target_syms:
-        with st.spinner(f"Loading {sel_sec} stocks..."):
-            extra_dmap = dl.get_hist(tuple(f"{s}.NS" for s in target_syms[:35]))
-            if extra_dmap:
-                sub = dl.candle_df(extra_dmap, 3, 2, 3)
+    with st.spinner(f"Loading {sel_sec} ({len(target_syms)} stocks)..."):
+        dmap = dl.get_hist(tuple(f"{s}.NS" for s in target_syms[:50]))
+        sub = dl.candle_df(dmap, 3, 2, 3)
 
-    if sub.empty:
+    if sub is None or sub.empty:
         st.warning(f"No live data available for {sel_sec}.")
         return
 
@@ -78,7 +78,7 @@ def render_mindmap(df):
 
     sub = sub[sub["Wt %"] > 0].sort_values("Wt %", ascending=False)
     if sub.empty:
-        sub = df[df["Sector"] == sel_sec].copy()
+        sub = dl.candle_df(dmap, 3, 2, 3)
         sub["Wt %"] = round(100.0 / max(len(sub), 1), 2)
 
     sec_syms = set(sub["Stock"].tolist())
