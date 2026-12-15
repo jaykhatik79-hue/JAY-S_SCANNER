@@ -1,5 +1,6 @@
 import streamlit as st, yfinance as yf, pandas as pd, plotly.express as px, requests, io
-from sector_map import SEC_IDX
+from sector_map import SEC_IDX, _GROUPS
+import data_loader as dl
 
 NSE_CSV = {
     "NIFTY BANK": "ind_niftybanklist.csv", "NIFTY PVT BANK": "ind_niftyprivatebanklist.csv",
@@ -52,20 +53,25 @@ def _pill(label, val, is_pct=True):
 
 def render_mindmap(df):
     all_secs = sorted(set(SEC_IDX.keys()) - {"NSE INDEX"})
-    avail = [s for s in all_secs if s in df["Sector"].values]
-    if not avail:
-        st.info("Load Watchlist stocks to view Sector Mind-Map.")
-        return
-
-    sel_sec = st.selectbox("🔍 Search & Select Sector (All 25 NSE Sectors):", avail, key="mm_sec_search")
-    sub = df[df["Sector"] == sel_sec].copy()
+    sel_sec = st.selectbox("🔍 Search & Select Sector (All 25 NSE Sectors):", all_secs, key="mm_sec_search")
 
     nse_w = fetch_nse_weights(NSE_CSV.get(sel_sec, ""))
+    target_syms = list(nse_w.keys()) if nse_w else _GROUPS.get(sel_sec, "").split()
+    sub = df[df["Stock"].isin(target_syms)].copy() if target_syms else df[df["Sector"] == sel_sec].copy()
+
+    if len(sub) < 3 and target_syms:
+        with st.spinner(f"Loading {sel_sec} stocks..."):
+            extra_dmap = dl.get_hist(tuple(f"{s}.NS" for s in target_syms[:35]))
+            if extra_dmap:
+                sub = dl.candle_df(extra_dmap, 3, 2, 3)
+
+    if sub.empty:
+        st.warning(f"No live data available for {sel_sec}.")
+        return
+
     if nse_w and any(v > 0 for v in nse_w.values()):
-        sub = sub[sub["Stock"].isin(nse_w.keys())].copy() if any(s in nse_w for s in sub["Stock"]) else sub
         sub["Wt %"] = sub["Stock"].map(nse_w).fillna(0.0).round(2)
     else:
-        if nse_w: sub = sub[sub["Stock"].isin(nse_w.keys())].copy() if any(s in nse_w for s in sub["Stock"]) else sub
         ff_map = get_ff_mcaps(tuple(sub["Stock"].tolist()))
         sub["FF"] = sub["Stock"].map(ff_map).fillna(1e10)
         sub["Wt %"] = (sub["FF"] / (sub["FF"].sum() or 1.0) * 100).round(2)
