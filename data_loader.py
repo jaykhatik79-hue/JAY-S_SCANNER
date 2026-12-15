@@ -49,17 +49,15 @@ def _res_7(c, rule):
     p = c.resample(rule).last().dropna().pct_change() * 100
     return [round(float(p.iloc[-1 - k]), 2) if len(p) > k and pd.notna(p.iloc[-1 - k]) else 0.0 for k in range(7)]
 
-@st.cache_data(ttl=1800, show_spinner=False)
-def candle_df(_dmap, cd, cw, cm):
+def candle_df(dmap, cd, cw, cm):
     rows, n5 = [], get_n500().set_index("Symbol")["Industry"].to_dict()
-    dhan_tv = "".join(map(chr, [104,116,116,112,115,58,47,47,116,118,46,100,104,97,110,46,99,111,47,63,115,121,109,98,111,108,61,78,83,69,37,51,65]))
-    for sym, df in _dmap.items():
+    for sym, df in dmap.items():
         try:
             c = df["Close"]
             cmp, prev, va, h1y = round(float(c.iloc[-1]), 2), float(c.iloc[-2]), float(df["Volume"].iloc[-21:-1].mean()), float(df["High"].iloc[-252:].max())
             dp, sec_nm = c.pct_change() * 100, get_sym_sector(sym, n5.get(sym, ""))
             wv, mv, qv, hv, yv = _res_7(c, "W-FRI"), _res_7(c, "ME"), _res_7(c, "QE"), _res_7(c, "6ME"), _res_7(c, "YE")
-            row = {"Stock": sym, "Chart": f"{dhan_tv}{sym}", "Sector": sec_nm, "Sec Chart": f"{dhan_tv}{SEC_IDX.get(sec_nm, 'NIFTY')}", "Price": cmp, "Today %": round((cmp - prev) / prev * 100, 2), "Vol(x)": round(float(df["Volume"].iloc[-1]) / va, 2) if va > 0 else 0.0, "52W High%": round((cmp - h1y) / h1y * 100, 2), f"Last {cd}D%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cd)])) / float(c.iloc[-1 - min(len(c) - 1, cd)]) * 100, 2), f"Last {cw}W%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cw * 5)])) / float(c.iloc[-1 - min(len(c) - 1, cw * 5)]) * 100, 2), f"Last {cm}M%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cm * 21)])) / float(c.iloc[-1 - min(len(c) - 1, cm * 21)]) * 100, 2)}
+            row = {"Stock": sym, "Sector": sec_nm, "Price": cmp, "Today %": round((cmp - prev) / prev * 100, 2), "Vol(x)": round(float(df["Volume"].iloc[-1]) / va, 2) if va > 0 else 0.0, "52W High%": round((cmp - h1y) / h1y * 100, 2), f"Last {cd}D%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cd)])) / float(c.iloc[-1 - min(len(c) - 1, cd)]) * 100, 2), f"Last {cw}W%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cw * 5)])) / float(c.iloc[-1 - min(len(c) - 1, cw * 5)]) * 100, 2), f"Last {cm}M%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cm * 21)])) / float(c.iloc[-1 - min(len(c) - 1, cm * 21)]) * 100, 2)}
             for k in range(11): row[f"D{'0' if k == 0 else f'-{k}'}%"] = round(float(dp.iloc[-1 - k]), 2) if len(dp) > k and pd.notna(dp.iloc[-1 - k]) else 0.0
             for k in range(7):
                 s = "0" if k == 0 else f"-{k}"
