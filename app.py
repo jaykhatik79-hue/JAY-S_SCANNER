@@ -2,10 +2,11 @@ import streamlit as st, json
 from ds_engine import scan_all_tf
 from ui_styles import style_ds_cells, get_move_bg, apply_custom_3
 from sector_mindmap import render_mindmap
+from smarteye import render_smarteye
 import data_loader as dl
 
 st.set_page_config(page_title="JAY'S BOOSTER", page_icon="🚀", layout="wide")
-st.markdown("""<style>.block-container{padding-top:1.1rem!important;}.hero{background:linear-gradient(135deg,#0f172a,#1e3a8a,#0f766e);padding:14px 20px;border-radius:12px;margin-bottom:12px;color:#fff;}</style><div class="hero"><h3 style="margin:0;">🚀 JAY'S BOOSTER — PRO INSTITUTIONAL SCANNER</h3><small>⚡ Multi-TF Analytics • 25 NSE Sectors • Free-Float Mind-Map • 30s Auto-Sync</small></div>""", unsafe_allow_html=True)
+st.markdown("""<style>.block-container{padding-top:1.1rem!important;}.hero{background:linear-gradient(135deg,#0f172a,#1e3a8a,#0f766e);padding:14px 20px;border-radius:12px;margin-bottom:12px;color:#fff;}</style><div class="hero"><h3 style="margin:0;">🚀 JAY'S BOOSTER — PRO INSTITUTIONAL SCANNER</h3><small>⚡ Multi-TF Analytics • 25 NSE Sectors • Free-Float Mind-Map • SmartEye Zone Hub</small></div>""", unsafe_allow_html=True)
 
 ALL_COLS = ["Stock","Zone","TF","All Nearest Zones","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
 WLS = [f"Watchlist {i}" for i in range(1, 11)]
@@ -43,9 +44,9 @@ with st.sidebar.expander("🛡️ Backup & Restore"):
 
 @st.fragment(run_every=30)
 def _auto_sync():
-    snap = json.dumps({"nm": custom_nm, "st": cwl, "hc": list(hide_c_cols), "dc": list(st.session_state.get(f"dc_{k_id}", u_data.get("ds_cols", ALL_COLS))), "wb": wb_cfg, "cc": {"use": cc_use, "st": cc_st, "ch": cc_ch, "pr": cc_pr}}, sort_keys=True)
+    snap = json.dumps({"nm": custom_nm, "st": cwl, "hc": list(hide_c_cols), "dc": list(st.session_state.get(f"dc_{k_id}", u_data.get("ds_cols", ALL_COLS))), "se": u_data.get("smarteye", {}), "wb": wb_cfg, "cc": {"use": cc_use, "st": cc_st, "ch": cc_ch, "pr": cc_pr}}, sort_keys=True)
     if st.session_state.get(f"_snap_{k_id}") not in (None, snap):
-        if dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)[0]: st.toast("☁️ Auto-Saved!", icon="✅")
+        if dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data): st.toast("☁️ Auto-Saved!", icon="✅")
     st.session_state[f"_snap_{k_id}"] = snap
 _auto_sync()
 
@@ -53,11 +54,13 @@ if save_top:
     ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
     st.toast(msg, icon="✅") if ok else st.warning(msg)
 
-sec = st.radio("📂 Section:", [f"⭐ {uch} • {custom_nm} ({len(wl)})", "🎯 D&S Scanner", "🗺️ Sector Mind-Map"], horizontal=True)
+sec = st.radio("📂 Section:", [f"⭐ {uch} • {custom_nm} ({len(wl)})", "🎯 D&S Scanner", "🗺️ Sector Mind-Map", "👁️ SmartEye"], horizontal=True)
 if sec == "🗺️ Sector Mind-Map": render_mindmap(); st.stop()
 
 with st.spinner(f"Loading {len(wl)} stocks..."): dmap = dl.get_hist(tuple(wl))
 if not dmap: st.warning("Paste stock symbols in sidebar."); st.stop()
+if sec == "👁️ SmartEye": render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl); st.stop()
+
 saved_g, saved_tfs, saved_cols = u_data.get("g", {}), u_data.get("tfs", dl.default_tf_cfgs()), [c for c in u_data.get("ds_cols", ALL_COLS) if c in ALL_COLS] or ALL_COLS
 
 if sec == "🎯 D&S Scanner":
