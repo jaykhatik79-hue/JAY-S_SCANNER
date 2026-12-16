@@ -1,19 +1,41 @@
-import streamlit as st, pandas as pd, requests, re
+import streamlit as st, pandas as pd, requests, re, json, os, base64
 
 TFS = ["1D", "1W", "1M", "3M", "6M", "1Y"]
-LBL = {"1D":"1️⃣ Daily (1D)","1W":"2️⃣ Weekly (1W)","1M":"3️⃣ Monthly (1M)","3M":"4️⃣ Quarterly (3M)","6M":"5️⃣ Half-Yearly (6M)","1Y":"6️⃣ Yearly (1Y)"}
+LBL = {"1D":"1D","1W":"1W","1M":"1M","3M":"3M","6M":"6M","1Y":"1Y"}
 
 def _tg(tok, cid, msg):
     if tok and cid:
-        u = "".join(map(chr,[104,116,116,112,115,58,47,47,97,112,105,46,116,101,108,101,103,114,97,109,46,111,114,103,47,98,111,116])) + f"{tok}/sendMessage"
-        try: requests.post(u, json={"chat_id": cid, "text": msg, "parse_mode": "HTML"}, timeout=5)
+        try: requests.post(f"https://telegram.org{tok}/sendMessage", json={"chat_id":cid,"text":msg,"parse_mode":"HTML"}, timeout=5)
         except Exception: pass
+
+def _load_se():
+    if "se_store" in st.session_state: return st.session_state["se_store"]
+    if os.path.exists("smarteye_codes.json"):
+        try:
+            with open("smarteye_codes.json","r") as f: st.session_state["se_store"] = json.load(f); return st.session_state["se_store"]
+        except Exception: pass
+    st.session_state["se_store"] = {"codes":{t:"" for t in TFS},"prox_rng":1.5,"tg_tok":"","tg_cid":"","auto_run":False}
+    return st.session_state["se_store"]
+
+def _save_se(se):
+    st.session_state["se_store"] = se
+    with open("smarteye_codes.json","w") as f: json.dump(se, f)
+    tok = st.secrets.get("GITHUB_TOKEN", "")
+    if not tok: return False, "No Token"
+    api = "https://github.com"
+    hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
+    try:
+        rg = requests.get(api, headers=hdr, timeout=8)
+        pl = {"message":"Save SmartEye","content":base64.b64encode(json.dumps(se).encode()).decode()}
+        if rg.status_code == 200: pl["sha"] = rg.json().get("sha")
+        rp = requests.put(api, headers=hdr, json=pl, timeout=10)
+        return (rp.status_code in (200,201)), str(rp.status_code)
+    except Exception as e: return False, str(e)
 
 def _parse(code, tf):
     p = {"tf":tf,"zBound":"Body to Wick","expMark":True,"maxBase":4,"bMaxB":0.65,"maxBaseBodyPct":13.0,"bMaxATR":1.15,"loMinB":0.45,"loBodyPct":40.0,"lo2MinB":0.35,"l1ATR":0.85,"l2ATR":1.15,"minLoPct":10.0,"minLoBase":2.0,"reqLI":False,"liMinB":0.35,"liMinA":0.35,"useGaps":True,"tstMovePct":15.0,"zStat":"Only Fresh","maxDem":3,"maxSup":3}
     for k in p:
-        m = re.search(rf'\b{k}\s*=\s*input(?:\.\w+)?\(\s*("[^"]+"|true|false|-?\d+(?:\.\d+)?)', code, re.I)
-        if m:
+        if m := re.search(rf'\b{k}\s*=\s*input(?:\.\w+)?\(\s*("[^"]+"|true|false|-?\d+(?:\.\d+)?)', code, re.I):
             v = m.group(1).strip('"')
             p[k] = (v.lower()=="true") if isinstance(p[k],bool) else (int(float(v)) if isinstance(p[k],int) else (float(v) if isinstance(p[k],float) else v))
     return p
@@ -25,83 +47,80 @@ def _scan_pine(df_raw, p):
     n = len(df)
     if n < 4: return []
     O, H, L, C = df["Open"].values, df["High"].values, df["Low"].values, df["Close"].values
-    maxT = 999 if p["zStat"] == "All Unbroken" else (1 if p["zStat"] == "Fresh + 1 Touch" else 0)
+    maxT = 999 if p["zStat"]=="All Unbroken" else (1 if p["zStat"]=="Fresh + 1 Touch" else 0)
     B, L2, zones, atr = [False]*n, [False]*n, [], 0.0
     for i in range(n):
-        o0, h0, l0, c0, pc = O[i], H[i], L[i], C[i], (C[i-1] if i > 0 else C[i])
-        tr = (h0 - l0) if i == 0 else max(h0 - l0, abs(h0 - pc), abs(l0 - pc))
-        atr = tr if i == 0 else ((atr * i + tr) / (i + 1) if i < 14 else (atr * 13.0 + tr) / 14.0)
-        bd, rg = abs(c0 - o0), h0 - l0
-        gap = (max(0.0, o0 - pc) if c0 > o0 else max(0.0, pc - o0)) if i > 0 else 0.0
-        eff = max(rg, h0 - pc, pc - l0) if (p["useGaps"] and i > 0) else rg
-        bMove = (bd / min(o0, c0)) * 100.0 if min(o0, c0) > 0 else 100.0
-        smallB = bMove < p["maxBaseBodyPct"] or (bMove > 15.0 and rg > 0 and bd / rg <= 0.35)
-        B[i] = rg > 0 and smallB and bd / rg <= p["bMaxB"] and (rg <= atr * (p["bMaxATR"] + 0.2) or (i + 1 < n and (C[i+1] < O[i+1] or bd / rg <= 0.50)))
-        bd_g = (bd + gap) if p["useGaps"] else bd
-        is1 = eff > 0 and bd_g / eff >= p["loMinB"] and eff >= atr * p["l1ATR"]
-        L2[i] = eff > 0 and bd_g / eff >= p["lo2MinB"] and eff >= atr * 0.5
-        rev = i > 0 and smallB and ((c0 < o0 and C[i-1] > O[i-1]) or (c0 > o0 and C[i-1] < O[i-1])) and bd >= abs(C[i-1] - O[i-1])
-        m2 = (max(max(h0, H[i-1]) - min(l0, L[i-1]), max(h0 - C[i-2], C[i-2] - l0)) if p["useGaps"] else max(h0, H[i-1]) - min(l0, L[i-1])) if i > 2 else 0.0
-        sdir = i > 1 and ((c0 > o0 and C[i-1] > O[i-1]) or (c0 < o0 and C[i-1] < O[i-1]))
-        lo = 1 if (is1 and i > 0 and (B[i-1] or rev)) else (2 if (i > 2 and L2[i] and L2[i-1] and B[i-2] and sdir and m2 >= atr * p["l2ATR"]) else 0)
-        if lo > 0:
-            loBd = bd_g if lo == 1 else bd_g + abs(C[i-1] - O[i-1])
-            loRg = eff if lo == 1 else eff + (H[i-1] - L[i-1])
-            loRef = (min(min(o0, c0), pc) if (p["useGaps"] and i > 0) else min(o0, c0)) if lo == 1 else min(min(o0, c0), min(O[i-1], C[i-1]))
-            if loRg <= 0 or loBd / loRg * 100.0 < p["loBodyPct"] or loRef <= 0 or loBd / loRef * 100.0 < p["minLoPct"]: lo = 0
-        for j in range(len(zones) - 1, -1, -1):
+        o0, h0, l0, c0, pc = O[i], H[i], L[i], C[i], (C[i-1] if i>0 else C[i])
+        tr = (h0-l0) if i==0 else max(h0-l0, abs(h0-pc), abs(l0-pc))
+        atr = tr if i==0 else ((atr*i+tr)/(i+1) if i<14 else (atr*13.0+tr)/14.0)
+        bd, rg = abs(c0-o0), h0-l0
+        gap = (max(0.0,o0-pc) if c0>o0 else max(0.0,pc-o0)) if i>0 else 0.0
+        eff = max(rg,h0-pc,pc-l0) if (p["useGaps"] and i>0) else rg
+        bMove = (bd/min(o0,c0))*100.0 if min(o0,c0)>0 else 100.0
+        smallB = bMove<p["maxBaseBodyPct"] or (bMove>15.0 and rg>0 and bd/rg<=0.35)
+        B[i] = rg>0 and smallB and bd/rg<=p["bMaxB"] and (rg<=atr*(p["bMaxATR"]+0.2) or (i+1<n and (C[i+1]<O[i+1] or bd/rg<=0.50)))
+        bd_g = (bd+gap) if p["useGaps"] else bd
+        is1 = eff>0 and bd_g/eff>=p["loMinB"] and eff>=atr*p["l1ATR"]
+        L2[i] = eff>0 and bd_g/eff>=p["lo2MinB"] and eff>=atr*0.5
+        rev = i>0 and smallB and ((c0<o0 and C[i-1]>O[i-1]) or (c0>o0 and C[i-1]<O[i-1])) and bd>=abs(C[i-1]-O[i-1])
+        m2 = (max(max(h0,H[i-1])-min(l0,L[i-1]), max(h0-C[i-2],C[i-2]-l0)) if p["useGaps"] else max(h0,H[i-1])-min(l0,L[i-1])) if i>2 else 0.0
+        sdir = i>1 and ((c0>o0 and C[i-1]>O[i-1]) or (c0<o0 and C[i-1]<O[i-1]))
+        lo = 1 if (is1 and i>0 and (B[i-1] or rev)) else (2 if (i>2 and L2[i] and L2[i-1] and B[i-2] and sdir and m2>=atr*p["l2ATR"]) else 0)
+        if lo>0:
+            loBd = bd_g if lo==1 else bd_g+abs(C[i-1]-O[i-1])
+            loRg = eff if lo==1 else eff+(H[i-1]-L[i-1])
+            loRef = (min(min(o0,c0),pc) if (p["useGaps"] and i>0) else min(o0,c0)) if lo==1 else min(min(o0,c0),min(O[i-1],C[i-1]))
+            if loRg<=0 or loBd/loRg*100.0<p["loBodyPct"] or loRef<=0 or loBd/loRef*100.0<p["minLoPct"]: lo=0
+        for j in range(len(zones)-1,-1,-1):
             z = zones[j]
-            if i > z["en"]:
+            if i>z["en"]:
                 d, tc, tp, bt, fl = z["d"], z["tc"], z["tp"], z["bt"], z["fl"]
-                hit = (d == 1 and h0 >= bt * (1.0 + p["tstMovePct"] / 100.0)) or (d == -1 and l0 <= tp * (1.0 - p["tstMovePct"] / 100.0))
-                if (d == 1 and l0 <= tp and l0 >= bt) or (d == -1 and h0 >= bt and h0 <= tp):
+                hit = (d==1 and h0>=bt*(1.0+p["tstMovePct"]/100.0)) or (d==-1 and l0<=tp*(1.0-p["tstMovePct"]/100.0))
+                if (d==1 and l0<=tp and l0>=bt) or (d==-1 and h0>=bt and h0<=tp):
                     fl = True
-                    if (d == 1 and c0 > o0 and hit) or (d == -1 and c0 < o0 and hit): tc += 1; fl = False
-                elif fl and hit: tc += 1; fl = False
+                    if (d==1 and c0>o0 and hit) or (d==-1 and c0<o0 and hit): tc+=1; fl=False
+                elif fl and hit: tc+=1; fl=False
                 z["tc"], z["fl"] = tc, fl
-                if (d == 1 and l0 < bt) or (d == -1 and h0 > tp) or tc > maxT: zones.pop(j)
-        if lo > 0 and i > 3 and i < n - 1:
-            bc = sum(1 for k in range(p["maxBase"]) if i - lo - k >= 0 and (B[i - lo - k] or (k == 0 and lo == 1 and rev)))
-            li = i - lo - bc
-            okLI = (not p["reqLI"]) or (li >= 0 and (H[li] - L[li]) > 0 and abs(C[li] - O[li]) / (H[li] - L[li]) >= p["liMinB"] and (H[li] - L[li]) >= atr * p["liMinA"])
-            if bc >= 1 and okLI:
-                q = i - lo
+                if (d==1 and l0<bt) or (d==-1 and h0>tp) or tc>maxT: zones.pop(j)
+        if lo>0 and i>3 and i<n-1:
+            bc = sum(1 for k in range(p["maxBase"]) if i-lo-k>=0 and (B[i-lo-k] or (k==0 and lo==1 and rev)))
+            li = i-lo-bc
+            okLI = (not p["reqLI"]) or (li>=0 and (H[li]-L[li])>0 and abs(C[li]-O[li])/(H[li]-L[li])>=p["liMinB"] and (H[li]-L[li])>=atr*p["liMinA"])
+            if bc>=1 and okLI:
+                q = i-lo
                 aH, aL = max(H[q-k] for k in range(bc)), min(L[q-k] for k in range(bc))
-                if c0 > o0 and q - bc >= 0 and H[q-bc] > L[q-bc] and abs(C[q-bc] - O[q-bc]) / (H[q-bc] - L[q-bc]) <= p["bMaxB"]: aL = min(aL, L[q-bc])
-                if (eff if lo == 1 else m2) >= abs(C[q] - O[q]) * p["minLoBase"]:
-                    d, bH, bL, bBH, bBL = (1 if c0 > o0 else -1), H[q], L[q], max(O[q], C[q]), min(O[q], C[q])
-                    wtw = p["zBound"] == "Wick to Wick" or (p["zBound"] == "Auto" and ((bH - bBH > (bBH - bBL) * 1.15) if d == 1 else (bBL - bL > (bBH - bBL) * 1.15)))
-                    zTp = (bH if wtw else bBH) if d == 1 else (max(aH, max(h0, H[i-1]) if lo == 2 else h0) if p["expMark"] else bH)
-                    zBt = (min(aL, min(l0, L[i-1]) if lo == 2 else l0) if p["expMark"] else bL) if d == 1 else (bL if wtw else bBL)
-                    itc = 1 if (lo == 2 and ((d == 1 and l0 <= zTp and l0 >= zBt) or (d == -1 and h0 >= zBt and h0 <= zTp))) else 0
-                    if itc <= maxT: zones.insert(0, {"d":d,"tp":zTp,"bt":zBt,"en":i-(lo-1),"tc":itc,"fl":False})
+                if c0>o0 and q-bc>=0 and H[q-bc]>L[q-bc] and abs(C[q-bc]-O[q-bc])/(H[q-bc]-L[q-bc])<=p["bMaxB"]: aL = min(aL, L[q-bc])
+                if (eff if lo==1 else m2) >= abs(C[q]-O[q])*p["minLoBase"]:
+                    d, bH, bL, bBH, bBL = (1 if c0>o0 else -1), H[q], L[q], max(O[q],C[q]), min(O[q],C[q])
+                    wtw = p["zBound"]=="Wick to Wick" or (p["zBound"]=="Auto" and ((bH-bBH>(bBH-bBL)*1.15) if d==1 else (bBL-bL>(bBH-bBL)*1.15)))
+                    zTp = (bH if wtw else bBH) if d==1 else (max(aH, max(h0,H[i-1]) if lo==2 else h0) if p["expMark"] else bH)
+                    zBt = (min(aL, min(l0,L[i-1]) if lo==2 else l0) if p["expMark"] else bL) if d==1 else (bL if wtw else bBL)
+                    itc = 1 if (lo==2 and ((d==1 and l0<=zTp and l0>=zBt) or (d==-1 and h0>=zBt and h0<=zTp))) else 0
+                    if itc<=maxT: zones.insert(0, {"d":d,"tp":zTp,"bt":zBt,"en":i-(lo-1),"tc":itc,"fl":False})
     out, dc, sc = [], 0, 0
     for z in zones:
-        if z["d"] == 1 and dc < p["maxDem"]: dc += 1; out.append(z)
-        elif z["d"] == -1 and sc < p["maxSup"]: sc += 1; out.append(z)
+        if z["d"]==1 and dc<p["maxDem"]: dc+=1; out.append(z)
+        elif z["d"]==-1 and sc<p["maxSup"]: sc+=1; out.append(z)
     return out
 
 def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
-    st.markdown("### 👁️ SmartEye — Multi-TF Zone Code Hub (1D • 1W • 1M • 3M • 6M • 1Y)")
-    se = u_data.setdefault("smarteye", {"codes": {t: "" for t in TFS}, "prox_rng": 1.5, "tg_tok": "", "tg_cid": "", "auto_run": False})
-    codes = se.setdefault("codes", {t: "" for t in TFS})
-    for tab, tf in zip(st.tabs([f"{LBL[t]} {'✅' if codes.get(t,'').strip() else ''}" for t in TFS]), TFS):
-        with tab: codes[tf] = st.text_area(f"📝 Paste {LBL[tf]} Pine Script:", codes.get(tf, ""), height=140, key=f"se_{uch}_{wch}_{tf}")
+    st.markdown("### 👁️ SmartEye — Multi-TF Zone Code Hub")
+    se = _load_se()
+    codes = se.setdefault("codes", {t:"" for t in TFS})
+    for tab, tf in zip(st.tabs([f"{t} {'✅' if codes.get(t,'').strip() else ''}" for t in TFS]), TFS):
+        with tab: codes[tf] = st.text_area(f"{tf} Code:", codes.get(tf,""), height=140, key=f"se_box_{tf}")
     p1, p2, p3, p4 = st.columns([1.2, 1.5, 1.2, 1])
-    se["prox_rng"] = p1.slider("🎯 Proximal Range %:", 0.1, 10.0, float(se.get("prox_rng", 1.5)), 0.1)
-    se["tg_tok"] = p2.text_input("🤖 Telegram Bot Token:", se.get("tg_tok", ""), type="password")
-    se["tg_cid"] = p3.text_input("💬 Telegram Chat ID:", se.get("tg_cid", ""))
-    se["auto_run"] = p4.checkbox("🔄 Live Alert", bool(se.get("auto_run", False)))
+    se["prox_rng"] = p1.slider("Proximal %:", 0.1, 10.0, float(se.get("prox_rng",1.5)), 0.1)
+    se["tg_tok"] = p2.text_input("Bot Token:", se.get("tg_tok",""), type="password")
+    se["tg_cid"] = p3.text_input("Chat ID:", se.get("tg_cid",""))
+    se["auto_run"] = p4.checkbox("Live Alert", bool(se.get("auto_run",False)))
     b1, b2, b3 = st.columns([1, 1, 1.2])
-    if b1.button("💾 Save All 6 TF Codes", use_container_width=True):
-        st.session_state["profiles"][uch]["wls"][wch]["smarteye"] = se
-        ok1, msg1 = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
-        ok2, msg2 = dl.push_profiles_to_github(st.session_state["profiles"], f"Save SmartEye {uch}")
-        st.toast("✅ Saved to GitHub Cloud!", icon="✅") if (ok1 or ok2) else st.warning(f"{msg1} {msg2}")
-    mode = b2.selectbox("Mode:", ["All Active TFs"] + TFS, label_visibility="collapsed")
-    run = b3.button("🚀 Scan & Send Alerts", use_container_width=True)
-    act = [t for t in (TFS if mode == "All Active TFs" else [mode]) if codes.get(t, "").strip()]
-    if not act: st.info("Upar kisi bhi Timeframe tab mein apna Pine Script code paste karein!"); return
+    if b1.button("💾 Save Codes", use_container_width=True):
+        ok, msg = _save_se(se); st.toast("✅ Saved!", icon="✅") if ok else st.warning(f"Error: {msg}")
+    mode = b2.selectbox("Mode:", ["All Active TFs"]+TFS, label_visibility="collapsed")
+    run = b3.button("🚀 Scan & Alert", use_container_width=True)
+    act = [t for t in (TFS if mode=="All Active TFs" else [mode]) if codes.get(t,"").strip()]
+    if not act: st.info("Kisi bhi TF tab mein apna Pine Script paste karein!"); return
     if run or se["auto_run"]:
         rows = []
         for tf in act:
@@ -110,19 +129,16 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
                 try:
                     cmp = round(float(df_s["Close"].iloc[-1]), 2)
                     for z in _scan_pine(df_s, p):
-                        px_v, ds_v = round(z["tp"] if z["d"] == 1 else z["bt"], 2), round(z["bt"] if z["d"] == 1 else z["tp"], 2)
+                        px_v, ds_v = round(z["tp"] if z["d"]==1 else z["bt"], 2), round(z["bt"] if z["d"]==1 else z["tp"], 2)
                         dp = round((cmp - px_v) / px_v * 100, 2)
-                        if abs(dp) <= se["prox_rng"]:
-                            rows.append({"Stock":sym,"TF":tf,"Zone":"🟢 DEMAND" if z["d"]==1 else "🔴 SUPPLY","Status":"Fresh" if z["tc"]==0 else f"Tested ({z['tc']})","CMP":cmp,"Proximal":px_v,"Distal":ds_v,"Dist %":dp})
+                        if abs(dp) <= se["prox_rng"]: rows.append({"Stock":sym,"TF":tf,"Zone":"🟢 DEMAND" if z["d"]==1 else "🔴 SUPPLY","Status":"Fresh" if z["tc"]==0 else f"Tested ({z['tc']})","CMP":cmp,"Proximal":px_v,"Distal":ds_v,"Dist %":dp})
                 except Exception: continue
-        if not rows: st.info(f"Abhi koi stock ±{se['prox_rng']}% Proximal line ke paas nahi hai."); return
+        if not rows: st.info(f"±{se['prox_rng']}% ke paas abhi koi stock nahi hai."); return
         hits = pd.DataFrame(rows).sort_values("Dist %", key=abs)
-        st.success(f"🔔 {len(hits)} Stocks Proximal Line (±{se['prox_rng']}%) ke paas hain!")
+        st.success(f"🔔 {len(hits)} Stocks Proximal Line ke paas hain!")
         st.session_state.setdefault("se_sent", set())
         for _, r in hits.iterrows():
             aid = f"{r['TF']}_{r['Stock']}_{r['Proximal']}"
-            if aid not in st.session_state["se_sent"]:
-                st.session_state["se_sent"].add(aid)
-                _tg(se["tg_tok"], se["tg_cid"], f"👁️ <b>SmartEye Alert ({r['TF']})</b>\n📌 <b>{r['Stock']}</b> ({r['Zone']} • {r['Status']})\n💰 CMP: ₹{r['CMP']} | Proximal: ₹{r['Proximal']} ({r['Dist %']:+.2f}%)")
-        st.dataframe(hits, use_container_width=True, height=420)
+            if aid not in st.session_state["se_sent"]: st.session_state["se_sent"].add(aid); _tg(se["tg_tok"], se["tg_cid"], f"👁️ SmartEye ({r['TF']}): {r['Stock']} {r['Zone']} | CMP: {r['CMP']} | Prox: {r['Proximal']}")
+        st.dataframe(hits, use_container_width=True, height=400)
         
