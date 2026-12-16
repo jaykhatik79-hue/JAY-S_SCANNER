@@ -34,7 +34,7 @@ def get_hist(tickers):
         b, raw = t_list[i:i + 100], None
         for _ in range(3):
             try:
-                raw = yf.download(b, period="max", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
+                raw = yf.download(b, period="max", interval="1d", group_by="ticker", auto_adjust=True, progress=False, threads=True)
                 if raw is not None and not raw.empty: break
             except Exception: time.sleep(1.0)
         if raw is None or raw.empty: continue
