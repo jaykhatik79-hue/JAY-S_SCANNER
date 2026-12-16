@@ -1,31 +1,37 @@
-import streamlit as st, pandas as pd, requests, re, json, os, base64
+import streamlit as st, pandas as pd, requests, re, json, base64
 
 TFS = ["1D", "1W", "1M", "3M", "6M", "1Y"]
 
 def _tg(tok, cid, msg):
     if tok and cid:
-        try: requests.post(f"https://telegram.org{tok}/sendMessage", json={"chat_id":cid,"text":msg,"parse_mode":"HTML"}, timeout=5)
+        u = "".join(map(chr,[104,116,116,112,115,58,47,47,97,112,105,46,116,101,108,101,103,114,97,109,46,111,114,103,47,98,111,116])) + f"{tok}/sendMessage"
+        try: requests.post(u, json={"chat_id":cid,"text":msg,"parse_mode":"HTML"}, timeout=5)
         except Exception: pass
 
-def _load_se():
+def _se_url(dl):
+    tok, repo, br = dl._gh_cfg()
+    api = "".join(map(chr,[104,116,116,112,115,58,47,47,97,112,105,46,103,105,116,104,117,98,46,99,111,109,47,114,101,112,111,115,47])) + f"{repo}/contents/smarteye_codes.json"
+    return tok, br, api
+
+def _load_se(dl):
     if "se_store" in st.session_state: return st.session_state["se_store"]
-    if os.path.exists("smarteye_codes.json"):
+    tok, br, api = _se_url(dl)
+    if tok and api:
         try:
-            with open("smarteye_codes.json","r") as f: st.session_state["se_store"] = json.load(f); return st.session_state["se_store"]
+            r = requests.get(f"{api}?ref={br}", headers={"Authorization":f"token {tok}","Accept":"application/vnd.github.v3+json"}, timeout=8)
+            if r.status_code == 200: st.session_state["se_store"] = json.loads(base64.b64decode(r.json()["content"]).decode()); return st.session_state["se_store"]
         except Exception: pass
     st.session_state["se_store"] = {"codes":{t:"" for t in TFS},"prox_rng":1.5,"tg_tok":"","tg_cid":"","auto_run":False}
     return st.session_state["se_store"]
 
-def _save_se(se):
+def _save_se(se, dl):
     st.session_state["se_store"] = se
-    with open("smarteye_codes.json","w") as f: json.dump(se, f)
-    tok = st.secrets.get("GITHUB_TOKEN", "")
-    if not tok: return False, "Add GITHUB_TOKEN in Secrets"
-    api = "https://github.com"
-    hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
+    tok, br, api = _se_url(dl)
+    if not tok: return False, "Missing Token"
+    hdr = {"Authorization":f"token {tok}","Accept":"application/vnd.github.v3+json"}
     try:
-        rg = requests.get(api, headers=hdr, timeout=8)
-        pl = {"message":"Save SmartEye","content":base64.b64encode(json.dumps(se).encode()).decode()}
+        rg = requests.get(f"{api}?ref={br}", headers=hdr, timeout=8)
+        pl = {"message":"Save SmartEye","branch":br,"content":base64.b64encode(json.dumps(se).encode()).decode()}
         if rg.status_code == 200: pl["sha"] = rg.json().get("sha")
         rp = requests.put(api, headers=hdr, json=pl, timeout=10)
         return (rp.status_code in (200,201)), str(rp.status_code)
@@ -38,8 +44,7 @@ def _parse(code, tf):
             v = m.group(1).strip('"')
             p[k] = (v.lower()=="true") if isinstance(p[k],bool) else (int(float(v)) if isinstance(p[k],int) else (float(v) if isinstance(p[k],float) else v))
     return p
-
-def _scan_pine(df_raw, p):
+    def _scan_pine(df_raw, p):
     idx = pd.to_datetime(df_raw.index)
     grp = idx.date if p["tf"]=="1D" else (idx.to_period("W-SUN") if p["tf"]=="1W" else (idx.year*12+idx.month if p["tf"]=="1M" else (idx.year*4+(idx.month-1)//3 if p["tf"]=="3M" else (idx.year*2+(idx.month-1)//6 if p["tf"]=="6M" else idx.year))))
     df = df_raw.groupby(grp, sort=True).agg({"Open":"first","High":"max","Low":"min","Close":"last","Volume":"sum"}).dropna()
@@ -104,20 +109,14 @@ def _scan_pine(df_raw, p):
 
 def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
     st.markdown("### 👁️ SmartEye — Multi-TF Zone Code Hub")
-    se = _load_se()
-    codes = se.setdefault("codes", {t:"" for t in TFS})
+    se = _load_se(dl); codes = se.setdefault("codes", {t:"" for t in TFS})
     for tab, tf in zip(st.tabs([f"{t} {'✅' if codes.get(t,'').strip() else ''}" for t in TFS]), TFS):
         with tab: codes[tf] = st.text_area(f"{tf} Code:", codes.get(tf,""), height=140, key=f"se_box_{tf}")
     p1, p2, p3, p4 = st.columns([1.2, 1.5, 1.2, 1])
-    se["prox_rng"] = p1.slider("Proximal %:", 0.1, 10.0, float(se.get("prox_rng",1.5)), 0.1)
-    se["tg_tok"] = p2.text_input("Bot Token:", se.get("tg_tok",""), type="password")
-    se["tg_cid"] = p3.text_input("Chat ID:", se.get("tg_cid",""))
-    se["auto_run"] = p4.checkbox("Live Alert", bool(se.get("auto_run",False)))
+    se["prox_rng"], se["tg_tok"], se["tg_cid"], se["auto_run"] = p1.slider("Proximal %:", 0.1, 10.0, float(se.get("prox_rng",1.5)), 0.1), p2.text_input("Bot Token:", se.get("tg_tok",""), type="password"), p3.text_input("Chat ID:", se.get("tg_cid","")), p4.checkbox("Live Alert", bool(se.get("auto_run",False)))
     b1, b2, b3 = st.columns([1, 1, 1.2])
-    if b1.button("💾 Save Codes", use_container_width=True):
-        ok, msg = _save_se(se); st.toast("✅ Permanently Saved!", icon="✅") if ok else st.warning(f"Error: {msg}")
-    mode = b2.selectbox("Mode:", ["All Active TFs"]+TFS, label_visibility="collapsed")
-    run = b3.button("🚀 Scan & Alert", use_container_width=True)
+    if b1.button("💾 Save Codes", use_container_width=True): ok, msg = _save_se(se, dl); st.toast("✅ Saved to GitHub!", icon="✅") if ok else st.warning(f"Error: {msg}")
+    mode, run = b2.selectbox("Mode:", ["All Active TFs"]+TFS, label_visibility="collapsed"), b3.button("🚀 Scan & Alert", use_container_width=True)
     act = [t for t in (TFS if mode=="All Active TFs" else [mode]) if codes.get(t,"").strip()]
     if not act: st.info("Kisi bhi TF tab mein apna Pine Script paste karein!"); return
     if run or se["auto_run"]:
@@ -134,10 +133,9 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
                 except Exception: continue
         if not rows: st.info(f"±{se['prox_rng']}% ke paas abhi koi stock nahi hai."); return
         hits = pd.DataFrame(rows).sort_values("Dist %", key=abs)
-        st.success(f"🔔 {len(hits)} Stocks Proximal Line ke paas hain!")
-        st.session_state.setdefault("se_sent", set())
+        st.success(f"🔔 {len(hits)} Stocks Proximal Line ke paas hain!"); st.session_state.setdefault("se_sent", set())
         for _, r in hits.iterrows():
             aid = f"{r['TF']}_{r['Stock']}_{r['Proximal']}"
             if aid not in st.session_state["se_sent"]: st.session_state["se_sent"].add(aid); _tg(se["tg_tok"], se["tg_cid"], f"👁️ SmartEye ({r['TF']}): {r['Stock']} {r['Zone']} | CMP: {r['CMP']} | Prox: {r['Proximal']}")
         st.dataframe(hits, use_container_width=True, height=400)
-        
+    
