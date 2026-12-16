@@ -1,7 +1,6 @@
 import streamlit as st, pandas as pd, requests, re, json, os, base64
 
 TFS = ["1D", "1W", "1M", "3M", "6M", "1Y"]
-LBL = {"1D":"1D","1W":"1W","1M":"1M","3M":"3M","6M":"6M","1Y":"1Y"}
 
 def _tg(tok, cid, msg):
     if tok and cid:
@@ -21,7 +20,7 @@ def _save_se(se):
     st.session_state["se_store"] = se
     with open("smarteye_codes.json","w") as f: json.dump(se, f)
     tok = st.secrets.get("GITHUB_TOKEN", "")
-    if not tok: return False, "No Token"
+    if not tok: return False, "Add GITHUB_TOKEN in Secrets"
     api = "https://github.com"
     hdr = {"Authorization": f"token {tok}", "Accept": "application/vnd.github.v3+json"}
     try:
@@ -116,7 +115,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
     se["auto_run"] = p4.checkbox("Live Alert", bool(se.get("auto_run",False)))
     b1, b2, b3 = st.columns([1, 1, 1.2])
     if b1.button("💾 Save Codes", use_container_width=True):
-        ok, msg = _save_se(se); st.toast("✅ Saved!", icon="✅") if ok else st.warning(f"Error: {msg}")
+        ok, msg = _save_se(se); st.toast("✅ Permanently Saved!", icon="✅") if ok else st.warning(f"Error: {msg}")
     mode = b2.selectbox("Mode:", ["All Active TFs"]+TFS, label_visibility="collapsed")
     run = b3.button("🚀 Scan & Alert", use_container_width=True)
     act = [t for t in (TFS if mode=="All Active TFs" else [mode]) if codes.get(t,"").strip()]
