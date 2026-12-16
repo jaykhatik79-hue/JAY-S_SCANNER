@@ -10,7 +10,7 @@ def _tg(tok, cid, msg):
         except Exception: pass
 
 def _parse(code, tf):
-    p = {"tf":tf,"zBound":"Body to Wick","expMark":True,"maxBase":4,"bMaxB":0.65,"maxBaseBodyPct":13.0,"bMaxATR":1.15,"loMinB":0.45,"loBodyPct":40.0,"lo2MinB":0.35,"l1ATR":0.85,"l2ATR":1.15,"minLoPct":10.0,"minLoBase":2.0,"reqLI":False,"liMinB":0.35,"liMinA":0.35,"useGaps":True,"tstMovePct":15.0,"zStat":"All Unbroken","maxDem":3,"maxSup":3}
+    p = {"tf":tf,"zBound":"Body to Wick","expMark":True,"maxBase":4,"bMaxB":0.65,"maxBaseBodyPct":13.0,"bMaxATR":1.15,"loMinB":0.45,"loBodyPct":40.0,"lo2MinB":0.35,"l1ATR":0.85,"l2ATR":1.15,"minLoPct":10.0,"minLoBase":2.0,"reqLI":False,"liMinB":0.35,"liMinA":0.35,"useGaps":True,"tstMovePct":15.0,"zStat":"Only Fresh","maxDem":3,"maxSup":3}
     for k in p:
         m = re.search(rf'\b{k}\s*=\s*input(?:\.\w+)?\(\s*("[^"]+"|true|false|-?\d+(?:\.\d+)?)', code, re.I)
         if m:
@@ -19,8 +19,9 @@ def _parse(code, tf):
     return p
 
 def _scan_pine(df_raw, p):
-    rule = {"1D":None,"1W":"W-FRI","1M":"ME","3M":"QE","6M":"6ME","1Y":"YE"}.get(p["tf"])
-    df = df_raw.resample(rule).agg({"Open":"first","High":"max","Low":"min","Close":"last","Volume":"sum"}).dropna() if rule else df_raw
+    idx = pd.to_datetime(df_raw.index)
+    grp = idx.date if p["tf"]=="1D" else (idx.to_period("W-SUN") if p["tf"]=="1W" else (idx.year*12+idx.month if p["tf"]=="1M" else (idx.year*4+(idx.month-1)//3 if p["tf"]=="3M" else (idx.year*2+(idx.month-1)//6 if p["tf"]=="6M" else idx.year))))
+    df = df_raw.groupby(grp, sort=True).agg({"Open":"first","High":"max","Low":"min","Close":"last","Volume":"sum"}).dropna()
     n = len(df)
     if n < 4: return []
     O, H, L, C = df["Open"].values, df["High"].values, df["Low"].values, df["Close"].values
@@ -93,8 +94,10 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
     se["auto_run"] = p4.checkbox("🔄 Live Alert", bool(se.get("auto_run", False)))
     b1, b2, b3 = st.columns([1, 1, 1.2])
     if b1.button("💾 Save All 6 TF Codes", use_container_width=True):
-        ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
-        st.toast(msg, icon="✅") if ok else st.warning(msg)
+        st.session_state["profiles"][uch]["wls"][wch]["smarteye"] = se
+        ok1, msg1 = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
+        ok2, msg2 = dl.push_profiles_to_github(st.session_state["profiles"], f"Save SmartEye {uch}")
+        st.toast("✅ Saved to GitHub Cloud!", icon="✅") if (ok1 or ok2) else st.warning(f"{msg1} {msg2}")
     mode = b2.selectbox("Mode:", ["All Active TFs"] + TFS, label_visibility="collapsed")
     run = b3.button("🚀 Scan & Send Alerts", use_container_width=True)
     act = [t for t in (TFS if mode == "All Active TFs" else [mode]) if codes.get(t, "").strip()]
@@ -122,4 +125,4 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
                 st.session_state["se_sent"].add(aid)
                 _tg(se["tg_tok"], se["tg_cid"], f"👁️ <b>SmartEye Alert ({r['TF']})</b>\n📌 <b>{r['Stock']}</b> ({r['Zone']} • {r['Status']})\n💰 CMP: ₹{r['CMP']} | Proximal: ₹{r['Proximal']} ({r['Dist %']:+.2f}%)")
         st.dataframe(hits, use_container_width=True, height=420)
-      
+        
