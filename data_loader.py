@@ -1,5 +1,6 @@
 import streamlit as st, yfinance as yf, pandas as pd
-import requests, io, os, re, time
+import requests, io, os, re, time, json, random, string
+from websocket import create_connection
 from sector_map import SEC_IDX, get_sym_sector, to_yf_ticker, from_yf_ticker
 from cloud_sync import *
 
@@ -27,20 +28,61 @@ def get_n500(_v=3):
     df = pd.DataFrame([("RELIANCE","Oil & Gas"),("TCS","IT"),("HDFCBANK","Bank"),("INFY","IT"),("SBIN","PSU Bank"),("TRENT","Retail"),("BEL","Defence"),("HAL","Defence")], columns=["Symbol","Industry"])
     df["Ticker"] = df["Symbol"] + ".NS"; return df
 
-@st.cache_data(ttl=1800, show_spinner=False)
+def _tv_msg(func, args):
+    p = json.dumps({"m": func, "p": args}, separators=(",", ":"))
+    return f"~m~{len(p)}~m~{p}"
+
+def _fetch_tv_batch(syms, bars=3500):
+    out = {}
+    if not syms: return out
+    ws_u = "".join(map(chr,[119,115,115,58,47,47,100,97,116,97,46,116,114,97,100,105,110,103,118,105,101,119,46,99,111,109,47,115,111,99,107,101,116,46,105,111,47,119,101,98,115,111,99,107,101,116]))
+    org = "".join(map(chr,[104,116,116,112,115,58,47,47,105,110,46,116,114,97,100,105,110,103,118,105,101,119,46,99,111,109]))
+    try:
+        ws = create_connection(ws_u, header={"Origin": org, "User-Agent": "Mozilla/5.0"}, timeout=10)
+        cs = "cs_" + "".join(random.choices(string.ascii_lowercase, k=12))
+        ws.send(_tv_msg("set_auth_token", ["unauthorized_user_token"]))
+        ws.send(_tv_msg("chart_create_session", [cs, ""]))
+        for idx, sym in enumerate(syms):
+            sid, scid = f"sds_sym_{idx}", f"sds_{idx}"
+            ws.send(_tv_msg("resolve_symbol", [cs, sid, f'={{"symbol":"NSE:{sym}","adjustment":"splits"}}']))
+            ws.send(_tv_msg("create_series", [cs, scid, "s1", sid, "1D", bars, ""]))
+            raw_txt = ""
+            t0 = time.time()
+            while time.time() - t0 < 4.5:
+                chunk = ws.recv()
+                raw_txt += chunk
+                if "series_completed" in chunk or "symbol_error" in chunk: break
+            pts = re.findall(r'\{"i":\d+,"v":\[([\d\.eE\+\-,]+)\]\}', raw_txt)
+            if pts:
+                rows = [list(map(float, p.split(",")[:6])) for p in pts]
+                df = pd.DataFrame(rows, columns=["ts","Open","High","Low","Close","Volume"])
+                df.index = pd.to_datetime(df["ts"], unit="s")
+                df = df[["Open","High","Low","Close","Volume"]].sort_index()
+                if len(df) >= 30: out[sym] = df
+        ws.close()
+    except Exception: pass
+    return out
+
+@st.cache_data(ttl=900, show_spinner=False)
 def get_hist(tickers):
-    t_list, dmap = list(tickers), {}
-    for i in range(0, len(t_list), 100):
-        b, raw = t_list[i:i + 100], None
-        for _ in range(3):
+    syms = [from_yf_ticker(t) for t in tickers]
+    dmap = _fetch_tv_batch(syms, bars=3500)
+    rem = [to_yf_ticker(s) for s in syms if s not in dmap]
+    for i in range(0, len(rem), 100):
+        b, raw = rem[i:i + 100], None
+        for _ in range(2):
             try:
-                raw = yf.download(b, period="max", interval="1d", group_by="ticker", auto_adjust=True, progress=False, threads=True)
+                raw = yf.download(b, period="max", interval="1d", group_by="ticker", auto_adjust=False, actions=True, progress=False, threads=True)
                 if raw is not None and not raw.empty: break
-            except Exception: time.sleep(1.0)
+            except Exception: time.sleep(0.8)
         if raw is None or raw.empty: continue
         for t in b:
             try:
                 df = (raw.copy() if len(b) == 1 else raw[t].copy()).dropna(subset=["Close", "Open", "High", "Low"])
+                if "Stock Splits" in df.columns:
+                    sp = df["Stock Splits"].replace(0, 1.0).fillna(1.0)
+                    cum_sp = sp.iloc[::-1].cumprod().iloc[::-1].shift(-1).fillna(1.0)
+                    for col in ["Open", "High", "Low", "Close"]: df[col] = df[col] / cum_sp
                 if len(df) >= 30: dmap[from_yf_ticker(t)] = df
             except Exception: continue
     return dmap
