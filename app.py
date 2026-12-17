@@ -22,7 +22,7 @@ if "auth_user" not in st.session_state:
             u_in = st.text_input("Username:", key="l_u").strip().lower()
             p_in = st.text_input("Password:", type="password", key="l_p")
             if st.button("🚀 Access PRIJEX", use_container_width=True):
-                if u_in in profs and profs[u_in].get("pw") == dl._hash_pw(p_in): st.session_state["auth_user"] = u_in; st.rerun()
+                if u_in in profs and profs[u_in].get("pw") == dl.hash_pw(p_in): st.session_state["auth_user"] = u_in; st.rerun()
                 else: st.error("Invalid Username or Password.")
         with t_up:
             u_new = st.text_input("Choose Username:", key="s_u").strip().lower()
@@ -31,13 +31,13 @@ if "auth_user" not in st.session_state:
                 if not u_new or len(p_new) < 4: st.warning("Username & min 4-char password required.")
                 elif u_new in profs: st.warning("Username already taken.")
                 else:
-                    profs[u_new] = dl._blank_user(dl._hash_pw(p_new))
+                    profs[u_new] = dl.blank_user(dl.hash_pw(p_new))
                     dl.push_profiles_to_github(profs, f"New User {u_new}")
                     st.session_state["auth_user"] = u_new; st.rerun()
     st.stop()
 
 uch = st.session_state["auth_user"]
-if "wls" not in profs.get(uch, {}): profs[uch] = dl._blank_user(profs.get(uch, {}).get("pw", ""))
+if "wls" not in profs.get(uch, {}): profs[uch] = dl.blank_user(profs.get(uch, {}).get("pw", ""))
 
 b1, b2, b3 = st.sidebar.columns([1, 1, 0.9])
 if b1.button("🔄 Sync", use_container_width=True): st.cache_data.clear(); st.rerun()
