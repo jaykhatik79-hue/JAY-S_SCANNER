@@ -4351,8 +4351,23 @@
         "h_cols": []
       },
       "Watchlist 3": {
-        "name": "Watchlist 3",
-        "stocks": ""
+        "name": "MY FVRT 2",
+        "stocks": "",
+        "wb": {
+          "D": 1.0,
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        },
+        "h_cols": []
       },
       "Watchlist 4": {
         "name": "Watchlist 4",
