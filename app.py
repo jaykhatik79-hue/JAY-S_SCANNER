@@ -1,4 +1,5 @@
 import streamlit as st, json
+import streamlit.components.v1 as components
 from ds_engine import scan_all_tf
 from ui_styles import style_ds_cells, get_move_bg, apply_custom_3
 from sector_mindmap import render_mindmap
@@ -6,7 +7,7 @@ from smarteye import render_smarteye
 import data_loader as dl
 
 st.set_page_config(page_title="PRIJEX | A Stock Market Scanner", page_icon="⚡", layout="wide", initial_sidebar_state="expanded")
-st.markdown("""<style>#MainMenu,footer,.stDeployButton,[data-testid="stAppDeployButton"],[data-testid="stStatusWidget"]{display:none!important;}header[data-testid="stHeader"]{background:transparent!important;}.block-container{padding-top:2.8rem!important;padding-bottom:4.5rem!important;}.hero-box{background:linear-gradient(135deg,#090d16 0%,#111c33 55%,#0a3d3f 100%);border:1px solid rgba(56,189,248,0.3);padding:14px 18px;border-radius:12px;margin-bottom:12px;color:#fff;display:flex;flex-direction:column;justify-content:center;}.hero-title{font-weight:800;font-size:17px;line-height:1.35;color:#f8fafc;letter-spacing:0.4px;}.hero-sub{margin-top:3px;color:#94a3b8;font-size:11.5px;line-height:1.3;}div[data-testid="stRadio"]{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:999;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);padding:4px 12px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);box-shadow:0 8px 25px rgba(0,0,0,0.5);width:max-content!important;}div[data-testid="stRadio"]>div{flex-wrap:nowrap!important;gap:4px!important;}div[data-testid="stRadio"] label{margin:0!important;padding:2px 6px!important;}div[data-testid="stRadio"] label p{font-size:18px!important;margin:0!important;}</style><div class="hero-box"><div class="hero-title">⚡ PRIJEX — A STOCK MARKET SCANNER</div><div class="hero-sub">Multi-TF Price Action • Demand & Supply Engine • Sector Mind-Map • SmartEye Alerts</div></div>""", unsafe_allow_html=True)
+st.markdown("""<style>#MainMenu,footer,.stDeployButton,[data-testid="stAppDeployButton"],[data-testid="stStatusWidget"]{display:none!important;}header[data-testid="stHeader"]{background:transparent!important;}section[data-testid="stSidebar"],[data-testid="stSidebar"]>div:first-child,[data-testid="stSidebarContent"],[data-testid="stSidebarUserContent"]{overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;padding-bottom:65vh!important;}.block-container{padding-top:2.8rem!important;padding-bottom:4.5rem!important;}.hero-box{background:linear-gradient(135deg,#090d16 0%,#111c33 55%,#0a3d3f 100%);border:1px solid rgba(56,189,248,0.3);padding:14px 18px;border-radius:12px;margin-bottom:12px;color:#fff;display:flex;flex-direction:column;justify-content:center;}.hero-title{font-weight:800;font-size:17px;line-height:1.35;color:#f8fafc;letter-spacing:0.4px;}.hero-sub{margin-top:3px;color:#94a3b8;font-size:11.5px;line-height:1.3;}div[data-testid="stRadio"]{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:999;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);padding:4px 12px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);box-shadow:0 8px 25px rgba(0,0,0,0.5);width:max-content!important;}div[data-testid="stRadio"]>div{flex-wrap:nowrap!important;gap:4px!important;}div[data-testid="stRadio"] label{margin:0!important;padding:2px 6px!important;}div[data-testid="stRadio"] label p{font-size:18px!important;margin:0!important;}</style><div class="hero-box"><div class="hero-title">⚡ PRIJEX — A STOCK MARKET SCANNER</div><div class="hero-sub">Multi-TF Price Action • Demand & Supply Engine • Sector Mind-Map • SmartEye Alerts</div></div>""", unsafe_allow_html=True)
 
 WLS = [f"Watchlist {i}" for i in range(1, 11)]
 ALL_COLS = ["Stock","Zone","TF","All Nearest Zones","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
@@ -21,6 +22,8 @@ if "auth_user" not in st.session_state and qp_u in profs and profs[qp_u].get("pw
     st.session_state["auth_user"] = qp_u
 
 if "auth_user" not in st.session_state:
+    if not qp_u:
+        components.html("""<script>try{const u=localStorage.getItem('pjx_u'),t=localStorage.getItem('pjx_t');if(u&&t&&!window.parent.location.search.includes('u=')){const p=new URLSearchParams(window.parent.location.search);p.set('u',u);p.set('t',t);window.parent.location.search=p.toString();}}catch(e){}</script>""", height=0)
     c1, c2, c3 = st.columns([1, 1.3, 1])
     with c2:
         t_in, t_up = st.tabs(["🔐 Sign In", "✨ Sign Up"])
@@ -51,6 +54,8 @@ if "auth_user" not in st.session_state:
 
 uch = st.session_state["auth_user"]
 if "wls" not in profs.get(uch, {}): profs[uch] = dl.blank_user(profs.get(uch, {}).get("pw", ""))
+tok_now = profs[uch].get("pw", "")[:12]
+components.html(f"""<script>try{{localStorage.setItem('pjx_u','{uch}');localStorage.setItem('pjx_t','{tok_now}');}}catch(e){{}}</script>""", height=0)
 admins = [a.strip().lower() for a in st.secrets.get("ADMIN_USERS", st.secrets.get("ADMIN_USER", "jay khatik")).split(",") if a.strip()]
 role_lbl = "🛡️ Admin" if uch in admins else "👤 Member"
 
@@ -58,6 +63,7 @@ b1, b2, b3 = st.sidebar.columns([1, 1, 1.1])
 if b1.button("🔄 Refresh", use_container_width=True): st.cache_data.clear(); st.rerun()
 save_top = b2.button("💾 Save", use_container_width=True)
 if b3.button("🚪 Log Out", use_container_width=True):
+    components.html("""<script>try{localStorage.removeItem('pjx_u');localStorage.removeItem('pjx_t');}catch(e){}</script>""", height=0)
     del st.session_state["auth_user"]; st.query_params.clear(); st.rerun()
 
 with st.sidebar.expander(f"{role_lbl} • {uch.upper()} (Profile)"):
