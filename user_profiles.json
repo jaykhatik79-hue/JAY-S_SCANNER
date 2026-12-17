@@ -4308,7 +4308,14 @@
     "wls": {
       "Watchlist 1": {
         "name": "Watchlist 1",
-        "stocks": "RELIANCE, TCS, HDFCBANK, INFY, SBIN"
+        "stocks": "RELIANCE, TCS, HDFCBANK, INFY, SBIN",
+        "se_prefs": {
+          "prox_rng": 1.5,
+          "tg_tok": "",
+          "tg_cid": "",
+          "auto_run": true
+        },
+        "h_cols": []
       },
       "Watchlist 2": {
         "name": "Watchlist 2",
@@ -4350,7 +4357,8 @@
   },
   "_SE_ACL_": {
     "approved": [
-      "jay"
+      "jay",
+      "jay khatik"
     ],
     "pending": [
       "jay khatik"
