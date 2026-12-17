@@ -4358,10 +4358,9 @@
   "_SE_ACL_": {
     "approved": [
       "jay",
+      "jay khatik",
       "jay khatik"
     ],
-    "pending": [
-      "jay khatik"
-    ]
+    "pending": []
   }
 }
