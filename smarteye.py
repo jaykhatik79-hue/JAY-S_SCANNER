@@ -1,6 +1,14 @@
-import streamlit as st, pandas as pd, requests, re, json, base64
+import streamlit as st, pandas as pd, requests, re, importlib
 
 TFS = ["1D", "1W", "1M", "3M", "6M", "1Y"]
+MODS = {"1D":"se_1d","1W":"se_1w","1M":"se_1m","3M":"se_3m","6M":"se_6m","1Y":"se_1y"}
+
+def _get_shared_codes():
+    out = {}
+    for tf, mod_nm in MODS.items():
+        try: m = importlib.reload(importlib.import_module(mod_nm)); out[tf] = getattr(m, "CODE", "").strip()
+        except Exception: out[tf] = ""
+    return out
 
 def _tg(tok, cid, msg):
     if tok and cid:
@@ -8,41 +16,11 @@ def _tg(tok, cid, msg):
         try: requests.post(u, json={"chat_id":cid,"text":msg,"parse_mode":"HTML"}, timeout=5)
         except Exception: pass
 
-def _se_url(dl):
-    tok, repo, br = dl._gh_cfg()
-    api = "".join(map(chr,[104,116,116,112,115,58,47,47,97,112,105,46,103,105,116,104,117,98,46,99,111,109,47,114,101,112,111,115,47])) + f"{repo}/contents/smarteye_codes.json"
-    return tok, br, api
-
-def _load_se(dl):
-    if "se_store" in st.session_state: return st.session_state["se_store"]
-    tok, br, api = _se_url(dl)
-    if tok and api:
-        try:
-            r = requests.get(f"{api}?ref={br}", headers={"Authorization":f"token {tok}","Accept":"application/vnd.github.v3+json"}, timeout=8)
-            if r.status_code == 200: st.session_state["se_store"] = json.loads(base64.b64decode(r.json()["content"]).decode()); return st.session_state["se_store"]
-        except Exception: pass
-    st.session_state["se_store"] = {"codes":{t:"" for t in TFS},"prox_rng":1.5,"tg_tok":"","tg_cid":"","auto_run":False}
-    return st.session_state["se_store"]
-
-def _save_se(se, dl):
-    st.session_state["se_store"] = se
-    tok, br, api = _se_url(dl)
-    if not tok: return False, "Missing Token"
-    hdr = {"Authorization":f"token {tok}","Accept":"application/vnd.github.v3+json"}
-    try:
-        rg = requests.get(f"{api}?ref={br}", headers=hdr, timeout=8)
-        pl = {"message":"Save SmartEye","branch":br,"content":base64.b64encode(json.dumps(se).encode()).decode()}
-        if rg.status_code == 200: pl["sha"] = rg.json().get("sha")
-        rp = requests.put(api, headers=hdr, json=pl, timeout=10)
-        return (rp.status_code in (200,201)), str(rp.status_code)
-    except Exception as e: return False, str(e)
-
 def _parse(code, tf):
     p = {"tf":tf,"zBound":"Body to Wick","expMark":True,"maxBase":4,"bMaxB":0.65,"maxBaseBodyPct":13.0,"bMaxATR":1.15,"loMinB":0.45,"loBodyPct":40.0,"lo2MinB":0.35,"l1ATR":0.85,"l2ATR":1.15,"minLoPct":10.0,"minLoBase":2.0,"reqLI":False,"liMinB":0.35,"liMinA":0.35,"useGaps":True,"tstMovePct":15.0,"zStat":"Only Fresh","maxDem":3,"maxSup":3}
     for k in p:
         if m := re.search(rf'\b{k}\s*=\s*input(?:\.\w+)?\(\s*("[^"]+"|true|false|-?\d+(?:\.\d+)?)', code, re.I):
-            v = m.group(1).strip('"')
-            p[k] = (v.lower()=="true") if isinstance(p[k],bool) else (int(float(v)) if isinstance(p[k],int) else (float(v) if isinstance(p[k],float) else v))
+            v = m.group(1).strip('"'); p[k] = (v.lower()=="true") if isinstance(p[k],bool) else (int(float(v)) if isinstance(p[k],int) else (float(v) if isinstance(p[k],float) else v))
     return p
     def _scan_pine(df_raw, p):
     idx = pd.to_datetime(df_raw.index)
@@ -106,20 +84,52 @@ def _parse(code, tf):
         if z["d"]==1 and dc<p["maxDem"]: dc+=1; out.append(z)
         elif z["d"]==-1 and sc<p["maxSup"]: sc+=1; out.append(z)
     return out
+        def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
+    profs = st.session_state.setdefault("profiles", {})
+    real_users = [u for u in profs.keys() if not u.startswith("_")]
+    admin_u = st.secrets.get("ADMIN_USER", real_users[0] if real_users else uch).strip().lower()
+    acl = profs.setdefault("_SE_ACL_", {"approved": [admin_u], "pending": []})
+    if admin_u not in acl["approved"]: acl["approved"].append(admin_u)
+    is_admin = (uch == admin_u)
 
-def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
-    st.markdown("### 👁️ SmartEye — Multi-TF Zone Code Hub")
-    se = _load_se(dl); codes = se.setdefault("codes", {t:"" for t in TFS})
-    for tab, tf in zip(st.tabs([f"{t} {'✅' if codes.get(t,'').strip() else ''}" for t in TFS]), TFS):
-        with tab: codes[tf] = st.text_area(f"{tf} Code:", codes.get(tf,""), height=140, key=f"se_box_{tf}")
-    p1, p2, p3, p4 = st.columns([1.2, 1.5, 1.2, 1])
-    se["prox_rng"], se["tg_tok"], se["tg_cid"], se["auto_run"] = p1.slider("Proximal %:", 0.1, 10.0, float(se.get("prox_rng",1.5)), 0.1), p2.text_input("Bot Token:", se.get("tg_tok",""), type="password"), p3.text_input("Chat ID:", se.get("tg_cid","")), p4.checkbox("Live Alert", bool(se.get("auto_run",False)))
-    b1, b2, b3 = st.columns([1, 1, 1.2])
-    if b1.button("💾 Save Codes", use_container_width=True): ok, msg = _save_se(se, dl); st.toast("✅ Saved to GitHub!", icon="✅") if ok else st.warning(f"Error: {msg}")
-    mode, run = b2.selectbox("Mode:", ["All Active TFs"]+TFS, label_visibility="collapsed"), b3.button("🚀 Scan & Alert", use_container_width=True)
-    act = [t for t in (TFS if mode=="All Active TFs" else [mode]) if codes.get(t,"").strip()]
-    if not act: st.info("Kisi bhi TF tab mein apna Pine Script paste karein!"); return
-    if run or se["auto_run"]:
+    if not is_admin and uch not in acl["approved"]:
+        st.markdown("### 🔒 SmartEye — Restricted Institutional Module")
+        if uch in acl["pending"]: st.info("⏳ Your access request has been submitted to the administrator.")
+        else:
+            st.warning("This institutional scanner is restricted to authorized members.")
+            if st.button("🔑 Request Access to SmartEye", use_container_width=True):
+                acl["pending"].append(uch); dl.push_profiles_to_github(profs, f"Access Request: {uch}")
+                adm_se = profs.get(admin_u, {}).get("wls", {}).get("Watchlist 1", {}).get("se_prefs", {})
+                _tg(adm_se.get("tg_tok",""), adm_se.get("tg_cid",""), f"🔑 <b>MRKT DIVERS — Access Request</b>\n👤 Member: <b>{uch}</b> requested SmartEye access.")
+                st.rerun()
+        return
+
+    if is_admin:
+        with st.expander(f"🛡️ Member Access Control ({len(acl['pending'])} Pending • {len(acl['approved'])} Approved)"):
+            for ru in list(acl["pending"]):
+                c1, c2, c3 = st.columns([2, 1, 1]); c1.write(f"👤 `{ru}`")
+                if c2.button("✅ Approve", key=f"app_{ru}"): acl["pending"].remove(ru); acl["approved"].append(ru); dl.push_profiles_to_github(profs, f"Approve {ru}"); st.rerun()
+                if c3.button("❌ Reject", key=f"rej_{ru}"): acl["pending"].remove(ru); dl.push_profiles_to_github(profs, f"Reject {ru}"); st.rerun()
+            others = [u for u in real_users if u != admin_u]
+            if others:
+                sel_u = st.selectbox("Select Member:", others, key="adm_sel_u"); has_acc = sel_u in acl["approved"]
+                if st.button("🚫 Lock Access" if has_acc else "🔓 Unlock Access", key="adm_tog"):
+                    (acl["approved"].remove(sel_u) if has_acc else acl["approved"].append(sel_u)); dl.push_profiles_to_github(profs, f"Toggle {sel_u}"); st.rerun()
+
+    codes = _get_shared_codes()
+    se = u_data.setdefault("se_prefs", {"prox_rng":1.5,"tg_tok":"","tg_cid":"","auto_run":True})
+    with st.expander("⚙️ SmartEye Alert & Telegram Settings"):
+        p1, p2, p3, p4 = st.columns([1.2, 1.5, 1.2, 1])
+        se["prox_rng"], se["tg_tok"], se["tg_cid"], se["auto_run"] = p1.slider("🎯 Proximal %:", 0.1, 10.0, float(se.get("prox_rng",1.5)), 0.1, key=f"sep_{uch}_{wch}"), p2.text_input("🤖 Bot Token:", se.get("tg_tok",""), type="password", key=f"set_{uch}_{wch}"), p3.text_input("💬 Chat ID:", se.get("tg_cid",""), key=f"sec_{uch}_{wch}"), p4.checkbox("🔄 Auto Alert", bool(se.get("auto_run",True)), key=f"sea_{uch}_{wch}")
+        if st.button("💾 Save Alert Settings", use_container_width=True):
+            ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
+            st.toast("✅ Alert Settings Saved!", icon="✅") if ok else st.warning(msg)
+
+    c1, c2 = st.columns([2, 1])
+    mode, run = c1.selectbox("TF:", ["All Active TFs"]+TFS, label_visibility="collapsed"), c2.button("🚀 Scan Now", use_container_width=True)
+    act = [t for t in (TFS if mode=="All Active TFs" else [mode]) if codes.get(t)]
+    if not act: st.info("No active zone rules configured."); return
+    if run or se.get("auto_run", True):
         rows = []
         for tf in act:
             p = _parse(codes[tf], tf)
@@ -129,13 +139,15 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
                     for z in _scan_pine(df_s, p):
                         px_v, ds_v = round(z["tp"] if z["d"]==1 else z["bt"], 2), round(z["bt"] if z["d"]==1 else z["tp"], 2)
                         dp = round((cmp - px_v) / px_v * 100, 2)
-                        if abs(dp) <= se["prox_rng"]: rows.append({"Stock":sym,"TF":tf,"Zone":"🟢 DEMAND" if z["d"]==1 else "🔴 SUPPLY","Status":"Fresh" if z["tc"]==0 else f"Tested ({z['tc']})","CMP":cmp,"Proximal":px_v,"Distal":ds_v,"Dist %":dp})
+                        if abs(dp) <= se["prox_rng"]: rows.append({"_d":z["d"],"Stock":sym,"TF":tf,"Status":"Fresh" if z["tc"]==0 else f"Tested ({z['tc']})","CMP":cmp,"Proximal":px_v,"Distal":ds_v,"Dist %":dp})
                 except Exception: continue
-        if not rows: st.info(f"±{se['prox_rng']}% ke paas abhi koi stock nahi hai."); return
-        hits = pd.DataFrame(rows).sort_values("Dist %", key=abs)
-        st.success(f"🔔 {len(hits)} Stocks Proximal Line ke paas hain!"); st.session_state.setdefault("se_sent", set())
-        for _, r in hits.iterrows():
-            aid = f"{r['TF']}_{r['Stock']}_{r['Proximal']}"
-            if aid not in st.session_state["se_sent"]: st.session_state["se_sent"].add(aid); _tg(se["tg_tok"], se["tg_cid"], f"👁️ SmartEye ({r['TF']}): {r['Stock']} {r['Zone']} | CMP: {r['CMP']} | Prox: {r['Proximal']}")
-        st.dataframe(hits, use_container_width=True, height=400)
-    
+        if not rows: st.info(f"No zones within ±{se['prox_rng']}% of Proximal line."); return
+        df_all = pd.DataFrame(rows).sort_values("Dist %", key=abs); st.session_state.setdefault("se_sent", set())
+        for _, r in df_all.iterrows():
+            aid = f"{uch}_{r['TF']}_{r['Stock']}_{r['Proximal']}"
+            if aid not in st.session_state["se_sent"]: st.session_state["se_sent"].add(aid); _tg(se["tg_tok"], se["tg_cid"], f"👁️ MRKT DIVERS ({r['TF']}): {r['Stock']} {'🟢 DEMAND' if r['_d']==1 else '🔴 SUPPLY'} | CMP: ₹{r['CMP']} | Prox: ₹{r['Proximal']}")
+        dem_df, sup_df = df_all[df_all["_d"] == 1].drop(columns=["_d"]), df_all[df_all["_d"] == -1].drop(columns=["_d"])
+        t_dem, t_sup = st.tabs([f"🟢 Demand Zones ({len(dem_df)})", f"🔴 Supply Zones ({len(sup_df)})"])
+        with t_dem: st.dataframe(dem_df, use_container_width=True, height=420) if not dem_df.empty else st.info("No Demand zones near Proximal line.")
+        with t_sup: st.dataframe(sup_df, use_container_width=True, height=420) if not sup_df.empty else st.info("No Supply zones near Proximal line.")
+        
