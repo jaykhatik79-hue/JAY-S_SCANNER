@@ -4389,8 +4389,23 @@
         "h_cols": []
       },
       "Watchlist 5": {
-        "name": "Watchlist 5",
-        "stocks": ""
+        "name": "NIFTY 250-500",
+        "stocks": "",
+        "wb": {
+          "D": 1.0,
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "cc": {
+          "use": false,
+          "stock": "#1e3a5f",
+          "chart": "#0f4c5c",
+          "price": "#2b2d42"
+        },
+        "h_cols": []
       },
       "Watchlist 6": {
         "name": "Watchlist 6",
