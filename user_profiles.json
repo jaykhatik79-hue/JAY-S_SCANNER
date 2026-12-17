@@ -4347,5 +4347,13 @@
         "stocks": ""
       }
     }
+  },
+  "_SE_ACL_": {
+    "approved": [
+      "jay"
+    ],
+    "pending": [
+      "jay khatik"
+    ]
   }
 }
