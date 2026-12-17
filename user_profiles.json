@@ -4302,5 +4302,50 @@
         }
       }
     }
+  },
+  "jay khatik": {
+    "pw": "426f17a6f558196d6c98c92f0c14d59710b3ab3759b884b0cfccf5b2c5820835",
+    "wls": {
+      "Watchlist 1": {
+        "name": "Watchlist 1",
+        "stocks": "RELIANCE, TCS, HDFCBANK, INFY, SBIN"
+      },
+      "Watchlist 2": {
+        "name": "Watchlist 2",
+        "stocks": ""
+      },
+      "Watchlist 3": {
+        "name": "Watchlist 3",
+        "stocks": ""
+      },
+      "Watchlist 4": {
+        "name": "Watchlist 4",
+        "stocks": ""
+      },
+      "Watchlist 5": {
+        "name": "Watchlist 5",
+        "stocks": ""
+      },
+      "Watchlist 6": {
+        "name": "Watchlist 6",
+        "stocks": ""
+      },
+      "Watchlist 7": {
+        "name": "Watchlist 7",
+        "stocks": ""
+      },
+      "Watchlist 8": {
+        "name": "Watchlist 8",
+        "stocks": ""
+      },
+      "Watchlist 9": {
+        "name": "Watchlist 9",
+        "stocks": ""
+      },
+      "Watchlist 10": {
+        "name": "Watchlist 10",
+        "stocks": ""
+      }
+    }
   }
 }
