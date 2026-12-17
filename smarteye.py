@@ -108,14 +108,12 @@ def _scan_pine(df_raw, p):
     def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
     profs = st.session_state.setdefault("profiles", {})
     real_users = [u for u in profs.keys() if not u.startswith("_")]
-    raw_adm = st.secrets.get("ADMIN_USERS", st.secrets.get("ADMIN_USER", "jay khatik"))
-    admins = [a.strip().lower() for a in raw_adm.split(",") if a.strip()]
+    admins = [a.strip().lower() for a in st.secrets.get("ADMIN_USERS", st.secrets.get("ADMIN_USER", "jay khatik")).split(",") if a.strip()]
     acl = profs.setdefault("_SE_ACL_", {"approved": list(admins), "pending": []})
     for a in admins:
         if a not in acl["approved"]:
             acl["approved"].append(a)
     is_admin = (uch in admins)
-
     if not is_admin and uch not in acl["approved"]:
         st.markdown("### 🔒 SmartEye — Restricted Institutional Module")
         if uch in acl["pending"]:
@@ -130,7 +128,6 @@ def _scan_pine(df_raw, p):
                     _tg(adm_se.get("tg_tok",""), adm_se.get("tg_cid",""), f"🔑 <b>PRIJEX — Access Request</b>\n👤 Member: <b>{uch}</b> requested SmartEye access.")
                 st.rerun()
         return
-
     if is_admin:
         with st.expander(f"🛡️ Admin Control Panel ({len(acl['pending'])} Pending • {len(real_users)} Total Users)"):
             for ru in list(acl["pending"]):
@@ -156,7 +153,6 @@ def _scan_pine(df_raw, p):
                         acl["approved"].append(sel_u)
                     dl.push_profiles_to_github(profs, f"Toggle {sel_u}")
                     st.rerun()
-
     codes = _get_shared_codes()
     se = u_data.setdefault("se_prefs", {"prox_rng":1.5,"tg_tok":"","tg_cid":"","auto_run":True})
     with st.expander("⚙️ Alert & Notification Settings"):
@@ -168,7 +164,6 @@ def _scan_pine(df_raw, p):
         if st.button("💾 Save Settings", use_container_width=True):
             ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
             st.toast("✅ Settings Saved!", icon="✅") if ok else st.warning(msg)
-
     c1, c2 = st.columns([2, 1])
     mode = c1.selectbox("TF:", ["All Active TFs"]+TFS, label_visibility="collapsed")
     run = c2.button("🚀 Scan Now", use_container_width=True)
@@ -184,7 +179,8 @@ def _scan_pine(df_raw, p):
                 try:
                     cmp = round(float(df_s["Close"].iloc[-1]), 2)
                     for z in _scan_pine(df_s, p):
-                        px_v, ds_v = round(z["tp"] if z["d"]==1 else z["bt"], 2), round(z["bt"] if z["d"]==1 else z["tp"], 2)
+                        px_v = round(z["tp"] if z["d"]==1 else z["bt"], 2)
+                        ds_v = round(z["bt"] if z["d"]==1 else z["tp"], 2)
                         dp = round((cmp - px_v) / px_v * 100, 2)
                         if abs(dp) <= se["prox_rng"]:
                             rows.append({"_d":z["d"],"Stock":sym,"TF":tf,"Status":"Fresh" if z["tc"]==0 else f"Tested ({z['tc']})","CMP":cmp,"Proximal":px_v,"Distal":ds_v,"Dist %":dp})
@@ -207,4 +203,4 @@ def _scan_pine(df_raw, p):
             st.dataframe(dem_df, use_container_width=True, height=420) if not dem_df.empty else st.info("No Demand zones near Proximal line.")
         with t_sup:
             st.dataframe(sup_df, use_container_width=True, height=420) if not sup_df.empty else st.info("No Supply zones near Proximal line.")
-            
+               
