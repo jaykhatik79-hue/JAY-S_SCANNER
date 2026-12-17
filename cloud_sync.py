@@ -6,13 +6,13 @@ WLS = [f"Watchlist {i}" for i in range(1, 11)]
 def _gh_cfg():
     return st.secrets.get("GITHUB_TOKEN", ""), st.secrets.get("GITHUB_REPO", "jaykhatik79-hue/JAY-S_SCANNER"), st.secrets.get("GITHUB_BRANCH", "main")
 
-def _hash_pw(pw):
+def hash_pw(pw):
     return hashlib.sha256(str(pw).strip().encode()).hexdigest()
 
 def default_tf_cfgs():
     return {"1Y":{"legin":10.0,"b_rng":8.0,"b_body":60,"legout":15.0,"max_z":1},"6M":{"legin":8.0,"b_rng":6.0,"b_body":60,"legout":12.0,"max_z":1},"3M":{"legin":6.0,"b_rng":5.0,"b_body":60,"legout":10.0,"max_z":1},"1M":{"legin":4.0,"b_rng":3.5,"b_body":60,"legout":6.0,"max_z":1},"1W":{"legin":2.5,"b_rng":2.5,"b_body":60,"legout":4.0,"max_z":1},"1D":{"legin":1.5,"b_rng":1.5,"b_body":60,"legout":2.5,"max_z":1}}
 
-def _blank_user(pw_hash=""):
+def blank_user(pw_hash=""):
     return {"pw": pw_hash, "wls": {w: {"name": w, "stocks": "RELIANCE, TCS, HDFCBANK, INFY, SBIN" if w=="Watchlist 1" else ""} for w in WLS}}
 
 def load_cloud_profiles():
@@ -49,7 +49,7 @@ def push_profiles_to_github(data, msg="Update Workspace"):
 
 def save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data):
     profs = st.session_state.setdefault("profiles", {})
-    if uch not in profs: profs[uch] = _blank_user()
+    if uch not in profs: profs[uch] = blank_user()
     u_data["name"], u_data["stocks"], u_data["h_cols"] = custom_nm, ", ".join(cwl), list(hide_c_cols)
     profs[uch]["wls"][wch] = u_data
     return push_profiles_to_github(profs, f"Save {uch}")
