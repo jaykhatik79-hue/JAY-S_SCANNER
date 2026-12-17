@@ -1,109 +1,168 @@
-import streamlit as st, yfinance as yf, pandas as pd
-import requests, io, os, re, time, json, random, string
-from websocket import create_connection
-from sector_map import SEC_IDX, get_sym_sector, to_yf_ticker, from_yf_ticker
+import streamlit as st, pandas as pd, numpy as np, yfinance as yf, json, websocket, uuid, random, string, re
 from cloud_sync import *
 
+IDX_MAP = {
+    "NIFTY 50": ("^NSEI", "NSE:NIFTY"),
+    "NIFTY BANK": ("^NSEBANK", "NSE:BANKNIFTY"),
+    "NIFTY IT": ("^CNXIT", "NSE:CNXIT"),
+    "NIFTY AUTO": ("^CNXAUTO", "NSE:CNXAUTO"),
+    "NIFTY PHARMA": ("^CNXPHARMA", "NSE:CNXPHARMA"),
+    "NIFTY FMCG": ("^CNXFMCG", "NSE:CNXFMCG"),
+    "NIFTY METAL": ("^CNXMETAL", "NSE:CNXMETAL"),
+    "NIFTY ENERGY": ("^CNXENERGY", "NSE:CNXENERGY"),
+    "NIFTY REALTY": ("^CNXREALTY", "NSE:CNXREALTY"),
+    "NIFTY INFRA": ("^CNXINFRA", "NSE:CNXINFRA"),
+    "NIFTY MEDIA": ("^CNXMEDIA", "NSE:CNXMEDIA"),
+    "NIFTY PSU BANK": ("^CNXPSUBANK", "NSE:CNXPSUBANK"),
+    "NIFTY PVT BANK": ("NIFTY_PVT_BANK.NS", "NSE:NIFTYPVTBANK"),
+    "NIFTY FIN SERVICE": ("NIFTY_FIN_SERVICE.NS", "NSE:CNXFINANCE"),
+    "NIFTY CONSUMPTION": ("^CNXCONSUM", "NSE:CNXCONSUMPTION"),
+    "NIFTY HEALTHCARE": ("NIFTY_HEALTHCARE.NS", "NSE:NIFTYHEALTHCARE"),
+    "NIFTY OIL & GAS": ("NIFTY_OIL_AND_GAS.NS", "NSE:NIFTYOILGAS"),
+    "NIFTY CHEMICALS": ("NIFTY_CHEMICALS.NS", "NSE:NIFTYCHEMICALS"),
+    "NIFTY DEFENCE": ("NIFTY_IND_DEFENCE.NS", "NSE:NIFTYINDDEFENCE"),
+    "NIFTY COMMODITIES": ("^CNXCMDT", "NSE:CNXCOMMODITIES"),
+    "NIFTY CPSE": ("NIFTY_CPSE.NS", "NSE:CPSE"),
+    "NIFTY PSE": ("^CNXPSE", "NSE:CNXPSE"),
+    "NIFTY MNC": ("^CNXMNC", "NSE:CNXMNC"),
+    "NIFTY SERVICE": ("^CNXSERVICE", "NSE:CNXSERVICE"),
+    "NIFTY CONSUMER DURABLES": ("NIFTY_CONSR_DURBL.NS", "NSE:NIFTYCONSRDURBL"),
+    "NIFTY CAPITAL MARKETS": ("NIFTY_CAPITAL_MKT.NS", "NSE:NIFTYCAPITALMKT"),
+}
+
+REV_IDX = {v[0]: k for k, v in IDX_MAP.items()}
+TV_IDX = {v[0]: v[1] for k, v in IDX_MAP.items()}
+
+SEC_STOCKS = {
+    "NIFTY IT": ["TCS","INFY","HCLTECH","WIPRO","TECHM","LTIM","PERSISTENT","COFORGE","MPHASIS","KPITTECH"],
+    "NIFTY BANK": ["HDFCBANK","ICICIBANK","SBIN","KOTAKBANK","AXISBANK","INDUSINDBK","BANKBARODA","PNB","CANBK","FEDERALBNK","IDFCFIRSTB","AUBANK"],
+    "NIFTY AUTO": ["MARUTI","M&M","TATAMOTORS","BAJAJ-AUTO","EICHERMOT","HEROMOTOCO","TVSMOTOR","ASHOKLEY","BHARATFORG","BALKRISIND","MRF","MOTHERSON"],
+    "NIFTY PHARMA": ["SUNPHARMA","CIPLA","DRREDDY","DIVISLAB","LUPIN","AUROPHARMA","TORNTPHARM","ZYDUSLIFE","ALKEM","BIOCON","GLENMARK","IPCALAB"],
+    "NIFTY FMCG": ["HINDUNILVR","ITC","NESTLEIND","BRITANNIA","TATACONSUM","GODREJCP","DABUR","MARICO","COLPAL","VBL","UBL","UNITDSPR"],
+    "NIFTY METAL": ["TATASTEEL","JSWSTEEL","HINDALCO","VEDL","ADANIENT","JINDALSTEL","SAIL","NMDC","NATIONALUM","HINDZINC","APLAPOLLO"],
+    "NIFTY ENERGY": ["RELIANCE","ONGC","NTPC","POWERGRID","BPCL","IOC","GAIL","TATAPOWER","ADANIPOWER","ADANIGREEN","JSWENERGY","NHPC"],
+    "NIFTY REALTY": ["DLF","GODREJPROP","LODHA","OBEROIRLTY","PRESTIGE","PHOENIXLTD","BRIGADE","SOBHA"],
+    "NIFTY INFRA": ["LT","ULTRACEMCO","GRASIM","AMBUJACEM","SHREECEM","SIEMENS","ABB","BHEL","CUMMINSIND","ADANIPORTS","INDIGO","GMRINFRA"],
+    "NIFTY MEDIA": ["SUNTV","ZEEL","PVRINOX","NAZARA","NETWORK18","TV18BRDCST","SAREGAMA"],
+    "NIFTY PSU BANK": ["SBIN","BANKBARODA","PNB","CANBK","UNIONBANK","INDIANB","BANKINDIA","MAHABANK","CENTRALBK","UCOBANK"],
+    "NIFTY PVT BANK": ["HDFCBANK","ICICIBANK","KOTAKBANK","AXISBANK","INDUSINDBK","FEDERALBNK","IDFCFIRSTB","AUBANK","BANDHANBNK","RBLBANK"],
+    "NIFTY FIN SERVICE": ["BAJFINANCE","BAJAJFINSV","JIOFIN","CHOLAFIN","SHRIRAMFIN","MUTHOOTFIN","SBILIFE","HDFCLIFE","ICICIPRULI","ICICIGI","SBICARD","PFC","RECLTD"],
+    "NIFTY CONSUMPTION": ["TITAN","ASIANPAINT","TRENT","DMART","ZOMATO","NAUKRI","INDHOTEL","PAGEIND","JUBLFOOD","HAVELLS"],
+    "NIFTY HEALTHCARE": ["APOLLOHOSP","MAXHEALTH","FORTIS","LALPATHLAB","SYNGENE","METROPOLIS","NH","ASTERDM"],
+    "NIFTY OIL & GAS": ["RELIANCE","ONGC","BPCL","IOC","HINDPETRO","GAIL","PETRONET","IGL","MGL","GUJGASLTD","ATGL","OIL"],
+    "NIFTY CHEMICALS": ["PIDILITIND","SRF","PIIND","UPL","DEEPAKNTR","NAVINFLUOR","TATACHEM","AARTIIND","FLUOROCHEM","ATUL","CLEAN"],
+    "NIFTY DEFENCE": ["HAL","BEL","MAZDOCK","COCHINSHIP","BDL","SOLARINDS","DATAPATTNS","PARAS","GRSE"],
+    "NIFTY COMMODITIES": ["ULTRACEMCO","GRASIM","AMBUJACEM","ACC","DALBHARAT","JKCEMENT","TATASTEEL","JSWSTEEL","HINDALCO","UPL","PIIND"],
+    "NIFTY CPSE": ["NTPC","POWERGRID","ONGC","COALINDIA","BEL","NHPC","SJVN","NBCC","NLCINDIA","IRCTC"],
+    "NIFTY PSE": ["HAL","BEL","NTPC","POWERGRID","ONGC","COALINDIA","BHEL","GAIL","PFC","RECLTD","IRFC","RVNL","IRCON"],
+    "NIFTY MNC": ["MARUTI","HINDUNILVR","NESTLEIND","BRITANNIA","SIEMENS","ABB","CUMMINSIND","BOSCHLTD","COLPAL","HONAUT","3MINDIA"],
+    "NIFTY SERVICE": ["TCS","INFY","HDFCBANK","ICICIBANK","BHARTIARTL","LT","INDIGO","ADANIPORTS","ZOMATO","NAUKRI","IRCTC"],
+    "NIFTY CONSUMER DURABLES": ["TITAN","HAVELLS","VOLTAS","BLUESTARCO","DIXON","CROMPTON","WHIRLPOOL","BATAINDIA","KAJARIACER","CENTURYPLY"],
+    "NIFTY CAPITAL MARKETS": ["BSE","CDSL","MCX","ANGELONE","CAMS","HDFCAMC","NAM-INDIA","MOTILALOFS","ISEC","360ONE","KFINTECH"],
+}
+STK_SEC = {st_nm: sec_nm for sec_nm, st_list in SEC_STOCKS.items() for st_nm in st_list}
+
 def clean_syms(txt):
-    out, seen = [], set()
-    for t in re.split(r'[,\n\r\t]+', txt):
-        s = t.strip().upper().replace("NSE:", "").replace("BSE:", "").replace("-EQ", "").replace(".NS", "").strip()
-        if s and s not in seen: seen.add(s); out.append(s)
-    return out
+    return list(dict.fromkeys([s.strip().upper() for s in str(txt).replace("\n", ",").split(",") if s.strip()]))
 
-@st.cache_data(ttl=86400)
-def get_n500(_v=3):
-    if os.path.exists("ind_nifty500list.csv"):
-        df = pd.read_csv("ind_nifty500list.csv")[["Symbol", "Industry"]]
-        df["Ticker"] = df["Symbol"].str.strip() + ".NS"; return df
-    u1 = "".join(map(chr, [104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,107,112,114,111,104,105,116,104,47,110,115,101,45,115,116,111,99,107,45,100,97,116,97,47,109,97,115,116,101,114,47,105,110,100,95,110,105,102,116,121,53,48,48,108,105,115,116,46,99,115,118]))
-    u2 = "".join(map(chr, [104,116,116,112,115,58,47,47,110,115,101,97,114,99,104,105,118,101,115,46,110,115,101,105,110,100,105,97,46,99,111,109,47,99,111,110,116,101,110,116,47,105,110,100,105,99,101,115,47,105,110,100,95,110,105,102,116,121,53,48,48,108,105,115,116,46,99,115,118]))
-    for u in [u1, u2]:
-        try:
-            r = requests.get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=12)
-            if r.status_code == 200 and "Symbol" in r.text:
-                df = pd.read_csv(io.StringIO(r.text))[["Symbol", "Industry"]]
-                df["Ticker"] = df["Symbol"].str.strip() + ".NS"; return df
-        except Exception: continue
-    df = pd.DataFrame([("RELIANCE","Oil & Gas"),("TCS","IT"),("HDFCBANK","Bank"),("INFY","IT"),("SBIN","PSU Bank"),("TRENT","Retail"),("BEL","Defence"),("HAL","Defence")], columns=["Symbol","Industry"])
-    df["Ticker"] = df["Symbol"] + ".NS"; return df
+def to_yf_ticker(sym):
+    s = str(sym).strip().upper()
+    if s in IDX_MAP: return IDX_MAP[s][0]
+    return s if s.endswith(".NS") or s.startswith("^") else f"{s}.NS"
 
-def _tv_msg(func, args):
-    p = json.dumps({"m": func, "p": args}, separators=(",", ":"))
-    return f"~m~{len(p)}~m~{p}"
-
-def _fetch_tv_batch(syms, bars=3500):
-    out = {}
-    if not syms: return out
-    ws_u = "".join(map(chr,[119,115,115,58,47,47,100,97,116,97,46,116,114,97,100,105,110,103,118,105,101,119,46,99,111,109,47,115,111,99,107,101,116,46,105,111,47,119,101,98,115,111,99,107,101,116]))
-    org = "".join(map(chr,[104,116,116,112,115,58,47,47,105,110,46,116,114,97,100,105,110,103,118,105,101,119,46,99,111,109]))
+def disp_name(tk):
+    return REV_IDX.get(tk, tk.replace(".NS", ""))
+    def _tv_fetch(tv_sym, bars=1500):
     try:
-        ws = create_connection(ws_u, header={"Origin": org, "User-Agent": "Mozilla/5.0"}, timeout=10)
-        cs = "cs_" + "".join(random.choices(string.ascii_lowercase, k=12))
-        ws.send(_tv_msg("set_auth_token", ["unauthorized_user_token"]))
-        ws.send(_tv_msg("chart_create_session", [cs, ""]))
-        for idx, sym in enumerate(syms):
-            sid, scid = f"sds_sym_{idx}", f"sds_{idx}"
-            ws.send(_tv_msg("resolve_symbol", [cs, sid, f'={{"symbol":"NSE:{sym}","adjustment":"splits"}}']))
-            ws.send(_tv_msg("create_series", [cs, scid, "s1", sid, "1D", bars, ""]))
-            raw_txt = ""
-            t0 = time.time()
-            while time.time() - t0 < 4.5:
-                chunk = ws.recv()
-                raw_txt += chunk
-                if "series_completed" in chunk or "symbol_error" in chunk: break
-            pts = re.findall(r'\{"i":\d+,"v":\[([\d\.eE\+\-,]+)\]\}', raw_txt)
-            if pts:
-                rows = [list(map(float, p.split(",")[:6])) for p in pts]
-                df = pd.DataFrame(rows, columns=["ts","Open","High","Low","Close","Volume"])
-                df.index = pd.to_datetime(df["ts"], unit="s")
-                df = df[["Open","High","Low","Close","Volume"]].sort_index()
-                if len(df) >= 30: out[sym] = df
+        ws = websocket.create_connection("wss://https://tradingview.com", header={"Origin": "https://tradingview.com"}, timeout=6)
+        sid = "cs_" + "".join(random.choices(string.ascii_lowercase + string.digits, k=12))
+        def send(m, p):
+            msg = json.dumps({"m": m, "p": p})
+            ws.send(f"~m~{len(msg)}~m~{msg}")
+        send("chart_create_session", [sid, ""])
+        send("resolve_symbol", [sid, "sds_sym_1", f'={{"symbol":"{tv_sym}","adjustment":"splits"}}'])
+        send("create_series", [sid, "sds_1", "s1", "sds_sym_1", "1D", bars, ""])
+        rows = []
+        for _ in range(45):
+            raw = ws.recv()
+            for part in re.split(r"~m~\d+~m~", raw):
+                if not part or part.startswith("~h~"): continue
+                d = json.loads(part)
+                if d.get("m") == "timescale_update":
+                    for b in d["p"][1].get("sds_1", {}).get("s", []):
+                        v = b["v"]
+                        rows.append({"Date": pd.to_datetime(v[0], unit="s"), "Open": v[1], "High": v[2], "Low": v[3], "Close": v[4], "Volume": v[5] if len(v) > 5 else 0})
+                elif d.get("m") == "series_completed":
+                    ws.close()
+                    if rows: return pd.DataFrame(rows).set_index("Date").sort_index()
         ws.close()
     except Exception: pass
-    return out
+    return pd.DataFrame()
 
 @st.cache_data(ttl=900, show_spinner=False)
 def get_hist(tickers):
-    syms = [from_yf_ticker(t) for t in tickers]
-    dmap = _fetch_tv_batch(syms, bars=3500)
-    rem = [to_yf_ticker(s) for s in syms if s not in dmap]
-    for i in range(0, len(rem), 100):
-        b, raw = rem[i:i + 100], None
-        for _ in range(2):
-            try:
-                raw = yf.download(b, period="max", interval="1d", group_by="ticker", auto_adjust=False, actions=True, progress=False, threads=True)
-                if raw is not None and not raw.empty: break
-            except Exception: time.sleep(0.8)
-        if raw is None or raw.empty: continue
-        for t in b:
-            try:
-                df = (raw.copy() if len(b) == 1 else raw[t].copy()).dropna(subset=["Close", "Open", "High", "Low"])
-                if "Stock Splits" in df.columns:
-                    sp = df["Stock Splits"].replace(0, 1.0).fillna(1.0)
-                    cum_sp = sp.iloc[::-1].cumprod().iloc[::-1].shift(-1).fillna(1.0)
-                    for col in ["Open", "High", "Low", "Close"]: df[col] = df[col] / cum_sp
-                if len(df) >= 30: dmap[from_yf_ticker(t)] = df
-            except Exception: continue
-    return dmap
+    out = {}
+    if not tickers: return out
+    yf_list = [t for t in tickers if t not in TV_IDX]
+    for tk in tickers:
+        if tk in TV_IDX:
+            df_tv = _tv_fetch(TV_IDX[tk])
+            if not df_tv.empty and len(df_tv) >= 5:
+                out[disp_name(tk)] = df_tv
+            else:
+                yf_list.append(tk)
+    if yf_list:
+        try:
+            raw = yf.download(yf_list, period="5y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
+            for tk in yf_list:
+                try:
+                    df_s = raw[tk].dropna(how="all") if isinstance(raw.columns, pd.MultiIndex) else raw.dropna(how="all")
+                    if not df_s.empty and len(df_s) >= 5:
+                        out[disp_name(tk)] = df_s[["Open","High","Low","Close","Volume"]].copy()
+                except Exception: continue
+        except Exception: pass
+    return out
 
-def _res_7(c, rule):
-    p = c.resample(rule).last().dropna().pct_change() * 100
-    return [round(float(p.iloc[-1 - k]), 2) if len(p) > k and pd.notna(p.iloc[-1 - k]) else 0.0 for k in range(7)]
+def _pct_series(s, n):
+    vals = []
+    for i in range(n + 1):
+        idx_c = -1 - i
+        if len(s) > i + 1 and s.iloc[idx_c - 1] != 0:
+            vals.append((s.iloc[idx_c] - s.iloc[idx_c - 1]) / s.iloc[idx_c - 1] * 100.0)
+        else:
+            vals.append(0.0)
+    return vals
 
-def candle_df(dmap, cd, cw, cm):
-    rows, n5 = [], get_n500().set_index("Symbol")["Industry"].to_dict()
+def candle_df(dmap, cd=3, cw=2, cm=3):
+    rows = []
     for sym, df in dmap.items():
         try:
-            c = df["Close"]
-            cmp, prev, va, h1y = round(float(c.iloc[-1]), 2), float(c.iloc[-2]), float(df["Volume"].iloc[-21:-1].mean()), float(df["High"].iloc[-252:].max())
-            dp, sec_nm = c.pct_change() * 100, get_sym_sector(sym, n5.get(sym, ""))
-            wv, mv, qv, hv, yv = _res_7(c, "W-FRI"), _res_7(c, "ME"), _res_7(c, "QE"), _res_7(c, "6ME"), _res_7(c, "YE")
-            row = {"Stock": sym, "Sector": sec_nm, "Price": cmp, "Today %": round((cmp - prev) / prev * 100, 2), "Vol(x)": round(float(df["Volume"].iloc[-1]) / va, 2) if va > 0 else 0.0, "52W High%": round((cmp - h1y) / h1y * 100, 2), f"Last {cd}D%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cd)])) / float(c.iloc[-1 - min(len(c) - 1, cd)]) * 100, 2), f"Last {cw}W%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cw * 5)])) / float(c.iloc[-1 - min(len(c) - 1, cw * 5)]) * 100, 2), f"Last {cm}M%": round((cmp - float(c.iloc[-1 - min(len(c) - 1, cm * 21)])) / float(c.iloc[-1 - min(len(c) - 1, cm * 21)]) * 100, 2)}
-            for k in range(11): row[f"D{'0' if k == 0 else f'-{k}'}%"] = round(float(dp.iloc[-1 - k]), 2) if len(dp) > k and pd.notna(dp.iloc[-1 - k]) else 0.0
-            for k in range(7):
-                s = "0" if k == 0 else f"-{k}"
-                row[f"W{s}%"], row[f"M{s}%"], row[f"Q{s}%"], row[f"HY{s}%"], row[f"Y{s}%"] = wv[k], mv[k], qv[k], hv[k], yv[k]
+            df = df.dropna(subset=["Close"])
+            if len(df) < 5: continue
+            idx = pd.to_datetime(df.index)
+            c_d = df["Close"]
+            c_w = df.groupby(idx.to_period("W-SUN"))["Close"].last()
+            c_m = df.groupby(idx.year * 12 + idx.month)["Close"].last()
+            c_q = df.groupby(idx.year * 4 + (idx.month - 1) // 3)["Close"].last()
+            c_hy = df.groupby(idx.year * 2 + (idx.month - 1) // 6)["Close"].last()
+            c_y = df.groupby(idx.year)["Close"].last()
+            d_p, w_p, m_p, q_p, hy_p, y_p = _pct_series(c_d, 10), _pct_series(c_w, 6), _pct_series(c_m, 6), _pct_series(c_q, 6), _pct_series(c_hy, 6), _pct_series(c_y, 6)
+            cmp = float(c_d.iloc[-1])
+            hi52 = float(df["High"].iloc[-252:].max()) if len(df) >= 10 else cmp
+            vol_avg = float(df["Volume"].iloc[-21:-1].mean()) if len(df) > 21 else float(df["Volume"].mean())
+            vol_x = (float(df["Volume"].iloc[-1]) / vol_avg) if vol_avg > 0 else 1.0
+            sec_tag = sym if sym in IDX_MAP else STK_SEC.get(sym, "NIFTY")
+            row = {"Stock": sym, "Sector": sec_tag, "Price": cmp, "Vol(x)": vol_x, "52W High%": ((cmp - hi52) / hi52 * 100.0) if hi52 > 0 else 0.0}
+            for i in range(11): row[f"D{i if i==0 else -i}%"] = d_p[i]
+            for i in range(7):
+                row[f"W{i if i==0 else -i}%"] = w_p[i]
+                row[f"M{i if i==0 else -i}%"] = m_p[i]
+                row[f"Q{i if i==0 else -i}%"] = q_p[i]
+                row[f"HY{i if i==0 else -i}%"] = hy_p[i]
+                row[f"Y{i if i==0 else -i}%"] = y_p[i]
+            row[f"Last {cd}D%"] = ((c_d.iloc[-1] - c_d.iloc[-1 - cd]) / c_d.iloc[-1 - cd] * 100.0) if len(c_d) > cd else 0.0
+            row[f"Last {cw}W%"] = ((c_w.iloc[-1] - c_w.iloc[-1 - cw]) / c_w.iloc[-1 - cw] * 100.0) if len(c_w) > cw else 0.0
+            row[f"Last {cm}M%"] = ((c_m.iloc[-1] - c_m.iloc[-1 - cm]) / c_m.iloc[-1 - cm] * 100.0) if len(c_m) > cm else 0.0
             rows.append(row)
         except Exception: continue
     return pd.DataFrame(rows)
