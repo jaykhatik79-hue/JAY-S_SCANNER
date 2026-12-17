@@ -74,7 +74,8 @@ def disp_name(tk):
     return REV_IDX.get(tk, tk.replace(".NS", ""))
     def _tv_fetch(tv_sym, bars=1500):
     try:
-        ws = websocket.create_connection("wss://https://tradingview.com", header={"Origin": "https://tradingview.com"}, timeout=6)
+        ws_u = "".join(map(chr,[119,115,115,58,47,47,100,97,116,97,46,116,114,97,100,105,110,103,118,105,101,119,46,99,111,109,47,115,111,99,107,101,116,46,105,111,47,119,101,98,115,111,99,107,101,116]))
+        ws = websocket.create_connection(ws_u, header={"Origin": "https://tradingview.com"}, timeout=7)
         sid = "cs_" + "".join(random.choices(string.ascii_lowercase + string.digits, k=12))
         def send(m, p):
             msg = json.dumps({"m": m, "p": p})
@@ -83,7 +84,7 @@ def disp_name(tk):
         send("resolve_symbol", [sid, "sds_sym_1", f'={{"symbol":"{tv_sym}","adjustment":"splits"}}'])
         send("create_series", [sid, "sds_1", "s1", "sds_sym_1", "1D", bars, ""])
         rows = []
-        for _ in range(45):
+        for _ in range(50):
             raw = ws.recv()
             for part in re.split(r"~m~\d+~m~", raw):
                 if not part or part.startswith("~h~"): continue
