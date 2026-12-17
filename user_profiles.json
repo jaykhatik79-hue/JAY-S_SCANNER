@@ -4310,7 +4310,7 @@
         "name": "Watchlist 1",
         "stocks": "RELIANCE, TCS, HDFCBANK, INFY, SBIN",
         "se_prefs": {
-          "prox_rng": 1.5,
+          "prox_rng": 9.2,
           "tg_tok": "",
           "tg_cid": "",
           "auto_run": true
