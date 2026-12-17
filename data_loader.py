@@ -75,7 +75,7 @@ def disp_name(tk):
     def _tv_fetch(tv_sym, bars=1500):
     try:
         ws_u = "".join(map(chr,[119,115,115,58,47,47,100,97,116,97,46,116,114,97,100,105,110,103,118,105,101,119,46,99,111,109,47,115,111,99,107,101,116,46,105,111,47,119,101,98,115,111,99,107,101,116]))
-        ws = websocket.create_connection(ws_u, header={"Origin": "https://tradingview.com"}, timeout=7)
+        ws = websocket.create_connection(ws_u, header={"Origin": "https://tradingview.com"}, timeout=5)
         sid = "cs_" + "".join(random.choices(string.ascii_lowercase + string.digits, k=12))
         def send(m, p):
             msg = json.dumps({"m": m, "p": p})
@@ -84,7 +84,7 @@ def disp_name(tk):
         send("resolve_symbol", [sid, "sds_sym_1", f'={{"symbol":"{tv_sym}","adjustment":"splits"}}'])
         send("create_series", [sid, "sds_1", "s1", "sds_sym_1", "1D", bars, ""])
         rows = []
-        for _ in range(50):
+        for _ in range(40):
             raw = ws.recv()
             for part in re.split(r"~m~\d+~m~", raw):
                 if not part or part.startswith("~h~"): continue
@@ -104,7 +104,7 @@ def disp_name(tk):
 def get_hist(tickers):
     out = {}
     if not tickers: return out
-    yf_list = [t for t in tickers if t not in TV_IDX]
+    yf_list, missing_idx = [], []
     for tk in tickers:
         if tk in TV_IDX:
             df_tv = _tv_fetch(TV_IDX[tk])
@@ -112,6 +112,9 @@ def get_hist(tickers):
                 out[disp_name(tk)] = df_tv
             else:
                 yf_list.append(tk)
+                missing_idx.append(disp_name(tk))
+        else:
+            yf_list.append(tk)
     if yf_list:
         try:
             raw = yf.download(yf_list, period="5y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
@@ -121,6 +124,22 @@ def get_hist(tickers):
                     if not df_s.empty and len(df_s) >= 5:
                         out[disp_name(tk)] = df_s[["Open","High","Low","Close","Volume"]].copy()
                 except Exception: continue
+        except Exception: pass
+    still_missing = [sec for sec in missing_idx if sec not in out and sec in SEC_STOCKS]
+    if still_missing:
+        b_syms = list({f"{s}.NS" for sec in still_missing for s in SEC_STOCKS[sec][:5]})
+        try:
+            b_raw = yf.download(b_syms, period="5y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
+            for sec in still_missing:
+                dfs = []
+                for s in SEC_STOCKS[sec][:5]:
+                    t_s = f"{s}.NS"
+                    if isinstance(b_raw.columns, pd.MultiIndex) and t_s in b_raw.columns.get_level_values(0):
+                        d_tmp = b_raw[t_s][["Open","High","Low","Close","Volume"]].dropna()
+                        if len(d_tmp) >= 5: dfs.append(d_tmp / d_tmp["Close"].iloc[0] * 1000.0)
+                if dfs:
+                    comb = sum(dfs) / len(dfs)
+                    out[sec] = comb.dropna()
         except Exception: pass
     return out
 
