@@ -6,3 +6,4 @@ matplotlib
 plotly
 pypdf
 websocket-client
+streamlit-cookies-controller
