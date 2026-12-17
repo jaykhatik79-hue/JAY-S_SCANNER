@@ -105,14 +105,16 @@ def _scan_pine(df_raw, p):
             sc += 1
             out.append(z)
     return out
-def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
+    def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
     profs = st.session_state.setdefault("profiles", {})
     real_users = [u for u in profs.keys() if not u.startswith("_")]
-    admin_u = st.secrets.get("ADMIN_USER", real_users[0] if real_users else uch).strip().lower()
-    acl = profs.setdefault("_SE_ACL_", {"approved": [admin_u], "pending": []})
-    if admin_u not in acl["approved"]:
-        acl["approved"].append(admin_u)
-    is_admin = (uch == admin_u)
+    raw_adm = st.secrets.get("ADMIN_USERS", st.secrets.get("ADMIN_USER", "jay khatik"))
+    admins = [a.strip().lower() for a in raw_adm.split(",") if a.strip()]
+    acl = profs.setdefault("_SE_ACL_", {"approved": list(admins), "pending": []})
+    for a in admins:
+        if a not in acl["approved"]:
+            acl["approved"].append(a)
+    is_admin = (uch in admins)
 
     if not is_admin and uch not in acl["approved"]:
         st.markdown("### 🔒 SmartEye — Restricted Institutional Module")
@@ -123,13 +125,14 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
             if st.button("🔑 Request Access to SmartEye", use_container_width=True):
                 acl["pending"].append(uch)
                 dl.push_profiles_to_github(profs, f"Access Request: {uch}")
-                adm_se = profs.get(admin_u, {}).get("wls", {}).get("Watchlist 1", {}).get("se_prefs", {})
-                _tg(adm_se.get("tg_tok",""), adm_se.get("tg_cid",""), f"🔑 <b>PRIJEX — Access Request</b>\n👤 Member: <b>{uch}</b> requested SmartEye access.")
+                for adm in admins:
+                    adm_se = profs.get(adm, {}).get("wls", {}).get("Watchlist 1", {}).get("se_prefs", {})
+                    _tg(adm_se.get("tg_tok",""), adm_se.get("tg_cid",""), f"🔑 <b>PRIJEX — Access Request</b>\n👤 Member: <b>{uch}</b> requested SmartEye access.")
                 st.rerun()
         return
 
     if is_admin:
-        with st.expander(f"🛡️ Member Access Control ({len(acl['pending'])} Pending • {len(acl['approved'])} Approved)"):
+        with st.expander(f"🛡️ Admin Control Panel ({len(acl['pending'])} Pending • {len(real_users)} Total Users)"):
             for ru in list(acl["pending"]):
                 c1, c2, c3 = st.columns([2, 1, 1])
                 c1.write(f"👤 `{ru}`")
@@ -142,7 +145,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
                     acl["pending"].remove(ru)
                     dl.push_profiles_to_github(profs, f"Reject {ru}")
                     st.rerun()
-            others = [u for u in real_users if u != admin_u]
+            others = [u for u in real_users if u not in admins]
             if others:
                 sel_u = st.selectbox("Select Member:", others, key="adm_sel_u")
                 has_acc = sel_u in acl["approved"]
@@ -156,15 +159,15 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
 
     codes = _get_shared_codes()
     se = u_data.setdefault("se_prefs", {"prox_rng":1.5,"tg_tok":"","tg_cid":"","auto_run":True})
-    with st.expander("⚙️ SmartEye Alert & Telegram Settings"):
+    with st.expander("⚙️ Alert & Notification Settings"):
         p1, p2, p3, p4 = st.columns([1.2, 1.5, 1.2, 1])
-        se["prox_rng"] = p1.slider("🎯 Proximal %:", 0.1, 10.0, float(se.get("prox_rng",1.5)), 0.1, key=f"sep_{uch}_{wch}")
-        se["tg_tok"] = p2.text_input("🤖 Bot Token:", se.get("tg_tok",""), type="password", key=f"set_{uch}_{wch}")
-        se["tg_cid"] = p3.text_input("💬 Chat ID:", se.get("tg_cid",""), key=f"sec_{uch}_{wch}")
-        se["auto_run"] = p4.checkbox("🔄 Auto Alert", bool(se.get("auto_run",True)), key=f"sea_{uch}_{wch}")
-        if st.button("💾 Save Alert Settings", use_container_width=True):
+        se["prox_rng"] = p1.slider("🎯 Proximity %:", 0.1, 10.0, float(se.get("prox_rng",1.5)), 0.1, key=f"sep_{uch}_{wch}")
+        se["tg_tok"] = p2.text_input("🤖 Telegram Bot Token:", se.get("tg_tok",""), type="password", key=f"set_{uch}_{wch}")
+        se["tg_cid"] = p3.text_input("💬 Telegram Chat ID:", se.get("tg_cid",""), key=f"sec_{uch}_{wch}")
+        se["auto_run"] = p4.checkbox("🔔 Live Notifications", bool(se.get("auto_run",True)), key=f"sea_{uch}_{wch}")
+        if st.button("💾 Save Settings", use_container_width=True):
             ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
-            st.toast("✅ Alert Settings Saved!", icon="✅") if ok else st.warning(msg)
+            st.toast("✅ Settings Saved!", icon="✅") if ok else st.warning(msg)
 
     c1, c2 = st.columns([2, 1])
     mode = c1.selectbox("TF:", ["All Active TFs"]+TFS, label_visibility="collapsed")
@@ -204,4 +207,4 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl):
             st.dataframe(dem_df, use_container_width=True, height=420) if not dem_df.empty else st.info("No Demand zones near Proximal line.")
         with t_sup:
             st.dataframe(sup_df, use_container_width=True, height=420) if not sup_df.empty else st.info("No Supply zones near Proximal line.")
-        
+            
