@@ -4308,7 +4308,7 @@
     "wls": {
       "Watchlist 1": {
         "name": "INDISES",
-        "stocks": "RELIANCE, TCS, HDFCBANK, INFY, SBIN",
+        "stocks": "",
         "se_prefs": {
           "prox_rng": 9.2,
           "tg_tok": "",
