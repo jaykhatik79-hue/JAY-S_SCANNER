@@ -1,4 +1,4 @@
-import streamlit as st, pandas as pd, numpy as np, yfinance as yf
+import streamlit as st, pandas as pd, numpy as np, yfinance as yf, requests
 from cloud_sync import *
 
 IDX_MAP = {
@@ -14,20 +14,20 @@ IDX_MAP = {
     "NIFTY INFRA": "^CNXINFRA",
     "NIFTY MEDIA": "^CNXMEDIA",
     "NIFTY PSU BANK": "^CNXPSUBANK",
-    "NIFTY PVT BANK": "PVTBANIETF.NS",
-    "NIFTY FIN SERVICE": "FINIETF.NS",
+    "NIFTY PVT BANK": "NIFTY_PVT_BANK.NS",
+    "NIFTY FIN SERVICE": "^CNXFIN",
     "NIFTY CONSUMPTION": "^CNXCONSUM",
-    "NIFTY HEALTHCARE": "HEALTHY.NS",
-    "NIFTY OIL & GAS": "OILIETF.NS",
-    "NIFTY CHEMICALS": "SRF.NS",
-    "NIFTY DEFENCE": "MODEFENCE.NS",
+    "NIFTY HEALTHCARE": "NIFTY_HEALTHCARE.NS",
+    "NIFTY OIL & GAS": "NIFTY_OIL_AND_GAS.NS",
+    "NIFTY CHEMICALS": "NIFTY_CHEMICALS.NS",
+    "NIFTY DEFENCE": "NIFTY_IND_DEFENCE.NS",
     "NIFTY COMMODITIES": "^CNXCMDT",
-    "NIFTY CPSE": "CPSEETF.NS",
+    "NIFTY CPSE": "NIFTY_CPSE.NS",
     "NIFTY PSE": "^CNXPSE",
     "NIFTY MNC": "^CNXMNC",
     "NIFTY SERVICE": "^CNXSERVICE",
-    "NIFTY CONSUMER DURABLES": "CONSUMBEES.NS",
-    "NIFTY CAPITAL MARKETS": "BSE.NS",
+    "NIFTY CONSUMER DURABLES": "NIFTY_CONSR_DURBL.NS",
+    "NIFTY CAPITAL MARKETS": "NIFTY_CAPITAL_MKT.NS",
 }
 REV_IDX = {v: k for k, v in IDX_MAP.items()}
 
@@ -65,11 +65,19 @@ def clean_syms(txt):
 
 def to_yf_ticker(sym):
     s = str(sym).strip().upper()
-    if s in IDX_MAP: return IDX_MAP[s]
-    return s if s.endswith(".NS") or s.startswith("^") else f"{s}.NS"
+    return IDX_MAP[s] if s in IDX_MAP else (s if s.endswith(".NS") or s.startswith("^") else f"{s}.NS")
 
 def disp_name(tk):
     return REV_IDX.get(tk, tk.replace(".NS", ""))
+    def _nse_live_indices():
+    try:
+        s = requests.Session()
+        h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept": "application/json"}
+        s.get("https://nseindia.com", headers=h, timeout=5)
+        r = s.get("https://nseindia.com", headers=h, timeout=6).json()
+        return {item["index"].upper(): float(item["last"]) for item in r.get("data", []) if "index" in item and "last" in item}
+    except Exception:
+        return {}
 
 @st.cache_data(ttl=900, show_spinner=False)
 def get_hist(tickers):
@@ -85,6 +93,25 @@ def get_hist(tickers):
                     out[disp_name(tk)] = df_s[["Open","High","Low","Close","Volume"]].copy()
             except Exception: continue
     except Exception: pass
+    missing_secs = [disp_name(tk) for tk in t_list if disp_name(tk) not in out and disp_name(tk) in SEC_STOCKS]
+    if missing_secs:
+        nse_px = _nse_live_indices()
+        b_syms = list({f"{s}.NS" for sec in missing_secs for s in SEC_STOCKS[sec][:6]})
+        try:
+            b_raw = yf.download(b_syms, period="5y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
+            for sec in missing_secs:
+                dfs = []
+                for s in SEC_STOCKS[sec][:6]:
+                    t_s = f"{s}.NS"
+                    if isinstance(b_raw.columns, pd.MultiIndex) and t_s in b_raw.columns.get_level_values(0):
+                        d_tmp = b_raw[t_s][["Open","High","Low","Close","Volume"]].dropna()
+                        if len(d_tmp) >= 5: dfs.append(d_tmp / d_tmp["Close"].iloc[-1])
+                if dfs:
+                    comb = (sum(dfs) / len(dfs)).dropna()
+                    anchor = nse_px.get(sec, 10000.0)
+                    for col in ["Open","High","Low","Close"]: comb[col] = comb[col] * anchor
+                    out[sec] = comb
+        except Exception: pass
     return out
 
 def _pct_series(s, n):
