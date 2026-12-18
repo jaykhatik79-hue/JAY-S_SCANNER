@@ -1,4 +1,4 @@
-import streamlit as st, json
+import streamlit as st, json, time
 from streamlit_cookies_controller import CookieController
 from ds_engine import scan_all_tf
 from ui_styles import style_ds_cells, get_move_bg, apply_custom_3
@@ -7,7 +7,7 @@ from smarteye import render_smarteye
 import data_loader as dl
 
 st.set_page_config(page_title="PRIJEX | A Stock Market Scanner", page_icon="⚡", layout="wide", initial_sidebar_state="expanded")
-st.markdown("""<style>#MainMenu,footer,.stDeployButton,[data-testid="stAppDeployButton"],[data-testid="stStatusWidget"]{display:none!important;}header[data-testid="stHeader"]{background:transparent!important;}[data-testid="stSidebar"] [data-testid="stVerticalBlock"]{padding-bottom:320px!important;}.block-container{padding-top:2.8rem!important;padding-bottom:4.5rem!important;}.hero-box{background:linear-gradient(135deg,#090d16 0%,#111c33 55%,#0a3d3f 100%);border:1px solid rgba(56,189,248,0.3);padding:14px 18px;border-radius:12px;margin-bottom:12px;color:#fff;display:flex;flex-direction:column;justify-content:center;}.hero-title{font-weight:800;font-size:17px;line-height:1.35;color:#f8fafc;letter-spacing:0.4px;}.hero-sub{margin-top:3px;color:#94a3b8;font-size:11.5px;line-height:1.3;}div[data-testid="stRadio"]{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:999;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);padding:4px 12px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);box-shadow:0 8px 25px rgba(0,0,0,0.5);width:max-content!important;}div[data-testid="stRadio"]>div{flex-wrap:nowrap!important;gap:4px!important;}div[data-testid="stRadio"] label{margin:0!important;padding:2px 6px!important;}div[data-testid="stRadio"] label p{font-size:18px!important;margin:0!important;}</style><div class="hero-box"><div class="hero-title">⚡ PRIJEX — A STOCK MARKET SCANNER</div><div class="hero-sub">Multi-TF Price Action • Demand & Supply Engine • Sector Mind-Map • SmartEye Alerts</div></div>""", unsafe_allow_html=True)
+st.markdown("""<style>#MainMenu,footer,.stDeployButton,[data-testid="stAppDeployButton"],[data-testid="stStatusWidget"]{display:none!important;}header[data-testid="stHeader"]{background:transparent!important;}[data-testid="stSidebarUserContent"]{max-height:85dvh!important;overflow-y:scroll!important;-webkit-overflow-scrolling:touch!important;padding-bottom:360px!important;}.block-container{padding-top:2.8rem!important;padding-bottom:4.5rem!important;}.hero-box{background:linear-gradient(135deg,#090d16 0%,#111c33 55%,#0a3d3f 100%);border:1px solid rgba(56,189,248,0.3);padding:14px 18px;border-radius:12px;margin-bottom:12px;color:#fff;display:flex;flex-direction:column;justify-content:center;}.hero-title{font-weight:800;font-size:17px;line-height:1.35;color:#f8fafc;letter-spacing:0.4px;}.hero-sub{margin-top:3px;color:#94a3b8;font-size:11.5px;line-height:1.3;}div[data-testid="stRadio"]{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:999;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);padding:4px 12px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);box-shadow:0 8px 25px rgba(0,0,0,0.5);width:max-content!important;}div[data-testid="stRadio"]>div{flex-wrap:nowrap!important;gap:4px!important;}div[data-testid="stRadio"] label{margin:0!important;padding:2px 6px!important;}div[data-testid="stRadio"] label p{font-size:18px!important;margin:0!important;}</style><div class="hero-box"><div class="hero-title">⚡ PRIJEX — A STOCK MARKET SCANNER</div><div class="hero-sub">Multi-TF Price Action • Demand & Supply Engine • Sector Mind-Map • SmartEye Alerts</div></div>""", unsafe_allow_html=True)
 
 WLS = [f"Watchlist {i}" for i in range(1, 11)]
 ALL_COLS = ["Stock","Zone","TF","All Nearest Zones","Status","Score","CMP","Proximal","Distal","Dist %","Risk %","Leg Move %","Leg Pts","Pattern","Origin","Leg-Out","Vol(x)"]
@@ -17,11 +17,17 @@ if "profiles" not in st.session_state: st.session_state["profiles"] = dl.load_cl
 profs = st.session_state["profiles"]
 cookies = CookieController()
 
-ck_val = str(cookies.get("pjx_session") or "")
-if "auth_user" not in st.session_state and "|" in ck_val:
-    cu, ct = ck_val.split("|", 1)
-    if cu in profs and profs[cu].get("pw", "")[:12] == ct:
-        st.session_state["auth_user"] = cu
+if "auth_user" not in st.session_state:
+    all_ck = cookies.getAll() or {}
+    if not all_ck and not st.session_state.get("_ck_tried"):
+        st.session_state["_ck_tried"] = True
+        time.sleep(0.35)
+        st.rerun()
+    ck_val = str(all_ck.get("pjx_session", ""))
+    if "|" in ck_val:
+        cu, ct = ck_val.split("|", 1)
+        if cu in profs and profs[cu].get("pw", "")[:12] == ct:
+            st.session_state["auth_user"] = cu
 
 if "auth_user" not in st.session_state:
     c1, c2, c3 = st.columns([1, 1.3, 1])
@@ -34,8 +40,8 @@ if "auth_user" not in st.session_state:
                 h_in = dl.hash_pw(p_in)
                 if u_in in profs and profs[u_in].get("pw") == h_in:
                     st.session_state["auth_user"] = u_in
-                    cookies.set("pjx_session", f"{u_in}|{h_in[:12]}", max_age=86400*60)
-                    st.rerun()
+                    cookies.set("pjx_session", f"{u_in}|{h_in[:12]}", max_age=86400*90)
+                    time.sleep(0.25); st.rerun()
                 else: st.error("Invalid Username or Password.")
         with t_up:
             u_new = st.text_input("Choose Username:", key="s_u").strip().lower()
@@ -48,8 +54,8 @@ if "auth_user" not in st.session_state:
                     profs[u_new] = dl.blank_user(h_new)
                     dl.push_profiles_to_github(profs, f"New User {u_new}")
                     st.session_state["auth_user"] = u_new
-                    cookies.set("pjx_session", f"{u_new}|{h_new[:12]}", max_age=86400*60)
-                    st.rerun()
+                    cookies.set("pjx_session", f"{u_new}|{h_new[:12]}", max_age=86400*90)
+                    time.sleep(0.25); st.rerun()
     st.stop()
 
 uch = st.session_state["auth_user"]
@@ -61,13 +67,13 @@ b1, b2, b3 = st.sidebar.columns([1, 1, 1.1])
 if b1.button("🔄 Refresh", use_container_width=True): st.cache_data.clear(); st.rerun()
 save_top = b2.button("💾 Save", use_container_width=True)
 if b3.button("🚪 Log Out", use_container_width=True):
-    cookies.remove("pjx_session"); del st.session_state["auth_user"]; st.rerun()
+    cookies.remove("pjx_session"); del st.session_state["auth_user"]; time.sleep(0.25); st.rerun()
 
 with st.sidebar.expander(f"{role_lbl} • {uch.upper()} (Profile)"):
     profs[uch]["lang"] = st.selectbox("🌐 Language / भाषा:", ["English", "हिंदी"], index=0 if profs[uch].get("lang","English")=="English" else 1, key=f"lng_{uch}")
     npw = st.text_input("🔑 Change Password:", type="password", placeholder="Min 4 chars", key=f"npw_{uch}")
     if st.button("Update Password", use_container_width=True) and len(npw) >= 4:
-        h_np = dl.hash_pw(npw); profs[uch]["pw"] = h_np; cookies.set("pjx_session", f"{uch}|{h_np[:12]}", max_age=86400*60)
+        h_np = dl.hash_pw(npw); profs[uch]["pw"] = h_np; cookies.set("pjx_session", f"{uch}|{h_np[:12]}", max_age=86400*90)
         dl.push_profiles_to_github(profs, f"PW {uch}"); st.toast("✅ Password Updated!")
 
 lang_hi = (profs[uch].get("lang") == "हिंदी")
@@ -160,3 +166,4 @@ with t3: show_t(df, "M0%", b + sn("M", 6), wb_cfg["M"])
 with t4: show_t(df, "Q0%", b + sn("Q", 6), wb_cfg["Q"])
 with t5: show_t(df, "HY0%", b + sn("HY", 6), wb_cfg["HY"])
 with t6: show_t(df, "Y0%", b + sn("Y", 6), wb_cfg["Y"])
+    
