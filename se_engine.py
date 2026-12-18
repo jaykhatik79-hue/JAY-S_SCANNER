@@ -49,11 +49,13 @@ def scan_pine(df_raw, p):
         m2 = (max(max(h0,H[i-1])-min(l0,L[i-1]), max(h0-C[i-2],C[i-2]-l0)) if p["useGaps"] else max(h0,H[i-1])-min(l0,L[i-1])) if i>2 else 0.0
         sdir = i>1 and ((c0>o0 and C[i-1]>O[i-1]) or (c0<o0 and C[i-1]<O[i-1]))
         lo = 1 if (is1 and i>0 and (B[i-1] or rev)) else (2 if (i>2 and L2[i] and L2[i-1] and B[i-2] and sdir and m2>=atr*p["l2ATR"]) else 0)
+        lo_pct = 0.0
         if lo>0:
             loBd = bd_g if lo==1 else bd_g+abs(C[i-1]-O[i-1])
             loRg = eff if lo==1 else eff+(H[i-1]-L[i-1])
             loRef = (min(min(o0,c0),pc) if (p["useGaps"] and i>0) else min(o0,c0)) if lo==1 else min(min(o0,c0),min(O[i-1],C[i-1]))
-            if loRg<=0 or loBd/loRg*100.0<p["loBodyPct"] or loRef<=0 or loBd/loRef*100.0<p["minLoPct"]:
+            lo_pct = round((loBd / loRef) * 100.0, 2) if loRef > 0 else 0.0
+            if loRg<=0 or loBd/loRg*100.0<p["loBodyPct"] or loRef<=0 or lo_pct<p["minLoPct"]:
                 lo = 0
         for j in range(len(zones)-1,-1,-1):
             z = zones[j]
@@ -63,11 +65,9 @@ def scan_pine(df_raw, p):
                 if (d==1 and l0<=tp and l0>=bt) or (d==-1 and h0>=bt and h0<=tp):
                     fl = True
                     if (d==1 and c0>o0 and hit) or (d==-1 and c0<o0 and hit):
-                        tc += 1
-                        fl = False
+                        tc += 1; fl = False
                 elif fl and hit:
-                    tc += 1
-                    fl = False
+                    tc += 1; fl = False
                 z["tc"], z["fl"] = tc, fl
                 if (d==1 and l0<bt) or (d==-1 and h0>tp) or tc>maxT:
                     zones.pop(j)
@@ -87,14 +87,10 @@ def scan_pine(df_raw, p):
                     zBt = (min(aL, min(l0,L[i-1]) if lo==2 else l0) if p["expMark"] else bL) if d==1 else (bL if wtw else bBL)
                     itc = 1 if (lo==2 and ((d==1 and l0<=zTp and l0>=zBt) or (d==-1 and h0>=zBt and h0<=zTp))) else 0
                     if itc<=maxT:
-                        zones.insert(0, {"d":d,"tp":zTp,"bt":zBt,"en":i-(lo-1),"tc":itc,"fl":False})
+                        zones.insert(0, {"d":d,"tp":zTp,"bt":zBt,"en":i-(lo-1),"tc":itc,"fl":False,"lo_pct":lo_pct})
     out, dc, sc = [], 0, 0
     for z in zones:
-        if z["d"]==1 and dc<p["maxDem"]:
-            dc += 1
-            out.append(z)
-        elif z["d"]==-1 and sc<p["maxSup"]:
-            sc += 1
-            out.append(z)
+        if z["d"]==1 and dc<p["maxDem"]: dc += 1; out.append(z)
+        elif z["d"]==-1 and sc<p["maxSup"]: sc += 1; out.append(z)
     return out
-  
+    
