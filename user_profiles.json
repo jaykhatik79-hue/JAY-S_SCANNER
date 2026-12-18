@@ -4394,7 +4394,13 @@
           "price": "#2b2d42"
         },
         "h_cols": [],
-        "col_colors": {}
+        "col_colors": {},
+        "se_prefs": {
+          "prox_rng": 1.5,
+          "tg_tok": "",
+          "tg_cid": "",
+          "auto_run": true
+        }
       },
       "Watchlist 5": {
         "name": "NIFTY 100-250",
