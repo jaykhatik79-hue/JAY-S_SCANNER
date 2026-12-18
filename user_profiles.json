@@ -4397,7 +4397,7 @@
         "col_colors": {}
       },
       "Watchlist 5": {
-        "name": "NIFTY 250-500",
+        "name": "NIFTY 100-250",
         "stocks": "",
         "wb": {
           "D": 1.0,
@@ -4413,7 +4413,8 @@
           "chart": "#0f4c5c",
           "price": "#2b2d42"
         },
-        "h_cols": []
+        "h_cols": [],
+        "col_colors": {}
       },
       "Watchlist 6": {
         "name": "Watchlist 6",
