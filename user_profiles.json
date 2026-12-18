@@ -4331,7 +4331,8 @@
           "price": "#2b2d42"
         },
         "col_colors": {
-          "Stock": "#412722"
+          "Stock": "#412722",
+          "Sector": "#98584b"
         }
       },
       "Watchlist 2": {
