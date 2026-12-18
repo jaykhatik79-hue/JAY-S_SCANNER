@@ -17,8 +17,23 @@ if "profiles" not in st.session_state: st.session_state["profiles"] = dl.load_cl
 profs = st.session_state["profiles"]
 cookies = CookieController()
 
+def _set_ck(v):
+    try: cookies.set("pjx_session", v, max_age=86400*90)
+    except Exception: pass
+
+def _del_ck():
+    try: cookies.remove("pjx_session")
+    except Exception: pass
+
 if "auth_user" not in st.session_state:
-    all_ck = cookies.getAll() or {}
+    qp_u = st.query_params.get("u", "").strip().lower()
+    qp_t = st.query_params.get("t", "").strip()
+    if qp_u in profs and profs[qp_u].get("pw", "")[:12] == qp_t:
+        st.session_state["auth_user"] = qp_u
+
+if "auth_user" not in st.session_state:
+    try: all_ck = cookies.getAll() or {}
+    except Exception: all_ck = {}
     if not all_ck and not st.session_state.get("_ck_tried"):
         st.session_state["_ck_tried"] = True
         time.sleep(0.35)
@@ -28,6 +43,7 @@ if "auth_user" not in st.session_state:
         cu, ct = ck_val.split("|", 1)
         if cu in profs and profs[cu].get("pw", "")[:12] == ct:
             st.session_state["auth_user"] = cu
+            st.query_params["u"], st.query_params["t"] = cu, ct
 
 if "auth_user" not in st.session_state:
     c1, c2, c3 = st.columns([1, 1.3, 1])
@@ -40,8 +56,9 @@ if "auth_user" not in st.session_state:
                 h_in = dl.hash_pw(p_in)
                 if u_in in profs and profs[u_in].get("pw") == h_in:
                     st.session_state["auth_user"] = u_in
-                    cookies.set("pjx_session", f"{u_in}|{h_in[:12]}", max_age=86400*90)
-                    time.sleep(0.25); st.rerun()
+                    st.query_params["u"], st.query_params["t"] = u_in, h_in[:12]
+                    _set_ck(f"{u_in}|{h_in[:12]}")
+                    st.rerun()
                 else: st.error("Invalid Username or Password.")
         with t_up:
             u_new = st.text_input("Choose Username:", key="s_u").strip().lower()
@@ -54,12 +71,14 @@ if "auth_user" not in st.session_state:
                     profs[u_new] = dl.blank_user(h_new)
                     dl.push_profiles_to_github(profs, f"New User {u_new}")
                     st.session_state["auth_user"] = u_new
-                    cookies.set("pjx_session", f"{u_new}|{h_new[:12]}", max_age=86400*90)
-                    time.sleep(0.25); st.rerun()
+                    st.query_params["u"], st.query_params["t"] = u_new, h_new[:12]
+                    _set_ck(f"{u_new}|{h_new[:12]}")
+                    st.rerun()
     st.stop()
 
 uch = st.session_state["auth_user"]
 if "wls" not in profs.get(uch, {}): profs[uch] = dl.blank_user(profs.get(uch, {}).get("pw", ""))
+_set_ck(f"{uch}|{profs[uch].get('pw', '')[:12]}")
 admins = [a.strip().lower() for a in st.secrets.get("ADMIN_USERS", st.secrets.get("ADMIN_USER", "jay khatik")).split(",") if a.strip()]
 role_lbl = "🛡️ Admin" if uch in admins else "👤 Member"
 
@@ -67,13 +86,13 @@ b1, b2, b3 = st.sidebar.columns([1, 1, 1.1])
 if b1.button("🔄 Refresh", use_container_width=True): st.cache_data.clear(); st.rerun()
 save_top = b2.button("💾 Save", use_container_width=True)
 if b3.button("🚪 Log Out", use_container_width=True):
-    cookies.remove("pjx_session"); del st.session_state["auth_user"]; time.sleep(0.25); st.rerun()
+    _del_ck(); del st.session_state["auth_user"]; st.query_params.clear(); st.rerun()
 
 with st.sidebar.expander(f"{role_lbl} • {uch.upper()} (Profile)"):
     profs[uch]["lang"] = st.selectbox("🌐 Language / भाषा:", ["English", "हिंदी"], index=0 if profs[uch].get("lang","English")=="English" else 1, key=f"lng_{uch}")
     npw = st.text_input("🔑 Change Password:", type="password", placeholder="Min 4 chars", key=f"npw_{uch}")
     if st.button("Update Password", use_container_width=True) and len(npw) >= 4:
-        h_np = dl.hash_pw(npw); profs[uch]["pw"] = h_np; cookies.set("pjx_session", f"{uch}|{h_np[:12]}", max_age=86400*90)
+        h_np = dl.hash_pw(npw); profs[uch]["pw"] = h_np; st.query_params["t"] = h_np[:12]; _set_ck(f"{uch}|{h_np[:12]}")
         dl.push_profiles_to_github(profs, f"PW {uch}"); st.toast("✅ Password Updated!")
 
 lang_hi = (profs[uch].get("lang") == "हिंदी")
