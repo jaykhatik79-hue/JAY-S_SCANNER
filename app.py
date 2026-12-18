@@ -1,21 +1,20 @@
 import streamlit as st, json
-import streamlit.components.v1 as components
 from sector_mindmap import render_mindmap
 from smarteye import render_smarteye
-from views import ALL_COLS, render_ds_tab, render_wl_tab
+from views import render_wl_tab
 import data_loader as dl
 
 st.set_page_config(page_title="PRIJEX | A Stock Market Scanner", page_icon="⚡", layout="wide", initial_sidebar_state="expanded")
-st.markdown("""<style>#MainMenu,footer,.stDeployButton,[data-testid="stAppDeployButton"],[data-testid="stStatusWidget"]{display:none!important;}header[data-testid="stHeader"]{background:transparent!important;}[data-testid="stSidebarUserContent"]{max-height:85dvh!important;overflow-y:scroll!important;-webkit-overflow-scrolling:touch!important;padding-bottom:360px!important;}.block-container{padding-top:2.8rem!important;padding-bottom:4.5rem!important;}.hero-box{background:linear-gradient(135deg,#090d16 0%,#111c33 55%,#0a3d3f 100%);border:1px solid rgba(56,189,248,0.3);padding:14px 18px;border-radius:12px;margin-bottom:12px;color:#fff;display:flex;flex-direction:column;justify-content:center;}.hero-title{font-weight:800;font-size:17px;line-height:1.35;color:#f8fafc;letter-spacing:0.4px;}.hero-sub{margin-top:3px;color:#94a3b8;font-size:11.5px;line-height:1.3;}div[data-testid="stRadio"]{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:999;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);padding:4px 12px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);box-shadow:0 8px 25px rgba(0,0,0,0.5);width:max-content!important;}div[data-testid="stRadio"]>div{flex-wrap:nowrap!important;gap:4px!important;}div[data-testid="stRadio"] label{margin:0!important;padding:2px 6px!important;}div[data-testid="stRadio"] label p{font-size:18px!important;margin:0!important;}</style><div class="hero-box"><div class="hero-title">⚡ PRIJEX — A STOCK MARKET SCANNER</div><div class="hero-sub">Multi-TF Price Action • Demand & Supply Engine • Sector Mind-Map • SmartEye Alerts</div></div>""", unsafe_allow_html=True)
+st.markdown("""<style>#MainMenu,footer,.stDeployButton,[data-testid="stAppDeployButton"],[data-testid="stStatusWidget"]{display:none!important;}header[data-testid="stHeader"]{background:transparent!important;}[data-testid="stSidebarUserContent"]{max-height:85dvh!important;overflow-y:scroll!important;-webkit-overflow-scrolling:touch!important;padding-bottom:360px!important;}.block-container{padding-top:2.8rem!important;padding-bottom:4.5rem!important;}.hero-box{background:linear-gradient(135deg,#090d16 0%,#111c33 55%,#0a3d3f 100%);border:1px solid rgba(56,189,248,0.3);padding:14px 18px;border-radius:12px;margin-bottom:12px;color:#fff;display:flex;flex-direction:column;justify-content:center;}.hero-title{font-weight:800;font-size:17px;line-height:1.35;color:#f8fafc;letter-spacing:0.4px;}.hero-sub{margin-top:3px;color:#94a3b8;font-size:11.5px;line-height:1.3;}div[data-testid="stRadio"]{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:999;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);padding:4px 14px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);box-shadow:0 8px 25px rgba(0,0,0,0.5);width:max-content!important;}div[data-testid="stRadio"]>div{flex-wrap:nowrap!important;gap:8px!important;}div[data-testid="stRadio"] label{margin:0!important;padding:2px 8px!important;}div[data-testid="stRadio"] label p{font-size:19px!important;margin:0!important;}</style><div class="hero-box"><div class="hero-title">⚡ PRIJEX — A STOCK MARKET SCANNER</div><div class="hero-sub">Multi-TF Price Action • Sector Mind-Map • SmartEye Institutional Alerts</div></div>""", unsafe_allow_html=True)
 
 WLS = [f"Watchlist {i}" for i in range(1, 11)]
-DEF_WB, DEF_CC = {"D":1.0,"W":2.0,"M":5.0,"Q":10.0,"HY":15.0,"Y":20.0}, {"use":False,"stock":"#1e3a5f","chart":"#0f4c5c","price":"#2b2d42"}
+COLOR_COLS = ["Stock","Sector","Price","D0%","D-1%","D-2%","W0%","W-1%","M0%","Q0%","HY0%","Y0%","Vol(x)","52W High%","TF","Status","CMP","Proximal","Distal","Dist %","Leg-Out %"]
+DEF_WB = {"D":1.0,"W":2.0,"M":5.0,"Q":10.0,"HY":15.0,"Y":20.0}
 if "profiles" not in st.session_state: st.session_state["profiles"] = dl.load_cloud_profiles()
 profs = st.session_state["profiles"]
 
 if "auth_user" not in st.session_state:
-    ck_u, ck_t = str(st.context.cookies.get("pjx_u", "")).strip().lower(), str(st.context.cookies.get("pjx_t", "")).strip()
-    qp_u, qp_t = st.query_params.get("u", ck_u).strip().lower(), st.query_params.get("t", ck_t).strip()
+    qp_u, qp_t = st.query_params.get("u", "").strip().lower(), st.query_params.get("t", "").strip()
     if qp_u in profs and profs[qp_u].get("pw", "")[:12] == qp_t: st.session_state["auth_user"] = qp_u
 
 if "auth_user" not in st.session_state:
@@ -41,8 +40,6 @@ if "auth_user" not in st.session_state:
 
 uch = st.session_state["auth_user"]
 if "wls" not in profs.get(uch, {}): profs[uch] = dl.blank_user(profs.get(uch, {}).get("pw", ""))
-tok_now = profs[uch].get("pw", "")[:12]
-components.html(f"""<script>window.top.document.cookie="pjx_u={uch};path=/;max-age=7776000;SameSite=None;Secure";window.top.document.cookie="pjx_t={tok_now};path=/;max-age=7776000;SameSite=None;Secure";</script>""", height=0)
 admins = [a.strip().lower() for a in st.secrets.get("ADMIN_USERS", st.secrets.get("ADMIN_USER", "jay khatik")).split(",") if a.strip()]
 role_lbl = "🛡️ Admin" if uch in admins else "👤 Member"
 
@@ -50,7 +47,6 @@ b1, b2, b3 = st.sidebar.columns([1, 1, 1.1])
 if b1.button("🔄 Refresh", use_container_width=True): st.cache_data.clear(); st.rerun()
 save_top = b2.button("💾 Save", use_container_width=True)
 if b3.button("🚪 Log Out", use_container_width=True):
-    components.html("""<script>window.top.document.cookie="pjx_u=;path=/;max-age=0;SameSite=None;Secure";window.top.document.cookie="pjx_t=;path=/;max-age=0;SameSite=None;Secure";</script>""", height=0)
     del st.session_state["auth_user"]; st.query_params.clear(); st.rerun()
 
 with st.sidebar.expander(f"{role_lbl} • {uch.upper()} (Profile)"):
@@ -66,13 +62,23 @@ k_id, u_data = f"{uch}_{wch}", profs[uch]["wls"][wch]
 custom_nm = st.sidebar.text_input("✏️ नाम:" if lang_hi else "✏️ Watchlist Name:", u_data.get("name", wch), key=f"nm_{k_id}")
 cwl = dl.clean_syms(st.sidebar.text_area(f"{custom_nm} ({len(dl.clean_syms(u_data.get('stocks','')))}):", u_data.get("stocks", ""), height=95))
 wl = [dl.to_yf_ticker(s) for s in cwl]
-saved_wb, saved_cc = u_data.get("wb", DEF_WB), u_data.get("cc", DEF_CC)
+saved_wb = u_data.get("wb", DEF_WB)
+col_colors = u_data.setdefault("col_colors", {})
 
-with st.sidebar.expander("⚙️ Display & Theme Settings"):
-    cc_use = st.checkbox("Custom Row Highlights", bool(saved_cc.get("use", False)), key=f"cc_use_{k_id}")
-    ca, cb, cc = st.columns(3)
-    cc_st, cc_ch, cc_pr = ca.color_picker("Symbol", saved_cc.get("stock","#1e3a5f"), key=f"cc_stock_{k_id}"), cb.color_picker("Sector", saved_cc.get("chart","#0f4c5c"), key=f"cc_chart_{k_id}"), cc.color_picker("Price", saved_cc.get("price","#2b2d42"), key=f"cc_price_{k_id}")
-    wb_cfg = {k: st.slider(f"Neutral Zone {k}%:", 0.0, 50.0, float(saved_wb.get(k, dv)), 0.5, key=f"wb_{k}_{k_id}") for k, dv in DEF_WB.items()}
+with st.sidebar.expander("🎨 Column Colors & Display Settings"):
+    sel_col = st.selectbox("Select Column to Color:", COLOR_COLS, key=f"scol_{k_id}")
+    c_p1, c_p2, c_p3 = st.columns([1.2, 1, 1])
+    pick_hex = c_p1.color_picker("Color:", col_colors.get(sel_col, "#1e3a5f"), key=f"phex_{k_id}_{sel_col}")
+    if c_p2.button("✅ Apply", key=f"apcol_{k_id}"):
+        col_colors[sel_col] = pick_hex
+        dl.save_user_state(uch, wch, custom_nm, cwl, u_data.get("h_cols", []), u_data)
+        st.toast(f"🎨 {sel_col} color saved!"); st.rerun()
+    if c_p3.button("🧹 Reset", key=f"rscol_{k_id}"):
+        col_colors.pop(sel_col, None)
+        dl.save_user_state(uch, wch, custom_nm, cwl, u_data.get("h_cols", []), u_data)
+        st.toast(f"Reset {sel_col}!"); st.rerun()
+    if col_colors: st.caption("Active: " + ", ".join([f"{k} ({v})" for k, v in col_colors.items()]))
+    wb_cfg = {k: st.slider(f"WhiteBox {k}%:", 0.0, 50.0, float(saved_wb.get(k, dv)), 0.5, key=f"wb_{k}_{k_id}") for k, dv in DEF_WB.items()}
     cd, cw, cm = st.slider("Lookback Days", 2, 15, 3), st.slider("Lookback Weeks", 1, 12, 2), st.slider("Lookback Months", 1, 12, 3)
     hide_c_cols = st.multiselect("Manage Columns (Hide):", ["Sector", "Vol(x)", "52W High%", "-4%", "-5%", "-6%", "-7%", "-8%", "-9%", "-10%"], default=u_data.get("h_cols", []), key=f"hc_{k_id}")
 
@@ -80,22 +86,21 @@ st.sidebar.markdown("<div style='height:340px;'></div>", unsafe_allow_html=True)
 
 @st.fragment(run_every=30)
 def _auto_sync():
-    u_data["wb"], u_data["cc"] = wb_cfg, {"use": cc_use, "stock": cc_st, "chart": cc_ch, "price": cc_pr}
-    snap = json.dumps({"nm": custom_nm, "st": cwl, "hc": list(hide_c_cols), "dc": list(st.session_state.get(f"dc_{k_id}", u_data.get("ds_cols", ALL_COLS))), "se": u_data.get("se_prefs", {}), "wb": u_data["wb"], "cc": u_data["cc"]}, sort_keys=True)
+    u_data["wb"], u_data["col_colors"] = wb_cfg, col_colors
+    snap = json.dumps({"nm": custom_nm, "st": cwl, "hc": list(hide_c_cols), "se": u_data.get("se_prefs", {}), "wb": wb_cfg, "cc": col_colors}, sort_keys=True)
     if st.session_state.get(f"_snap_{k_id}") not in (None, snap):
         if dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)[0]: st.toast("☁️ Changes Saved!", icon="✅")
     st.session_state[f"_snap_{k_id}"] = snap
 _auto_sync()
 
 if save_top:
-    u_data["wb"], u_data["cc"] = wb_cfg, {"use": cc_use, "stock": cc_st, "chart": cc_ch, "price": cc_pr}
+    u_data["wb"], u_data["col_colors"] = wb_cfg, col_colors
     ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
     st.toast("✅ Changes Saved!", icon="✅") if ok else st.warning(msg)
 
-sec = st.radio("nav", ["📊", "🎯", "🗺️", "👁️"], horizontal=True, label_visibility="collapsed", key="nav_icon")
+sec = st.radio("nav", ["📊", "🗺️", "👁️"], horizontal=True, label_visibility="collapsed", key="nav_icon")
 if sec == "🗺️": render_mindmap(); st.stop()
 with st.spinner(f"Loading {len(wl)} instruments..."): dmap = dl.get_hist(tuple(wl))
 if not dmap: st.warning("Add stock symbols in the left sidebar."); st.stop()
-if sec == "👁️": render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl); st.stop()
-if sec == "🎯": render_ds_tab(dmap, u_data, k_id, dl, cc_use, cc_st, cc_ch, cc_pr); st.stop()
-render_wl_tab(dmap, dl, custom_nm, k_id, hide_c_cols, wb_cfg, cd, cw, cm, cc_use, cc_st, cc_ch, cc_pr)
+if sec == "👁️": render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col_colors); st.stop()
+render_wl_tab(dmap, dl, custom_nm, k_id, hide_c_cols, wb_cfg, cd, cw, cm, col_colors)
