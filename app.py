@@ -1,5 +1,5 @@
-import streamlit as st, json, time
-from streamlit_cookies_controller import CookieController
+import streamlit as st, json
+import streamlit.components.v1 as components
 from ds_engine import scan_all_tf
 from ui_styles import style_ds_cells, get_move_bg, apply_custom_3
 from sector_mindmap import render_mindmap
@@ -15,35 +15,14 @@ ALL_SECTORS = ["All","NIFTY IT","NIFTY BANK","NIFTY AUTO","NIFTY PHARMA","NIFTY 
 DEF_WB, DEF_CC = {"D":1.0,"W":2.0,"M":5.0,"Q":10.0,"HY":15.0,"Y":20.0}, {"use":False,"stock":"#1e3a5f","chart":"#0f4c5c","price":"#2b2d42"}
 if "profiles" not in st.session_state: st.session_state["profiles"] = dl.load_cloud_profiles()
 profs = st.session_state["profiles"]
-cookies = CookieController()
-
-def _set_ck(v):
-    try: cookies.set("pjx_session", v, max_age=86400*90)
-    except Exception: pass
-
-def _del_ck():
-    try: cookies.remove("pjx_session")
-    except Exception: pass
 
 if "auth_user" not in st.session_state:
-    qp_u = st.query_params.get("u", "").strip().lower()
-    qp_t = st.query_params.get("t", "").strip()
+    ck_u = str(st.context.cookies.get("pjx_u", "")).strip().lower()
+    ck_t = str(st.context.cookies.get("pjx_t", "")).strip()
+    qp_u = st.query_params.get("u", ck_u).strip().lower()
+    qp_t = st.query_params.get("t", ck_t).strip()
     if qp_u in profs and profs[qp_u].get("pw", "")[:12] == qp_t:
         st.session_state["auth_user"] = qp_u
-
-if "auth_user" not in st.session_state:
-    try: all_ck = cookies.getAll() or {}
-    except Exception: all_ck = {}
-    if not all_ck and not st.session_state.get("_ck_tried"):
-        st.session_state["_ck_tried"] = True
-        time.sleep(0.35)
-        st.rerun()
-    ck_val = str(all_ck.get("pjx_session", ""))
-    if "|" in ck_val:
-        cu, ct = ck_val.split("|", 1)
-        if cu in profs and profs[cu].get("pw", "")[:12] == ct:
-            st.session_state["auth_user"] = cu
-            st.query_params["u"], st.query_params["t"] = cu, ct
 
 if "auth_user" not in st.session_state:
     c1, c2, c3 = st.columns([1, 1.3, 1])
@@ -57,7 +36,6 @@ if "auth_user" not in st.session_state:
                 if u_in in profs and profs[u_in].get("pw") == h_in:
                     st.session_state["auth_user"] = u_in
                     st.query_params["u"], st.query_params["t"] = u_in, h_in[:12]
-                    _set_ck(f"{u_in}|{h_in[:12]}")
                     st.rerun()
                 else: st.error("Invalid Username or Password.")
         with t_up:
@@ -72,13 +50,13 @@ if "auth_user" not in st.session_state:
                     dl.push_profiles_to_github(profs, f"New User {u_new}")
                     st.session_state["auth_user"] = u_new
                     st.query_params["u"], st.query_params["t"] = u_new, h_new[:12]
-                    _set_ck(f"{u_new}|{h_new[:12]}")
                     st.rerun()
     st.stop()
 
 uch = st.session_state["auth_user"]
 if "wls" not in profs.get(uch, {}): profs[uch] = dl.blank_user(profs.get(uch, {}).get("pw", ""))
-_set_ck(f"{uch}|{profs[uch].get('pw', '')[:12]}")
+tok_now = profs[uch].get("pw", "")[:12]
+components.html(f"""<script>window.top.document.cookie="pjx_u={uch};path=/;max-age=7776000;SameSite=None;Secure";window.top.document.cookie="pjx_t={tok_now};path=/;max-age=7776000;SameSite=None;Secure";</script>""", height=0)
 admins = [a.strip().lower() for a in st.secrets.get("ADMIN_USERS", st.secrets.get("ADMIN_USER", "jay khatik")).split(",") if a.strip()]
 role_lbl = "🛡️ Admin" if uch in admins else "👤 Member"
 
@@ -86,13 +64,13 @@ b1, b2, b3 = st.sidebar.columns([1, 1, 1.1])
 if b1.button("🔄 Refresh", use_container_width=True): st.cache_data.clear(); st.rerun()
 save_top = b2.button("💾 Save", use_container_width=True)
 if b3.button("🚪 Log Out", use_container_width=True):
-    _del_ck(); del st.session_state["auth_user"]; st.query_params.clear(); st.rerun()
-
-with st.sidebar.expander(f"{role_lbl} • {uch.upper()} (Profile)"):
+    components.html("""<script>window.top.document.cookie="pjx_u=;path=/;max-age=0;SameSite=None;Secure";window.top.document.cookie="pjx_t=;path=/;max-age=0;SameSite=None;Secure";</script>""", height=0)
+    del st.session_state["auth_user"]; st.query_params.clear(); st.rerun()
+        with st.sidebar.expander(f"{role_lbl} • {uch.upper()} (Profile)"):
     profs[uch]["lang"] = st.selectbox("🌐 Language / भाषा:", ["English", "हिंदी"], index=0 if profs[uch].get("lang","English")=="English" else 1, key=f"lng_{uch}")
     npw = st.text_input("🔑 Change Password:", type="password", placeholder="Min 4 chars", key=f"npw_{uch}")
     if st.button("Update Password", use_container_width=True) and len(npw) >= 4:
-        h_np = dl.hash_pw(npw); profs[uch]["pw"] = h_np; st.query_params["t"] = h_np[:12]; _set_ck(f"{uch}|{h_np[:12]}")
+        h_np = dl.hash_pw(npw); profs[uch]["pw"] = h_np; st.query_params["t"] = h_np[:12]
         dl.push_profiles_to_github(profs, f"PW {uch}"); st.toast("✅ Password Updated!")
 
 lang_hi = (profs[uch].get("lang") == "हिंदी")
@@ -102,6 +80,7 @@ custom_nm = st.sidebar.text_input("✏️ नाम:" if lang_hi else "✏️ Wa
 cwl = dl.clean_syms(st.sidebar.text_area(f"{custom_nm} ({len(dl.clean_syms(u_data.get('stocks','')))}):", u_data.get("stocks", ""), height=95))
 wl = [dl.to_yf_ticker(s) for s in cwl]
 saved_wb, saved_cc = u_data.get("wb", DEF_WB), u_data.get("cc", DEF_CC)
+
 with st.sidebar.expander("⚙️ Display & Theme Settings"):
     cc_use = st.checkbox("Custom Row Highlights", bool(saved_cc.get("use", False)), key=f"cc_use_{k_id}")
     ca, cb, cc = st.columns(3)
@@ -185,4 +164,3 @@ with t3: show_t(df, "M0%", b + sn("M", 6), wb_cfg["M"])
 with t4: show_t(df, "Q0%", b + sn("Q", 6), wb_cfg["Q"])
 with t5: show_t(df, "HY0%", b + sn("HY", 6), wb_cfg["HY"])
 with t6: show_t(df, "Y0%", b + sn("Y", 6), wb_cfg["Y"])
-    
