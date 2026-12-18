@@ -66,7 +66,7 @@ save_top = b2.button("💾 Save", use_container_width=True)
 if b3.button("🚪 Log Out", use_container_width=True):
     components.html("""<script>window.top.document.cookie="pjx_u=;path=/;max-age=0;SameSite=None;Secure";window.top.document.cookie="pjx_t=;path=/;max-age=0;SameSite=None;Secure";</script>""", height=0)
     del st.session_state["auth_user"]; st.query_params.clear(); st.rerun()
-    with st.sidebar.expander(f"{role_lbl} • {uch.upper()} (Profile)"):
+      with st.sidebar.expander(f"{role_lbl} • {uch.upper()} (Profile)"):
     profs[uch]["lang"] = st.selectbox("🌐 Language / भाषा:", ["English", "हिंदी"], index=0 if profs[uch].get("lang","English")=="English" else 1, key=f"lng_{uch}")
     npw = st.text_input("🔑 Change Password:", type="password", placeholder="Min 4 chars", key=f"npw_{uch}")
     if st.button("Update Password", use_container_width=True) and len(npw) >= 4:
@@ -164,4 +164,3 @@ with t3: show_t(df, "M0%", b + sn("M", 6), wb_cfg["M"])
 with t4: show_t(df, "Q0%", b + sn("Q", 6), wb_cfg["Q"])
 with t5: show_t(df, "HY0%", b + sn("HY", 6), wb_cfg["HY"])
 with t6: show_t(df, "Y0%", b + sn("Y", 6), wb_cfg["Y"])
-    
