@@ -4333,7 +4333,8 @@
         "col_colors": {
           "Stock": "#412722",
           "Sector": "#98584b",
-          "Dist %": "#11504d"
+          "Dist %": "#11504d",
+          "Distal": "#c5171a"
         }
       },
       "Watchlist 2": {
