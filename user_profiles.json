@@ -4396,7 +4396,7 @@
         "h_cols": [],
         "col_colors": {},
         "se_prefs": {
-          "prox_rng": 1.5,
+          "prox_rng": 10.0,
           "tg_tok": "",
           "tg_cid": "",
           "auto_run": true
