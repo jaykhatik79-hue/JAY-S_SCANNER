@@ -4330,7 +4330,9 @@
           "chart": "#0f4c5c",
           "price": "#2b2d42"
         },
-        "col_colors": {}
+        "col_colors": {
+          "Stock": "#629dea"
+        }
       },
       "Watchlist 2": {
         "name": "MY FVRT.1",
