@@ -87,9 +87,21 @@ def scan_pine(df_raw, p):
                     zBt = (min(aL, min(l0,L[i-1]) if lo==2 else l0) if p["expMark"] else bL) if d==1 else (bL if wtw else bBL)
                     itc = 1 if (lo==2 and ((d==1 and l0<=zTp and l0>=zBt) or (d==-1 and h0>=zBt and h0<=zTp))) else 0
                     if itc<=maxT:
-                        zones.insert(0, {"d":d,"tp":zTp,"bt":zBt,"en":i-(lo-1),"tc":itc,"fl":False,"lo_pct":lo_pct})
+                        zones.insert(0, {"d":d,"tp":zTp,"bt":zBt,"en":i-(lo-1),"tc":itc,"fl":(itc>0),"lo_pct":lo_pct})
+    cmp = float(C[-1])
     out, dc, sc = [], 0, 0
     for z in zones:
+        in_z = (z["bt"] <= cmp <= z["tp"])
+        px_line = z["tp"] if z["d"] == 1 else z["bt"]
+        dp_abs = abs((cmp - px_line) / px_line * 100.0) if px_line > 0 else 99.0
+        if in_z:
+            z["status"] = "🔥 In Zone"
+        elif (z["fl"] or z["tc"] > 0) and dp_abs <= 5.0:
+            z["status"] = "⚡ Reacting"
+        elif z["tc"] == 0:
+            z["status"] = "🟢 Fresh"
+        else:
+            z["status"] = f"Tested ({z['tc']})"
         if z["d"]==1 and dc<p["maxDem"]: dc += 1; out.append(z)
         elif z["d"]==-1 and sc<p["maxSup"]: sc += 1; out.append(z)
     return out
