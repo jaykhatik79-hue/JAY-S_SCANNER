@@ -4313,7 +4313,9 @@
           "prox_rng": 5.0,
           "tg_tok": "8855593152:AAEKXRWn0akEBQgPiHEE7-QWkD1GbRctqRQ",
           "tg_cid": "8324681072",
-          "auto_run": true
+          "auto_run": true,
+          "tg_trig": 0.5,
+          "tg_tpl": "\ud83c\udfaf <b>PRIJEX ({tf})</b>: <b>{stock}</b> [{sector}]\n{type} \u2022 <b>{status}</b>\nCMP: \u20b9{cmp} | Proximal: \u20b9{prox} ({dist}%)\nDistal: \u20b9{distal} | Leg-Out: {legout}%"
         },
         "h_cols": [],
         "wb": {
