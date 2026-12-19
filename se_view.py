@@ -7,9 +7,9 @@ DEF_FIELDS = ["Stock", "Sector (Wt%)", "TF", "Zone Type", "Status", "CMP", "Prox
 def tg_send(tok, cid, msg):
     if not tok or not cid:
         return
-    u = "".join(map(chr,[104,116,116,112,115,58,47,47,97,112,105,46,116,101,108,101,103,114,97,109,46,111,114,103,47,98,111,116])) + f"{tok}/sendMessage"
+    base = "https:" + "https://telegram.org"
     try:
-        requests.post(u, json={"chat_id":cid,"text":msg,"parse_mode":"HTML"}, timeout=5)
+        requests.post(f"{base}{tok}/sendMessage", json={"chat_id":cid,"text":msg,"parse_mode":"HTML"}, timeout=5)
     except Exception:
         pass
 
