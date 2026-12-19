@@ -16,11 +16,6 @@ def _cell_css(c, val, col_colors, tint):
         return f"background-color:{col_colors[c]};color:#ffffff;font-weight:600"
     if c in ("Stock", "Sector (Wt%)") and tint:
         return f"background-color:{tint[0]};color:{tint[1]};font-weight:600"
-    if c == "Status":
-        sv = str(val)
-        if "In Zone" in sv: return "background-color:#9a3412;color:#ffedd5;font-weight:700"
-        if "Reacting" in sv: return "background-color:#854d0e;color:#fef08a;font-weight:700"
-        if "Fresh" in sv: return "background-color:#065f46;color:#d1fae5;font-weight:700"
     if c == "Dist %":
         v = abs(float(val))
         return "background-color:#065f46;color:#fff;font-weight:700" if v <= 0.5 else ("background-color:#1e3a8a;color:#fff" if v <= 1.5 else "")
@@ -33,7 +28,7 @@ def style_se(df, col_colors, tint_map):
     def _row(r):
         tint = tint_map.get(str(df.loc[r.name, "_sec_raw"]))
         return [_cell_css(c, r[c], col_colors, tint) for c in r.index]
-    return disp.style.apply(_row, axis=1).format({"CMP":"{:.2f}","Proximal":"{:.2f}","Distal":"{:.2f}","Dist %":"{:.2f}","Leg-Out %":"{:.2f}"})
+    return disp.style.apply(_row, axis=1).format({"CMP":"{:.2f}","Proximal":"{:.2f}","Distal":"{:.2f}","Dist %":"{:+.2f}","Leg-Out %":"{:.2f}"})
 
 def prep_tab(sub):
     if sub.empty:
