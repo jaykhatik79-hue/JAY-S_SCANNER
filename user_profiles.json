@@ -4310,7 +4310,7 @@
         "name": "INDICES",
         "stocks": "NIFTY 50, NIFTY BANK, NIFTY IT, NIFTY AUTO, NIFTY PHARMA, NIFTY FMCG, NIFTY METAL, NIFTY ENERGY, NIFTY REALTY, NIFTY INFRA, NIFTY MEDIA, NIFTY PSU BANK, NIFTY PVT BANK, NIFTY FIN SERVICE, NIFTY CONSUMPTION, NIFTY HEALTHCARE, NIFTY OIL & GAS, NIFTY CHEMICALS, NIFTY DEFENCE, NIFTY COMMODITIES, NIFTY CPSE, NIFTY PSE, NIFTY MNC, NIFTY SERVICE, NIFTY CONSUMER DURABLES, NIFTY CAPITAL MARKETS",
         "se_prefs": {
-          "prox_rng": 9.2,
+          "prox_rng": 10.0,
           "tg_tok": "",
           "tg_cid": "",
           "auto_run": true
@@ -4453,7 +4453,14 @@
         "stocks": ""
       }
     },
-    "lang": "English"
+    "lang": "English",
+    "global_col_colors": {
+      "Stock": "#412722",
+      "Sector": "#98584b",
+      "Dist %": "#11504d",
+      "Distal": "#c5171a",
+      "Proximal": "#124708"
+    }
   },
   "_SE_ACL_": {
     "approved": [
