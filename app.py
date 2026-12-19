@@ -1,14 +1,16 @@
-import streamlit as st, json
+import streamlit as st, json, base64, os
 from sector_mindmap import render_mindmap
 from smarteye import render_smarteye
 from views import render_wl_tab
 import data_loader as dl
 
 st.set_page_config(page_title="PRIJEX | A Stock Market Scanner", page_icon="⚡", layout="wide", initial_sidebar_state="expanded")
-st.markdown("""<style>#MainMenu,footer,.stDeployButton,[data-testid="stAppDeployButton"],[data-testid="stStatusWidget"]{display:none!important;}header[data-testid="stHeader"]{background:transparent!important;}[data-testid="stSidebarUserContent"]{max-height:85dvh!important;overflow-y:scroll!important;-webkit-overflow-scrolling:touch!important;padding-bottom:360px!important;}.block-container{padding-top:2.8rem!important;padding-bottom:4.5rem!important;}.hero-box{background:linear-gradient(135deg,#090d16 0%,#111c33 55%,#0a3d3f 100%);border:1px solid rgba(56,189,248,0.3);padding:14px 18px;border-radius:12px;margin-bottom:12px;color:#fff;display:flex;flex-direction:column;justify-content:center;}.hero-title{font-weight:800;font-size:17px;line-height:1.35;color:#f8fafc;letter-spacing:0.4px;}.hero-sub{margin-top:3px;color:#94a3b8;font-size:11.5px;line-height:1.3;}div[data-testid="stRadio"]{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:999;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);padding:4px 14px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);box-shadow:0 8px 25px rgba(0,0,0,0.5);width:max-content!important;}div[data-testid="stRadio"]>div{flex-wrap:nowrap!important;gap:8px!important;}div[data-testid="stRadio"] label{margin:0!important;padding:2px 8px!important;}div[data-testid="stRadio"] label p{font-size:19px!important;margin:0!important;}</style><div class="hero-box"><div class="hero-title">⚡ PRIJEX — A STOCK MARKET SCANNER</div><div class="hero-sub">Multi-TF Price Action • Sector Mind-Map • SmartEye Institutional Alerts</div></div>""", unsafe_allow_html=True)
+_bg_b64 = base64.b64encode(open("logo.png", "rb").read()).decode() if os.path.exists("logo.png") else ""
+_bg_css = f'[data-testid="stAppViewContainer"]::before{{content:"";position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:300px;background:url("data:image/png;base64,{_bg_b64}") no-repeat center center/contain;opacity:0.06;pointer-events:none;z-index:0;}}' if _bg_b64 else ""
+st.markdown(f"""<style>#MainMenu,footer,.stDeployButton,[data-testid="stAppDeployButton"],[data-testid="stStatusWidget"]{{display:none!important;}}header[data-testid="stHeader"]{{background:transparent!important;}}{_bg_css}[data-testid="stSidebarUserContent"]{{max-height:85dvh!important;overflow-y:scroll!important;-webkit-overflow-scrolling:touch!important;padding-bottom:360px!important;}}.block-container{{padding-top:2.8rem!important;padding-bottom:4.5rem!important;position:relative;z-index:1;}}.hero-box{{background:linear-gradient(135deg,#090d16 0%,#111c33 55%,#0a3d3f 100%);border:1px solid rgba(56,189,248,0.3);padding:14px 18px;border-radius:12px;margin-bottom:12px;color:#fff;display:flex;flex-direction:column;justify-content:center;}}.hero-title{{font-weight:800;font-size:17px;line-height:1.35;color:#f8fafc;letter-spacing:0.4px;}}.hero-sub{{margin-top:3px;color:#94a3b8;font-size:11.5px;line-height:1.3;}}div[data-testid="stRadio"]{{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:999;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);padding:4px 14px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);box-shadow:0 8px 25px rgba(0,0,0,0.5);width:max-content!important;}}div[data-testid="stRadio"]>div{{flex-wrap:nowrap!important;gap:8px!important;}}div[data-testid="stRadio"] label{{margin:0!important;padding:2px 8px!important;}}div[data-testid="stRadio"] label p{{font-size:19px!important;margin:0!important;}}</style><div class="hero-box"><div class="hero-title">⚡ PRIJEX — A STOCK MARKET SCANNER</div><div class="hero-sub">Multi-TF Price Action • Sector Mind-Map • SmartEye Institutional Alerts</div></div>""", unsafe_allow_html=True)
 
 WLS = [f"Watchlist {i}" for i in range(1, 11)]
-COLOR_COLS = ["Stock","Sector","Price","D0%","D-1%","D-2%","W0%","W-1%","M0%","Q0%","HY0%","Y0%","Vol(x)","52W High%","TF","Status","CMP","Proximal","Distal","Dist %","Leg-Out %"]
+COLOR_COLS = ["Stock","Sector","Sector (Wt%)","Price","D0%","D-1%","D-2%","W0%","W-1%","M0%","Q0%","HY0%","Y0%","Vol(x)","52W High%","TF","Status","CMP","Proximal","Distal","Dist %","Leg-Out %","Watchlist"]
 DEF_WB = {"D":1.0,"W":2.0,"M":5.0,"Q":10.0,"HY":15.0,"Y":20.0}
 if "profiles" not in st.session_state: st.session_state["profiles"] = dl.load_cloud_profiles()
 profs = st.session_state["profiles"]
@@ -63,18 +65,18 @@ custom_nm = st.sidebar.text_input("✏️ नाम:" if lang_hi else "✏️ Wa
 cwl = dl.clean_syms(st.sidebar.text_area(f"{custom_nm} ({len(dl.clean_syms(u_data.get('stocks','')))}):", u_data.get("stocks", ""), height=95))
 wl = [dl.to_yf_ticker(s) for s in cwl]
 saved_wb = u_data.get("wb", DEF_WB)
-col_colors = u_data.setdefault("col_colors", {})
+col_colors = profs[uch].setdefault("global_col_colors", u_data.get("col_colors", {}))
 
 with st.sidebar.expander("🎨 Column Colors & Display Settings"):
     sel_col = st.selectbox("Select Column to Color:", COLOR_COLS, key=f"scol_{k_id}")
     c_p1, c_p2, c_p3 = st.columns([1.2, 1, 1])
     pick_hex = c_p1.color_picker("Color:", col_colors.get(sel_col, "#1e3a5f"), key=f"phex_{k_id}_{sel_col}")
     if c_p2.button("✅ Apply", key=f"apcol_{k_id}"):
-        col_colors[sel_col] = pick_hex
+        col_colors[sel_col] = pick_hex; u_data["col_colors"] = col_colors
         dl.save_user_state(uch, wch, custom_nm, cwl, u_data.get("h_cols", []), u_data)
         st.toast(f"🎨 {sel_col} color saved!"); st.rerun()
     if c_p3.button("🧹 Reset", key=f"rscol_{k_id}"):
-        col_colors.pop(sel_col, None)
+        col_colors.pop(sel_col, None); u_data["col_colors"] = col_colors
         dl.save_user_state(uch, wch, custom_nm, cwl, u_data.get("h_cols", []), u_data)
         st.toast(f"Reset {sel_col}!"); st.rerun()
     if col_colors: st.caption("Active: " + ", ".join([f"{k} ({v})" for k, v in col_colors.items()]))
