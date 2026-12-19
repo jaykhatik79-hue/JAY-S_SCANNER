@@ -38,7 +38,8 @@ def _check_acl(profs, uch, admins, dl):
     return False
 
 def _collect_rows(scan_dmap, act, codes, se, sym_wl_map, custom_nm, dl):
-    asecs = tuple(sorted({(s if s in dl.ALL_IDX_NAMES else dl.STK_SEC.get(s, "")) for s in scan_dmap if (s in dl.ALL_IDX_NAMES or s in dl.STK_SEC)}))
+    auto_secs = dl.get_auto_sectors(tuple(sorted(scan_dmap.keys()))) if hasattr(dl, "get_auto_sectors") else {}
+    asecs = tuple(sorted({v for v in auto_secs.values() if v in dl.ALL_IDX_NAMES}))
     lwts = dl.get_live_sector_weights(asecs) if hasattr(dl, "get_live_sector_weights") else {}
     rows = []
     for tf in act:
@@ -47,15 +48,24 @@ def _collect_rows(scan_dmap, act, codes, se, sym_wl_map, custom_nm, dl):
             try:
                 cmp = round(float(df_s["Close"].iloc[-1]), 2)
                 is_idx = 0 if sym in dl.ALL_IDX_NAMES else 1
-                sb = sym if is_idx == 0 else dl.STK_SEC.get(sym, "OTHER")
+                sb = sym if is_idx == 0 else auto_secs.get(sym, dl.STK_SEC.get(sym, "NIFTY 500"))
                 wt = 100.0 if is_idx == 0 else float(lwts.get((sb, sym), dl.STK_WT.get(sym, 0.0)))
                 slbl = f"{sb} • INDEX" if is_idx == 0 else (f"{sb} • {wt:.2f}%" if wt > 0 else sb)
                 for z in scan_pine(df_s, p):
                     px = round(z["tp"] if z["d"] == 1 else z["bt"], 2)
                     ds = round(z["bt"] if z["d"] == 1 else z["tp"], 2)
-                    dp = round((cmp - px) / px * 100, 2)
-                    stl = z.get("status", "🟢 Fresh")
-                    if abs(dp) <= se["prox_rng"] or "In Zone" in stl or ("Reacting" in stl and abs(dp) <= 5.0):
+                    if (z["d"] == 1 and cmp < ds) or (z["d"] == -1 and cmp > ds):
+                        continue
+                    in_z = (ds <= cmp <= px) if z["d"] == 1 else (px <= cmp <= ds)
+                    if in_z:
+                        dp, stl = 0.0, "🔥 In Zone"
+                    elif z["d"] == 1:
+                        dp = round(abs(cmp - px) / px * 100.0, 2)
+                        stl = "⚡ Reacting" if ((z["fl"] or z["tc"] > 0) and dp <= 5.0) else ("🟢 Fresh" if z["tc"] == 0 else f"Tested ({z['tc']})")
+                    else:
+                        dp = -round(abs(px - cmp) / px * 100.0, 2)
+                        stl = "⚡ Reacting" if ((z["fl"] or z["tc"] > 0) and abs(dp) <= 5.0) else ("🟢 Fresh" if z["tc"] == 0 else f"Tested ({z['tc']})")
+                    if in_z or abs(dp) <= se["prox_rng"] or ("Reacting" in stl and abs(dp) <= 5.0):
                         rows.append({"_d":z["d"],"_sec_raw":sb,"_is_idx":is_idx,"_wt":wt,"_ad":abs(dp),"Stock":sym,"Sector (Wt%)":slbl,"Watchlist":sym_wl_map.get(sym, custom_nm),"TF":tf,"Status":stl,"CMP":cmp,"Proximal":px,"Distal":ds,"Dist %":dp,"Leg-Out %":z.get("lo_pct",0.0)})
             except Exception:
                 continue
@@ -92,7 +102,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         for wk, wd in profs.get(uch, {}).get("wls", {}).items():
             for s in dl.clean_syms(wd.get("stocks", "")):
                 sym_wl_map.setdefault(s, wd.get("name", wk)); all_tks.append(dl.to_yf_ticker(s))
-        with st.spinner(f"Scanning {len(set(all_tks))} instruments across all 10 Watchlists..."):
+        with st.spinner(f"Scanning {len(set(all_tks))} unique instruments across all 10 Watchlists..."):
             scan_dmap = dl.get_hist(tuple(dict.fromkeys(all_tks)))
     if not (run or se.get("auto_run", True)):
         return
@@ -100,7 +110,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     if not rows:
         st.info(f"No zones within ±{se['prox_rng']}% of Proximal line.")
         return
-    df_all = pd.DataFrame(rows)
+    df_all = pd.DataFrame(rows).drop_duplicates(subset=["_d", "Stock", "TF", "Proximal"])
     st.session_state.setdefault("se_sent", set())
     for _, r in df_all.iterrows():
         aid = f"{uch}_{r['TF']}_{r['Stock']}_{r['Proximal']}_{r['Status']}"
