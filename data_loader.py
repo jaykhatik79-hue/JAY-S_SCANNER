@@ -1,8 +1,9 @@
-import streamlit as st, pandas as pd, numpy as np, yfinance as yf, requests
+import streamlit as st, pandas as pd, numpy as np, yfinance as yf, requests, re
 from cloud_sync import *
 
 REAL_IDX = {"NIFTY 50":"^NSEI","NIFTY BANK":"^NSEBANK","NIFTY IT":"^CNXIT","NIFTY AUTO":"^CNXAUTO","NIFTY PHARMA":"^CNXPHARMA","NIFTY FMCG":"^CNXFMCG","NIFTY METAL":"^CNXMETAL","NIFTY ENERGY":"^CNXENERGY","NIFTY REALTY":"^CNXREALTY","NIFTY INFRA":"^CNXINFRA","NIFTY MEDIA":"^CNXMEDIA","NIFTY PSU BANK":"^CNXPSUBANK","NIFTY FIN SERVICE":"^CNXFIN","NIFTY CONSUMPTION":"^CNXCONSUM","NIFTY COMMODITIES":"^CNXCMDT","NIFTY PSE":"^CNXPSE","NIFTY MNC":"^CNXMNC","NIFTY SERVICE":"^CNXSERVICE"}
-SYN_IDX = {"NIFTY PVT BANK":19500.0,"NIFTY HEALTHCARE":14200.0,"NIFTY OIL & GAS":11400.0,"NIFTY CHEMICALS":12800.0,"NIFTY DEFENCE":6800.0,"NIFTY CPSE":6400.0,"NIFTY CONSUMER DURABLES":41500.0,"NIFTY CAPITAL MARKETS":4200.0}
+SYN_IDX = {"NIFTY PVT BANK":25500.0,"NIFTY HEALTHCARE":14200.0,"NIFTY OIL & GAS":11400.0,"NIFTY CHEMICALS":12800.0,"NIFTY DEFENCE":6800.0,"NIFTY CPSE":6400.0,"NIFTY CONSUMER DURABLES":41500.0,"NIFTY CAPITAL MARKETS":4200.0}
+GF_IDX = {"NIFTY PVT BANK":"NIFTYPVTBANK","NIFTY HEALTHCARE":"NIFTYHEALTHCARE","NIFTY OIL & GAS":"NIFTYOILGAS","NIFTY CHEMICALS":"NIFTYCHEMICALS","NIFTY DEFENCE":"NIFTYINDDEFENCE","NIFTY CPSE":"CPSE","NIFTY CONSUMER DURABLES":"NIFTYCONSRDURBL","NIFTY CAPITAL MARKETS":"NIFTYCAPITALMKT"}
 ALL_IDX_NAMES = set(REAL_IDX.keys()) | set(SYN_IDX.keys())
 REV_IDX = {v: k for k, v in REAL_IDX.items()}
 
@@ -70,14 +71,24 @@ def disp_name(tk):
     return REV_IDX.get(tk, tk.replace(".NS", ""))
 
 def _nse_live_indices():
+    out = {}
     try:
         s = requests.Session()
         h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept": "application/json"}
         s.get("https://nseindia.com", headers=h, timeout=4)
         r = s.get("https://nseindia.com", headers=h, timeout=5).json()
-        return {item["index"].upper(): float(item["last"]) for item in r.get("data", []) if "index" in item and "last" in item}
+        out = {item["index"].upper(): float(item["last"]) for item in r.get("data", []) if "index" in item and "last" in item}
     except Exception:
-        return {}
+        pass
+    for sec, gf_sym in GF_IDX.items():
+        if sec not in out:
+            try:
+                html = requests.get(f"https://google.com{gf_sym}:INDEXNSE", headers={"User-Agent": "Mozilla/5.0"}, timeout=4).text
+                m = re.search(r'data-last-price="([\d.]+)"', html)
+                if m: out[sec] = float(m.group(1))
+            except Exception:
+                continue
+    return out
 
 def _dl_batch(t_list):
     res = {}
