@@ -1,16 +1,7 @@
 import streamlit as st, pandas as pd, requests
 from se_engine import TFS, get_shared_codes, parse_pine, scan_pine
 
-GRP_TINTS = [
-    ("rgba(56, 189, 248, 0.16)", "#e0f2fe"),
-    ("rgba(167, 139, 250, 0.16)", "#ede9fe"),
-    ("rgba(52, 211, 153, 0.16)", "#d1fae5"),
-    ("rgba(251, 191, 36, 0.16)", "#fef3c7"),
-    ("rgba(244, 114, 182, 0.16)", "#fce7f3"),
-    ("rgba(96, 165, 250, 0.16)", "#dbeafe"),
-    ("rgba(251, 146, 60, 0.16)", "#ffedd5"),
-    ("rgba(45, 212, 191, 0.16)", "#ccfbf1"),
-]
+GRP_TINTS = [("rgba(56,189,248,0.16)","#e0f2fe"),("rgba(167,139,250,0.16)","#ede9fe"),("rgba(52,211,153,0.16)","#d1fae5"),("rgba(251,191,36,0.16)","#fef3c7"),("rgba(244,114,182,0.16)","#fce7f3"),("rgba(96,165,250,0.16)","#dbeafe"),("rgba(251,146,60,0.16)","#ffedd5"),("rgba(45,212,191,0.16)","#ccfbf1")]
 
 def _tg(tok, cid, msg):
     if tok and cid:
@@ -21,15 +12,12 @@ def _tg(tok, cid, msg):
 def _style_se(df, col_colors, sec_tint_map):
     def _row(r):
         out = []
-        sec_key = str(r.get("_sec_raw", ""))
-        tint = sec_tint_map.get(sec_key)
+        tint = sec_tint_map.get(str(r.get("_sec_raw", "")))
         for c in r.index:
             if c == "_sec_raw": continue
             bg = col_colors.get(c, "")
-            if bg:
-                out.append(f"background-color:{bg};color:#ffffff;font-weight:600")
-            elif c in ("Stock", "Sector (Wt%)") and tint:
-                out.append(f"background-color:{tint[0]};color:{tint[1]};font-weight:600")
+            if bg: out.append(f"background-color:{bg};color:#ffffff;font-weight:600")
+            elif c in ("Stock", "Sector (Wt%)") and tint: out.append(f"background-color:{tint[0]};color:{tint[1]};font-weight:600")
             elif c == "Status":
                 sv = str(r[c])
                 if "In Zone" in sv: out.append("background-color:#9a3412;color:#ffedd5;font-weight:700")
@@ -39,10 +27,8 @@ def _style_se(df, col_colors, sec_tint_map):
             elif c == "Dist %":
                 v = abs(float(r[c]))
                 out.append("background-color:#065f46;color:#fff;font-weight:700" if v <= 0.5 else ("background-color:#1e3a8a;color:#fff" if v <= 1.5 else ""))
-            elif c == "Leg-Out %":
-                out.append("background-color:#14532d;color:#86efac;font-weight:600" if float(r[c]) >= 15.0 else "")
-            else:
-                out.append("")
+            elif c == "Leg-Out %": out.append("background-color:#14532d;color:#86efac;font-weight:600" if float(r[c]) >= 15.0 else "")
+            else: out.append("")
         return out
     disp_df = df.drop(columns=["_sec_raw"], errors="ignore")
     return disp_df.style.apply(lambda r: _row(df.loc[r.name]), axis=1).format({"CMP":"{:.2f}","Proximal":"{:.2f}","Distal":"{:.2f}","Dist %":"{:.2f}","Leg-Out %":"{:.2f}"})
@@ -90,28 +76,22 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         if st.button("💾 Save Settings", use_container_width=True):
             ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
             st.toast("✅ Settings Saved!", icon="✅") if ok else st.warning(msg)
-
     c0, c1, c2 = st.columns([1.4, 1.4, 1])
     scope = c0.selectbox("Scope:", ["📋 Current Watchlist", "🌐 All 10 Watchlists"], label_visibility="collapsed", key=f"sesc_{uch}")
     mode = c1.selectbox("TF:", ["All Active TFs"]+TFS, label_visibility="collapsed", key=f"setf_{uch}")
     run = c2.button("🚀 Scan Now", use_container_width=True)
-
     act = [t for t in (TFS if mode=="All Active TFs" else [mode]) if codes.get(t)]
     if not act: st.info("No active zone rules configured."); return
-
-    sym_wl_map = {s: custom_nm for s in cwl}
-    scan_dmap = dmap
+    sym_wl_map, scan_dmap = {s: custom_nm for s in cwl}, dmap
     if scope == "🌐 All 10 Watchlists":
         all_tks, sym_wl_map = [], {}
         for wk, wd in profs.get(uch, {}).get("wls", {}).items():
             wnm = wd.get("name", wk)
             for s in dl.clean_syms(wd.get("stocks", "")):
-                sym_wl_map.setdefault(s, wnm)
-                all_tks.append(dl.to_yf_ticker(s))
+                sym_wl_map.setdefault(s, wnm); all_tks.append(dl.to_yf_ticker(s))
         all_tks = list(dict.fromkeys(all_tks))
         with st.spinner(f"Scanning {len(all_tks)} instruments across all 10 Watchlists..."):
             scan_dmap = dl.get_hist(tuple(all_tks))
-
     if run or se.get("auto_run", True):
         active_secs = tuple(sorted({(sym if sym in dl.ALL_IDX_NAMES else dl.STK_SEC.get(sym, "")) for sym in scan_dmap.keys() if (sym in dl.ALL_IDX_NAMES or sym in dl.STK_SEC)}))
         live_wts = dl.get_live_sector_weights(active_secs) if hasattr(dl, "get_live_sector_weights") else {}
@@ -156,4 +136,4 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         t_dem, t_sup = st.tabs([f"🟢 Demand Zones ({len(dem_df)})", f"🔴 Supply Zones ({len(sup_df)})"])
         with t_dem: st.dataframe(_style_se(dem_df, col_colors, dem_tints), use_container_width=True, height=460) if not dem_df.empty else st.info("No Demand zones near Proximal line.")
         with t_sup: st.dataframe(_style_se(sup_df, col_colors, sup_tints), use_container_width=True, height=460) if not sup_df.empty else st.info("No Supply zones near Proximal line.")
-        
+            
