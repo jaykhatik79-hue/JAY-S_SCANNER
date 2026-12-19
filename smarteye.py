@@ -39,7 +39,7 @@ def _check_acl(profs, uch, admins, dl):
 
 def _collect_rows(scan_dmap, act, codes, se, sym_wl_map, custom_nm, dl):
     auto_secs = dl.get_auto_sectors(tuple(sorted(scan_dmap.keys()))) if hasattr(dl, "get_auto_sectors") else {}
-    asecs = tuple(sorted({v for v in auto_secs.values() if v in dl.ALL_IDX_NAMES}))
+    asecs = tuple(sorted({("NIFTY FIN SERVICE" if v in ("NIFTY PVT FIN", "NIFTY PSU FIN") else v) for v in auto_secs.values() if ("NIFTY FIN SERVICE" if v in ("NIFTY PVT FIN", "NIFTY PSU FIN") else v) in dl.ALL_IDX_NAMES}))
     lwts = dl.get_live_sector_weights(asecs) if hasattr(dl, "get_live_sector_weights") else {}
     rows = []
     for tf in act:
@@ -48,8 +48,9 @@ def _collect_rows(scan_dmap, act, codes, se, sym_wl_map, custom_nm, dl):
             try:
                 cmp = round(float(df_s["Close"].iloc[-1]), 2)
                 is_idx = 0 if sym in dl.ALL_IDX_NAMES else 1
-                sb = sym if is_idx == 0 else auto_secs.get(sym, dl.STK_SEC.get(sym, "NIFTY 500"))
-                wt = 100.0 if is_idx == 0 else float(lwts.get((sb, sym), dl.STK_WT.get(sym, 0.0)))
+                sb = sym if is_idx == 0 else auto_secs.get(sym, dl.ALL_SEC_MAP.get(sym, "NIFTY 500"))
+                api_sb = "NIFTY FIN SERVICE" if sb in ("NIFTY PVT FIN", "NIFTY PSU FIN") else sb
+                wt = 100.0 if is_idx == 0 else float(lwts.get((api_sb, sym), dl.STK_WT.get(sym, 0.0)))
                 slbl = f"{sb} • INDEX" if is_idx == 0 else (f"{sb} • {wt:.2f}%" if wt > 0 else sb)
                 for z in scan_pine(df_s, p):
                     px = round(z["tp"] if z["d"] == 1 else z["bt"], 2)
@@ -57,14 +58,13 @@ def _collect_rows(scan_dmap, act, codes, se, sym_wl_map, custom_nm, dl):
                     if (z["d"] == 1 and cmp < ds) or (z["d"] == -1 and cmp > ds):
                         continue
                     in_z = (ds <= cmp <= px) if z["d"] == 1 else (px <= cmp <= ds)
+                    dp = round((cmp - px) / px * 100.0, 2) if px > 0 else 0.0
                     if in_z:
-                        dp, stl = 0.0, "🔥 In Zone"
-                    elif z["d"] == 1:
-                        dp = round(abs(cmp - px) / px * 100.0, 2)
-                        stl = "⚡ Reacting" if ((z["fl"] or z["tc"] > 0) and dp <= 5.0) else ("🟢 Fresh" if z["tc"] == 0 else f"Tested ({z['tc']})")
+                        stl = "🔥 In Zone"
+                    elif (z["fl"] or z["tc"] > 0) and abs(dp) <= 5.0:
+                        stl = "⚡ Reacting"
                     else:
-                        dp = -round(abs(px - cmp) / px * 100.0, 2)
-                        stl = "⚡ Reacting" if ((z["fl"] or z["tc"] > 0) and abs(dp) <= 5.0) else ("🟢 Fresh" if z["tc"] == 0 else f"Tested ({z['tc']})")
+                        stl = "🟢 Fresh" if z["tc"] == 0 else f"Tested ({z['tc']})"
                     if in_z or abs(dp) <= se["prox_rng"] or ("Reacting" in stl and abs(dp) <= 5.0):
                         rows.append({"_d":z["d"],"_sec_raw":sb,"_is_idx":is_idx,"_wt":wt,"_ad":abs(dp),"Stock":sym,"Sector (Wt%)":slbl,"Watchlist":sym_wl_map.get(sym, custom_nm),"TF":tf,"Status":stl,"CMP":cmp,"Proximal":px,"Distal":ds,"Dist %":dp,"Leg-Out %":z.get("lo_pct",0.0)})
             except Exception:
