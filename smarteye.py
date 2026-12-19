@@ -1,14 +1,6 @@
 import streamlit as st, pandas as pd
 from se_engine import TFS, get_shared_codes, parse_pine, scan_pine
-from se_view import tg_send, style_se, prep_tab
-
-DEF_TPL = "🎯 <b>PRIJEX ({tf})</b>: <b>{stock}</b> [{sector}]\n{type} • <b>{status}</b>\nCMP: ₹{cmp} | Proximal: ₹{prox} ({dist}%)\nDistal: ₹{distal} | Leg-Out: {legout}%"
-
-def _fmt_msg(tpl, r):
-    vals = {"stock":r["Stock"],"sector":r["Sector (Wt%)"],"tf":r["TF"],"type":"🟢 DEMAND" if r["_d"]==1 else "🔴 SUPPLY","status":r["Status"],"cmp":f"{r['CMP']:.2f}","prox":f"{r['Proximal']:.2f}","distal":f"{r['Distal']:.2f}","dist":f"{r['Dist %']:+.2f}","legout":f"{r['Leg-Out %']:.2f}","watchlist":r.get("Watchlist","")}
-    out = str(tpl or DEF_TPL)
-    for k, v in vals.items(): out = out.replace("{" + k + "}", str(v))
-    return out
+from se_view import tg_send, style_se, prep_tab, ALL_FIELDS, DEF_FIELDS, build_normal_msg
 
 def _check_acl(profs, uch, admins, dl):
     real_u = [u for u in profs if not u.startswith("_")]
@@ -19,16 +11,13 @@ def _check_acl(profs, uch, admins, dl):
         with st.expander(f"🛡️ Admin Control Panel ({len(acl['pending'])} Pending • {len(real_u)} Users)"):
             for ru in list(acl["pending"]):
                 c1, c2, c3 = st.columns([2, 1, 1]); c1.write(f"👤 `{ru}`")
-                if c2.button("✅ Approve", key=f"app_{ru}"):
-                    acl["pending"].remove(ru); acl["approved"].append(ru); dl.push_profiles_to_github(profs, f"Approve {ru}"); st.rerun()
-                if c3.button("❌ Reject", key=f"rej_{ru}"):
-                    acl["pending"].remove(ru); dl.push_profiles_to_github(profs, f"Reject {ru}"); st.rerun()
+                if c2.button("✅ Approve", key=f"app_{ru}"): acl["pending"].remove(ru); acl["approved"].append(ru); dl.push_profiles_to_github(profs, f"Approve {ru}"); st.rerun()
+                if c3.button("❌ Reject", key=f"rej_{ru}"): acl["pending"].remove(ru); dl.push_profiles_to_github(profs, f"Reject {ru}"); st.rerun()
             others = [u for u in real_u if u not in admins]
             if others:
                 su = st.selectbox("Select Member:", others, key="adm_su")
                 if st.button("🚫 Lock Access" if su in acl["approved"] else "🔓 Unlock Access", key="adm_tg"):
-                    (acl["approved"].remove(su) if su in acl["approved"] else acl["approved"].append(su))
-                    dl.push_profiles_to_github(profs, f"Toggle {su}"); st.rerun()
+                    (acl["approved"].remove(su) if su in acl["approved"] else acl["approved"].append(su)); dl.push_profiles_to_github(profs, f"Toggle {su}"); st.rerun()
         return True
     if uch in acl["approved"]: return True
     st.markdown("### 🔒 SmartEye — Restricted Institutional Module")
@@ -74,22 +63,23 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     admins = [a.strip().lower() for a in st.secrets.get("ADMIN_USERS", st.secrets.get("ADMIN_USER", "jay khatik")).split(",") if a.strip()]
     if not _check_acl(profs, uch, admins, dl): return
     codes = get_shared_codes()
-    se = u_data.setdefault("se_prefs", {"prox_rng":1.5,"tg_trig":0.5,"tg_tok":"","tg_cid":"","tg_tpl":DEF_TPL,"auto_run":True})
+    se = u_data.setdefault("se_prefs", {"prox_rng":1.5,"tg_trig":0.5,"tg_tok":"","tg_cid":"","tg_head":"🚨 PRIJEX Sniper Alert","tg_foot":"","tg_fields":DEF_FIELDS,"auto_run":True})
     with st.expander("⚙️ Alert & Custom Message Settings"):
         p1, p2, p3, p4 = st.columns([1.1, 1.1, 1.4, 1.2])
         se["prox_rng"] = p1.slider("📋 Table Proximity %:", 0.1, 10.0, float(se.get("prox_rng",1.5)), 0.1, key=f"sep_{uch}_{wch}")
         se["tg_trig"] = p2.slider("📲 Alert Trigger %:", 0.0, 3.0, float(se.get("tg_trig",0.5)), 0.05, key=f"setr_{uch}_{wch}")
         se["tg_tok"] = p3.text_input("🤖 Telegram Bot Token:", se.get("tg_tok",""), type="password", key=f"set_{uch}_{wch}")
         se["tg_cid"] = p4.text_input("💬 Telegram Chat ID:", se.get("tg_cid",""), key=f"sec_{uch}_{wch}")
-        se["tg_tpl"] = st.text_area("📝 Custom Telegram Message Format:", se.get("tg_tpl", DEF_TPL), height=95, key=f"setpl_{uch}_{wch}")
-        st.caption("Tags: `{stock}` `{sector}` `{tf}` `{type}` `{status}` `{cmp}` `{prox}` `{distal}` `{dist}` `{legout}` `{watchlist}`")
+        se["tg_head"] = st.text_input("✍️ Message Ki Upar Wali Line (Apni Bhasha Mein):", se.get("tg_head","🚨 PRIJEX Sniper Alert"), key=f"seh_{uch}_{wch}")
+        se["tg_fields"] = st.multiselect("✅ SmartEye Se Kaun-Kaun Si Details Bhejni Hain:", ALL_FIELDS, default=[f for f in se.get("tg_fields", DEF_FIELDS) if f in ALL_FIELDS], key=f"sef_{uch}_{wch}")
+        se["tg_foot"] = st.text_input("✍️ Message Ki Neeche Wali Line (Optional):", se.get("tg_foot",""), placeholder="Jaise: Chart par confirmation zaroor dekhein", key=f"seft_{uch}_{wch}")
         c_s1, c_s2 = st.columns([1, 2])
         se["auto_run"] = c_s1.checkbox("🔔 Live Alerts On", bool(se.get("auto_run",True)), key=f"sea_{uch}_{wch}")
         if c_s2.button("💾 Save Settings & Send Preview", use_container_width=True):
             st.session_state["se_sent"] = set()
             ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
             sample = {"_d":1,"Stock":"INFY","Sector (Wt%)":"NIFTY IT • 27.50%","TF":"1D","Status":"🔥 In Zone","CMP":1850.0,"Proximal":1855.0,"Distal":1830.0,"Dist %":-0.27,"Leg-Out %":14.5,"Watchlist":custom_nm}
-            tg_send(se["tg_tok"], se["tg_cid"], "✅ <b>Preview of Your Custom Format:</b>\n\n" + _fmt_msg(se["tg_tpl"], sample))
+            tg_send(se["tg_tok"], se["tg_cid"], build_normal_msg(se, sample))
             st.toast("✅ Saved & Preview Sent!", icon="✅") if ok else st.warning(msg)
     c0, c1, c2 = st.columns([1.4, 1.4, 1])
     scope = c0.selectbox("Scope:", ["📋 Current Watchlist", "🌐 All 10 Watchlists"], label_visibility="collapsed", key=f"sesc_{uch}")
@@ -116,7 +106,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
             aid = f"{uch}_{r['TF']}_{r['Stock']}_{r['Proximal']}_{r['Status']}"
             if aid not in st.session_state["se_sent"]:
                 st.session_state["se_sent"].add(aid)
-                tg_send(se["tg_tok"], se["tg_cid"], _fmt_msg(se.get("tg_tpl", DEF_TPL), r))
+                tg_send(se["tg_tok"], se["tg_cid"], build_normal_msg(se, r))
     dem_df, dem_t = prep_tab(df_all[df_all["_d"] == 1])
     sup_df, sup_t = prep_tab(df_all[df_all["_d"] == -1])
     t_dem, t_sup = st.tabs([f"🟢 Demand Zones ({len(dem_df)})", f"🔴 Supply Zones ({len(sup_df)})"])
