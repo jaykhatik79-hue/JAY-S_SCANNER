@@ -86,8 +86,10 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         se["tg_cid"] = p3.text_input("💬 Telegram Chat ID:", se.get("tg_cid",""), key=f"sec_{uch}_{wch}")
         se["auto_run"] = p4.checkbox("🔔 Live Notifications", bool(se.get("auto_run",True)), key=f"sea_{uch}_{wch}")
         if st.button("💾 Save Settings", use_container_width=True):
+            st.session_state["se_sent"] = set()
             ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
-            st.toast("✅ Settings Saved!", icon="✅") if ok else st.warning(msg)
+            tg_send(se["tg_tok"], se["tg_cid"], f"✅ <b>PRIJEX Connected!</b>\n👤 User: <b>{uch}</b>\n🎯 Proximity: ±{se['prox_rng']}%")
+            st.toast("✅ Settings Saved & Test Sent!", icon="✅") if ok else st.warning(msg)
     c0, c1, c2 = st.columns([1.4, 1.4, 1])
     scope = c0.selectbox("Scope:", ["📋 Current Watchlist", "🌐 All 10 Watchlists"], label_visibility="collapsed", key=f"sesc_{uch}")
     mode = c1.selectbox("TF:", ["All Active TFs"] + TFS, label_visibility="collapsed", key=f"setf_{uch}")
