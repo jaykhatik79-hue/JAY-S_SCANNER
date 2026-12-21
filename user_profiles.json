@@ -4479,7 +4479,26 @@
           "HY": 20.0,
           "Y": 20.0
         },
-        "h_cols": []
+        "h_cols": [],
+        "se_prefs": {
+          "prox_rng": 1.5,
+          "tg_trig": 0.5,
+          "tg_tok": "",
+          "tg_cid": "",
+          "tg_head": "\ud83d\udea8 PRIJEX Sniper Alert",
+          "tg_foot": "",
+          "tg_fields": [
+            "Stock",
+            "Sector (Wt%)",
+            "TF",
+            "Zone Type",
+            "Status",
+            "CMP",
+            "Proximal",
+            "Dist %"
+          ],
+          "auto_run": true
+        }
       },
       "Watchlist 7": {
         "name": "Watchlist 7",
