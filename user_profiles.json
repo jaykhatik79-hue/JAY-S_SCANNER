@@ -4419,7 +4419,20 @@
           "prox_rng": 10.0,
           "tg_tok": "",
           "tg_cid": "",
-          "auto_run": true
+          "auto_run": true,
+          "tg_trig": 0.5,
+          "tg_head": "\ud83d\udea8 PRIJEX Sniper Alert",
+          "tg_fields": [
+            "Stock",
+            "Sector (Wt%)",
+            "TF",
+            "Zone Type",
+            "Status",
+            "CMP",
+            "Proximal",
+            "Dist %"
+          ],
+          "tg_foot": ""
         }
       },
       "Watchlist 5": {
