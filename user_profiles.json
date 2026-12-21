@@ -4481,7 +4481,7 @@
         },
         "h_cols": [],
         "se_prefs": {
-          "prox_rng": 1.5,
+          "prox_rng": 5.0,
           "tg_trig": 0.5,
           "tg_tok": "",
           "tg_cid": "",
