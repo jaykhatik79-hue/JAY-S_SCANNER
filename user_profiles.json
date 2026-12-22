@@ -4416,7 +4416,7 @@
           "Proximal": "#124708"
         },
         "se_prefs": {
-          "prox_rng": 10.0,
+          "prox_rng": 4.8,
           "tg_tok": "",
           "tg_cid": "",
           "auto_run": true,
