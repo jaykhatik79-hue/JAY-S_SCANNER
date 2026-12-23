@@ -15,7 +15,6 @@ TF_UI_MAP = [
 HTF_SET = {"1M", "3M", "6M", "1Y", "M", "Q", "HY", "Y"}
 TF_RANK = {"1D": 1, "D": 1, "1W": 2, "W": 2, "1M": 3, "M": 3, "3M": 4, "Q": 4, "6M": 5, "HY": 5, "1Y": 6, "Y": 6}
 
-
 def _has_access(profs: dict, uch: str, admins: list, dl) -> bool:
     acl = profs.setdefault("_SE_ACL_", {"approved": list(admins), "pending": []})
     for a in admins:
@@ -35,8 +34,7 @@ def _has_access(profs: dict, uch: str, admins: list, dl) -> bool:
         st.rerun()
     return False
 
-
-def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_map: dict, custom_nm: str, dl) -> list:
+def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_map: dict, custom_nm: str, dl, rtf_mode: bool = False) -> list:
     auto_secs = dl.get_auto_sectors(tuple(sorted(scan_dmap.keys()))) if hasattr(dl, "get_auto_sectors") else {}
     asecs = tuple(sorted({
         ("NIFTY FIN SERVICE" if v in ("NIFTY PVT FIN", "NIFTY PSU FIN") else v)
@@ -47,6 +45,7 @@ def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_
 
     scan_pool = list(dict.fromkeys(list(act_tfs) + [t for t in TFS if t in HTF_SET and codes.get(t)]))
     parsed_map = {tf: parse_pine(codes[tf], tf) for tf in scan_pool if codes.get(tf)}
+    prox_lim = float(se.get("prox_rng", 1.5))
 
     rows = []
     for sym, df_s in scan_dmap.items():
@@ -84,6 +83,9 @@ def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_
             for sz in sym_zones:
                 if sz["tf"] not in act_tfs:
                     continue
+                in_z = sz["in_z"]
+                dp = sz["dp"]
+
                 htf_hits = [
                     hz["tf"] for hz in sym_zones
                     if hz["d"] == sz["d"]
@@ -94,43 +96,46 @@ def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_
                 ]
                 htf_hits = sorted(list(set(htf_hits)), key=lambda x: TF_RANK.get(x, 0), reverse=True)
                 rtf_htf = htf_hits[0] if htf_hits else ""
-
-                in_z = sz["in_z"]
-                dp = sz["dp"]
-                is_fresh = (sz["tc"] == 0 and not in_z)
                 is_rtf = bool(rtf_htf)
+                is_fresh = (sz["tc"] == 0 and not in_z)
+
+                if rtf_mode:
+                    if not is_rtf:
+                        continue
+                else:
+                    if not (in_z or abs(dp) <= prox_lim):
+                        continue
 
                 if in_z:
                     stl = "🔥 In Zone"
-                elif is_rtf:
-                    stl = f"⚡ RTF ({rtf_htf})"
                 elif is_fresh:
                     stl = "🟢 Fresh"
+                elif rtf_mode and is_rtf:
+                    stl = f"⚡ RTF ({rtf_htf})"
                 else:
                     stl = f"Tested ({sz['tc']})"
 
-                if in_z or abs(dp) <= se["prox_rng"] or is_rtf:
-                    rows.append({
-                        "_d": sz["d"],
-                        "_sec_raw": sb,
-                        "_is_idx": is_idx,
-                        "Sec_Wt": round(wt, 2) if wt > 0 else "",
-                        "_ad": abs(dp),
-                        "Stock": sym,
-                        "Sector (Wt%)": slbl,
-                        "Watchlist": sym_wl_map.get(sym, custom_nm),
-                        "TF": sz["tf"],
-                        "Status": stl,
-                        "Is_Fresh": is_fresh,
-                        "In_Zone": in_z,
-                        "Is_RTF": is_rtf,
-                        "RTF_HTF": rtf_htf,
-                        "CMP": cmp,
-                        "Proximal": sz["px"],
-                        "Distal": sz["ds"],
-                        "Dist %": dp,
-                        "Leg-Out %": sz["lo_pct"],
-                    })
+                rows.append({
+                    "_d": sz["d"],
+                    "_sec_raw": sb,
+                    "_is_idx": is_idx,
+                    "Sec_Wt": round(wt, 2) if wt > 0 else "",
+                    "_ad": abs(dp),
+                    "Stock": sym,
+                    "Sector (Wt%)": slbl,
+                    "Watchlist": sym_wl_map.get(sym, custom_nm),
+                    "TF": sz["tf"],
+                    "Status": stl,
+                    "Is_Fresh": is_fresh,
+                    "In_Zone": in_z,
+                    "Is_RTF": is_rtf,
+                    "RTF_HTF": rtf_htf if rtf_mode else "",
+                    "CMP": cmp,
+                    "Proximal": sz["px"],
+                    "Distal": sz["ds"],
+                    "Dist %": dp,
+                    "Leg-Out %": sz["lo_pct"],
+                })
         except Exception:
             continue
     return rows
@@ -157,7 +162,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         "auto_run": True,
     })
 
-    # --- ROW 1: DEMAND | SUPPLY | Special Sector | Select Watchlists ---
+    # --- ROW 1: DEMAND | SUPPLY | Special Sector | Watchlists Popover ---
     r1_c1, r1_c2, r1_c3, r1_c4 = st.columns([0.95, 0.95, 1.45, 1.85])
     dir_key = f"se_dir_{uch}"
     st.session_state.setdefault(dir_key, "DEMAND")
@@ -191,22 +196,35 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
 
     user_wls = profs.get(uch, {}).get("wls", {})
     wl_keys = list(user_wls.keys()) if user_wls else [wch]
-    wl_labels = {k: f"{user_wls[k].get('name', k)} ({k})" if user_wls[k].get("name", k) != k else k for k in wl_keys}
-    default_wls = [wch] if wch in wl_keys else wl_keys[:1]
+    active_wls = [k for k in wl_keys if st.session_state.get(f"se_wlchk_{uch}_{k}", k == wch)]
+    if not active_wls:
+        active_wls = [wch] if wch in wl_keys else wl_keys[:1]
 
-    sel_wls = r1_c4.multiselect(
-        "Select Watchlists",
-        options=wl_keys,
-        default=default_wls,
-        format_func=lambda k: wl_labels.get(k, k),
-        placeholder="Select Watchlists (1-20)...",
-        label_visibility="collapsed",
-        key=f"se_wls_{uch}",
+    wl_btn_lbl = (
+        f"📋 {user_wls.get(active_wls[0], {}).get('name', active_wls[0])}"
+        if len(active_wls) == 1
+        else f"📋 Watchlists ({len(active_wls)})"
     )
-    if not sel_wls:
-        sel_wls = default_wls
+    with r1_c4.popover(wl_btn_lbl, use_container_width=True):
+        p_a, p_b = st.columns(2)
+        if p_a.button("✅ All", use_container_width=True, key=f"se_wlall_{uch}"):
+            for k in wl_keys:
+                st.session_state[f"se_wlchk_{uch}_{k}"] = True
+            st.rerun()
+        if p_b.button("↺ Current", use_container_width=True, key=f"se_wlrst_{uch}"):
+            for k in wl_keys:
+                st.session_state[f"se_wlchk_{uch}_{k}"] = (k == wch)
+            st.rerun()
+        sel_wls = []
+        for k in wl_keys:
+            wnm = user_wls.get(k, {}).get("name", k)
+            lbl = f"{wnm} ({k})" if wnm != k else k
+            if st.checkbox(lbl, value=(k in active_wls), key=f"se_wlchk_{uch}_{k}"):
+                sel_wls.append(k)
+        if not sel_wls:
+            sel_wls = active_wls
 
-    # --- ROW 2: TF (D W M Q HY Y) | Fresh / In-Zone / RTF | Refresh ---
+    # --- ROW 2: TF (D W M Q HY Y) | Fresh / In-Zone / RTF (Separate Mode) | Refresh ---
     r2_left, r2_right = st.columns([2.6, 2.6])
     with r2_left:
         tf_cols = st.columns([0.55] + [1] * len(TF_UI_MAP))
@@ -237,7 +255,6 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         st.info("Select at least one active Timeframe (D, W, M, Q, HY, Y).")
         return
 
-    # Build scan universe from selected Watchlists
     if len(sel_wls) == 1 and sel_wls[0] == wch:
         sym_wl_map = {s: custom_nm for s in cwl}
         scan_dmap = dmap
@@ -259,15 +276,21 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     if refresh_now:
         st.cache_data.clear()
 
-    rows = _collect_rows(scan_dmap, act_tfs, codes, se, sym_wl_map, custom_nm, dl)
+    is_rtf_mode = (stat_filter == "⚡ RTF (HTF Support)")
+    prox_lim = float(se.get("prox_rng", 1.5))
+    rows = _collect_rows(scan_dmap, act_tfs, codes, se, sym_wl_map, custom_nm, dl, rtf_mode=is_rtf_mode)
+
     if not rows:
         pulse_slot.markdown(render_pulse_ring(0, 0, st.session_state[dir_key]), unsafe_allow_html=True)
-        st.info(f"No zones found within ±{se['prox_rng']}% for selected filters.")
+        st.info(f"No zones found within ±{prox_lim}% for selected filters.")
         return
 
-    df_all = pd.DataFrame(rows).drop_duplicates(subset=["_d", "Stock", "TF", "Proximal"])
+    df_all = (
+        pd.DataFrame(rows)
+        .sort_values(by=["_ad", "Stock"], ascending=[True, True])
+        .drop_duplicates(subset=["_d", "Stock"], keep="first")
+    )
 
-    # Background Telegram Alerts (uses settings saved in Profile)
     st.session_state.setdefault("se_sent", set())
     trig_lim = float(se.get("tg_trig", 0.5))
     for _, r in df_all.iterrows():
@@ -277,17 +300,13 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
                 st.session_state["se_sent"].add(aid)
                 tg_send(se.get("tg_tok", ""), se.get("tg_cid", ""), build_normal_msg(se, r))
 
-    # Apply Special Sector Filter
     if sel_sec != "All Sectors":
         df_all = df_all[df_all["_sec_raw"].str.upper() == sel_sec.upper()]
 
-    # Apply Fresh / In-Zone / RTF Status Filter
     if stat_filter == "🟢 Fresh Only":
         df_all = df_all[df_all["Is_Fresh"] == True]
     elif stat_filter == "🔥 In-Zone Only":
         df_all = df_all[df_all["In_Zone"] == True]
-    elif stat_filter == "⚡ RTF (HTF Support)":
-        df_all = df_all[df_all["Is_RTF"] == True]
 
     dem_df = df_all[df_all["_d"] == 1].copy()
     sup_df = df_all[df_all["_d"] == -1].copy()
@@ -296,5 +315,5 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     pulse_slot.markdown(render_pulse_ring(len(dem_df), len(sup_df), active_dir), unsafe_allow_html=True)
 
     show_df = dem_df if active_dir == "DEMAND" else sup_df
-    render_zone_cards(show_df)
+    render_zone_cards(show_df, max_prox=None if is_rtf_mode else prox_lim)
 
