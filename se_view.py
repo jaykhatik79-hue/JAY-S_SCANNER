@@ -28,20 +28,19 @@ DEF_FIELDS = [
     "Sector & Weightage",
 ]
 
-# 12 Distinct Eye-Comfort Pastel Themes (Rich BG, Clear Border, Bright Accent)
 PASTEL_THEMES = [
-    ("#12383b", "#267d82", "#5eead4"),  # 1. Mint Teal
-    ("#1c284c", "#3b5998", "#93c5fd"),  # 2. Cobalt Blue
-    ("#331c47", "#733ea3", "#d8b4fe"),  # 3. Soft Violet
-    ("#143b29", "#2b855b", "#6ee7b7"),  # 4. Emerald Green
-    ("#423012", "#996f24", "#fcd34d"),  # 5. Warm Amber
-    ("#451929", "#9e385d", "#fda4af"),  # 6. Rose Pink
-    ("#13334c", "#296fa6", "#7dd3fc"),  # 7. Ocean Sky
-    ("#2c3814", "#68852b", "#bef264"),  # 8. Olive Lime
-    ("#452315", "#a14e2c", "#fdba74"),  # 9. Terracotta Peach
-    ("#163842", "#2e7c94", "#67e8f9"),  # 10. Glacier Cyan
-    ("#3d1839", "#8f3485", "#f0abfc"),  # 11. Berry Orchid
-    ("#383214", "#85762b", "#fde047"),  # 12. Soft Gold
+    ("#12383b", "#267d82", "#5eead4"),
+    ("#1c284c", "#3b5998", "#93c5fd"),
+    ("#331c47", "#733ea3", "#d8b4fe"),
+    ("#143b29", "#2b855b", "#6ee7b7"),
+    ("#423012", "#996f24", "#fcd34d"),
+    ("#451929", "#9e385d", "#fda4af"),
+    ("#13334c", "#296fa6", "#7dd3fc"),
+    ("#2c3814", "#68852b", "#bef264"),
+    ("#452315", "#a14e2c", "#fdba74"),
+    ("#163842", "#2e7c94", "#67e8f9"),
+    ("#3d1839", "#8f3485", "#f0abfc"),
+    ("#383214", "#85762b", "#fde047"),
 ]
 
 def tg_send(tok: str, cid: str, msg: str) -> tuple[bool, str]:
@@ -100,6 +99,7 @@ def build_normal_msg(se: dict, r: dict) -> str:
     if foot:
         lines.append(f"\n\x3ci>{html.escape(foot)}\x3c/i>")
     return "\n".join(lines)
+
 def _clean_sec_name(sec_raw: str) -> str:
     s = str(sec_raw or "OTHER").strip()
     return (s.split("(")[0].strip() if "(" in s else s) or "OTHER"
@@ -160,7 +160,7 @@ def inject_3d_card_css() -> None:
         ".pjx-pulse-txt{font-size:11.5px;font-weight:700;color:#f1f5f9;letter-spacing:0.3px;}"
         "@keyframes pjxSpinX{0%{transform:rotateX(0deg) rotateY(25deg);}100%{transform:rotateX(360deg) rotateY(25deg);}}"
         "@keyframes pjxSpinY{0%{transform:rotateY(0deg) rotateX(25deg);}100%{transform:rotateY(360deg) rotateX(25deg);}}"
-        ".pjx-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin:12px 0 28px 0;}"
+        ".pjx-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin:10px 0 14px 0;}"
         "@media (max-width:1100px){.pjx-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}"
         "@media (max-width:680px){.pjx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}}"
         ".pjx-card{position:relative;border-radius:14px;padding:12px 13px 11px 13px;border:1.5px solid var(--c-brd);border-left:4px solid var(--c-acc);"
@@ -195,45 +195,50 @@ def render_zone_cards(df: pd.DataFrame) -> None:
         return
     grouped_df, theme_map = group_by_sector(df)
     sec_col = "Sector (Wt%)" if "Sector (Wt%)" in grouped_df.columns else "Sector"
-    cards_html = ['\x3cdiv class="pjx-grid">']
-    for idx, row in grouped_df.iterrows():
-        r = row.to_dict()
-        sym = html.escape(str(r.get("Stock", "")))
-        sec_raw = str(r.get(sec_col, "OTHER"))
-        sec_clean = _clean_sec_name(sec_raw)
-        sec_wt = _extract_sec_wt(sec_raw, r)
+    blocks_html = []
+
+    for sec_clean, sec_df in grouped_df.groupby("_sec_clean", sort=False):
         bg_c, brd_c, acc_c = theme_map.get(sec_clean, PASTEL_THEMES[0])
-        tf_val = html.escape(str(r.get("TF", "")))
-        rtf_htf = str(r.get("RTF_HTF", "") or "").strip()
-        dist_val = pd.to_numeric(r.get("Dist %", 0), errors="coerce")
-        if pd.isna(dist_val):
-            dist_str = html.escape(str(r.get("Dist %", "0")))
-            dist_cls = "pjx-dist"
-        else:
-            dist_str = f"{dist_val:.2f}%"
-            dist_cls = "pjx-dist inzone" if dist_val <= 0 else ("pjx-dist near" if dist_val <= 1.0 else "pjx-dist")
-        in_zone = bool(r.get("In_Zone", False)) or (not pd.isna(dist_val) and dist_val <= 0)
-        cmp_str = html.escape(str(r.get("CMP", "—")))
-        prox_str = html.escape(str(r.get("Proximal", "—")))
-        distal_str = html.escape(str(r.get("Distal", "—")))
-        wl_str = html.escape(str(r.get("Watchlist", "")))
-        col_mod = idx % 5
-        pos_cls = "col-first" if col_mod == 0 else ("col-last" if col_mod == 4 else "")
-        dot_html = '\x3cspan class="pjx-inzone-dot" title="In Zone">\x3c/span>' if in_zone else ""
-        rtf_html = f'\x3cspan class="pjx-rtf-pill">RTF: {html.escape(rtf_htf)}\x3c/span>' if rtf_htf else ""
-        wl_row = f'\x3cdiv class="pjx-pop-row">\x3cspan>List\x3c/span>\x3cstrong>{wl_str}\x3c/strong>\x3c/div>' if wl_str else ""
-        cards_html.append(
-            f'\x3cdiv class="pjx-card {pos_cls}" tabindex="0" style="--c-bg:{bg_c};--c-brd:{brd_c};--c-acc:{acc_c};">'
-            f'\x3cdiv class="pjx-hover-pop">'
-            f'\x3cdiv class="pjx-pop-title">\x3cspan>{sym}\x3c/span>\x3cspan>Wt: {html.escape(sec_wt)}\x3c/span>\x3c/div>'
-            f'\x3cdiv class="pjx-pop-row">\x3cspan>CMP\x3c/span>\x3cstrong>{cmp_str}\x3c/strong>\x3c/div>'
-            f'\x3cdiv class="pjx-pop-row">\x3cspan>Proximal\x3c/span>\x3cstrong>{prox_str}\x3c/strong>\x3c/div>'
-            f'\x3cdiv class="pjx-pop-row">\x3cspan>Distal\x3c/span>\x3cstrong>{distal_str}\x3c/strong>\x3c/div>'
-            f'{wl_row}\x3c/div>'
-            f'\x3cdiv class="pjx-top-row">\x3cspan class="pjx-sym">{sym}\x3c/span>{dot_html}\x3c/div>'
-            f'\x3cdiv class="pjx-sec">{html.escape(sec_clean)}\x3c/div>'
-            f'\x3cdiv class="pjx-meta-row">\x3cspan class="pjx-tf-pill">Zone: {tf_val}\x3c/span>{rtf_html}\x3cspan class="{dist_cls}">{dist_str}\x3c/span>\x3c/div>'
-            f'\x3c/div>'
-        )
-    cards_html.append("\x3c/div>")
-    st.markdown("".join(cards_html), unsafe_allow_html=True)
+        sec_cards = ['\x3cdiv class="pjx-grid">']
+        for local_idx, (_, row) in enumerate(sec_df.iterrows()):
+            r = row.to_dict()
+            sym = html.escape(str(r.get("Stock", "")))
+            sec_raw = str(r.get(sec_col, "OTHER"))
+            sec_wt = _extract_sec_wt(sec_raw, r)
+            tf_val = html.escape(str(r.get("TF", "")))
+            rtf_htf = str(r.get("RTF_HTF", "") or "").strip()
+            dist_val = pd.to_numeric(r.get("Dist %", 0), errors="coerce")
+            if pd.isna(dist_val):
+                dist_str = html.escape(str(r.get("Dist %", "0")))
+                dist_cls = "pjx-dist"
+            else:
+                dist_str = f"{dist_val:.2f}%"
+                dist_cls = "pjx-dist inzone" if dist_val <= 0 else ("pjx-dist near" if dist_val <= 1.0 else "pjx-dist")
+            in_zone = bool(r.get("In_Zone", False)) or (not pd.isna(dist_val) and dist_val <= 0)
+            cmp_str = html.escape(str(r.get("CMP", "—")))
+            prox_str = html.escape(str(r.get("Proximal", "—")))
+            distal_str = html.escape(str(r.get("Distal", "—")))
+            wl_str = html.escape(str(r.get("Watchlist", "")))
+            col_mod = local_idx % 5
+            pos_cls = "col-first" if col_mod == 0 else ("col-last" if col_mod == 4 else "")
+            dot_html = '\x3cspan class="pjx-inzone-dot" title="In Zone">\x3c/span>' if in_zone else ""
+            rtf_html = f'\x3cspan class="pjx-rtf-pill">RTF: {html.escape(rtf_htf)}\x3c/span>' if rtf_htf else ""
+            wl_row = f'\x3cdiv class="pjx-pop-row">\x3cspan>List\x3c/span>\x3cstrong>{wl_str}\x3c/strong>\x3c/div>' if wl_str else ""
+            sec_cards.append(
+                f'\x3cdiv class="pjx-card {pos_cls}" tabindex="0" style="--c-bg:{bg_c};--c-brd:{brd_c};--c-acc:{acc_c};">'
+                f'\x3cdiv class="pjx-hover-pop">'
+                f'\x3cdiv class="pjx-pop-title">\x3cspan>{sym}\x3c/span>\x3cspan>Wt: {html.escape(sec_wt)}\x3c/span>\x3c/div>'
+                f'\x3cdiv class="pjx-pop-row">\x3cspan>CMP\x3c/span>\x3cstrong>{cmp_str}\x3c/strong>\x3c/div>'
+                f'\x3cdiv class="pjx-pop-row">\x3cspan>Proximal\x3c/span>\x3cstrong>{prox_str}\x3c/strong>\x3c/div>'
+                f'\x3cdiv class="pjx-pop-row">\x3cspan>Distal\x3c/span>\x3cstrong>{distal_str}\x3c/strong>\x3c/div>'
+                f'{wl_row}\x3c/div>'
+                f'\x3cdiv class="pjx-top-row">\x3cspan class="pjx-sym">{sym}\x3c/span>{dot_html}\x3c/div>'
+                f'\x3cdiv class="pjx-sec">{html.escape(sec_clean)}\x3c/div>'
+                f'\x3cdiv class="pjx-meta-row">\x3cspan class="pjx-tf-pill">Zone: {tf_val}\x3c/span>{rtf_html}\x3cspan class="{dist_cls}">{dist_str}\x3c/span>\x3c/div>'
+                f'\x3c/div>'
+            )
+        sec_cards.append("\x3c/div>")
+        blocks_html.append("".join(sec_cards))
+
+    st.markdown("".join(blocks_html), unsafe_allow_html=True)
+
