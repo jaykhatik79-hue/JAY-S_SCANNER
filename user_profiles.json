@@ -4317,16 +4317,7 @@
           "tg_trig": 0.5,
           "tg_tpl": "\ud83c\udfaf <b>PRIJEX ({tf})</b>: <b>{stock}</b> [{sector}]\n{type} \u2022 <b>{status}</b>\nCMP: \u20b9{cmp} | Proximal: \u20b9{prox} ({dist}%)\nDistal: \u20b9{distal} | Leg-Out: {legout}%",
           "tg_head": "\ud83d\udea8 PRIJEX Sniper Alert",
-          "tg_fields": [
-            "Stock",
-            "Sector (Wt%)",
-            "TF",
-            "Zone Type",
-            "Status",
-            "CMP",
-            "Proximal",
-            "Dist %"
-          ],
+          "tg_fields": [],
           "tg_foot": ""
         },
         "h_cols": [],
@@ -4515,6 +4506,56 @@
       "Watchlist 10": {
         "name": "Watchlist 10",
         "stocks": ""
+      },
+      "Watchlist 11": {
+        "name": "Watchlist 11",
+        "stocks": "",
+        "h_cols": []
+      },
+      "Watchlist 12": {
+        "name": "Watchlist 12",
+        "stocks": "",
+        "h_cols": []
+      },
+      "Watchlist 13": {
+        "name": "Watchlist 13",
+        "stocks": "",
+        "h_cols": []
+      },
+      "Watchlist 14": {
+        "name": "Watchlist 14",
+        "stocks": "",
+        "h_cols": []
+      },
+      "Watchlist 15": {
+        "name": "Watchlist 15",
+        "stocks": "",
+        "h_cols": []
+      },
+      "Watchlist 16": {
+        "name": "Watchlist 16",
+        "stocks": "",
+        "h_cols": []
+      },
+      "Watchlist 17": {
+        "name": "Watchlist 17",
+        "stocks": "",
+        "h_cols": []
+      },
+      "Watchlist 18": {
+        "name": "Watchlist 18",
+        "stocks": "",
+        "h_cols": []
+      },
+      "Watchlist 19": {
+        "name": "Watchlist 19",
+        "stocks": "",
+        "h_cols": []
+      },
+      "Watchlist 20": {
+        "name": "Watchlist 20",
+        "stocks": "",
+        "h_cols": []
       }
     },
     "lang": "English",
