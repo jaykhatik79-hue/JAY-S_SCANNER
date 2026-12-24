@@ -43,6 +43,9 @@ PASTEL_THEMES = [
     ("#383214", "#85762b", "#fde047"),
 ]
 
+BULL_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c0 3 2 5 5 5h6c3 0 5-2 5-5"/><path d="M7 10l-1 5 4 4h4l4-4-1-5"/><path d="M9.5 14h.01M14.5 14h.01"/><path d="M10 17h4"/></svg>'
+BEAR_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M5 10a7 7 0 0 1 14 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-4z"/><path d="M9.5 12.5h.01M14.5 12.5h.01"/><path d="M10.5 16h3l-1.5 1.5z"/></svg>'
+
 def tg_send(tok: str, cid: str, msg: str) -> tuple[bool, str]:
     tok, cid = (tok or "").strip(), (cid or "").strip()
     if not tok or not cid:
@@ -132,19 +135,35 @@ def style_se(df: pd.DataFrame, col_colors=None, tint_map=None):
 
 def render_pulse_ring(demand_cnt: int, supply_cnt: int, active_mode: str = "DEMAND") -> str:
     is_dem = str(active_mode).upper() == "DEMAND"
-    c1, c2 = ("#34d399", "#38bdf8") if is_dem else ("#fb7185", "#fbbf24")
+    crest = BULL_SVG if is_dem else BEAR_SVG
+    c1, c2 = ("#34d399", "#10b981") if is_dem else ("#fb7185", "#f43f5e")
     lbl = html.escape(f"D:{demand_cnt} · S:{supply_cnt}")
-    return f'<div class="pjx-pulse-wrap"><div class="pjx-gyro"><span class="pjx-ring r1" style="border-color:{c1};"></span><span class="pjx-ring r2" style="border-color:{c2};"></span><span class="pjx-core" style="background:{c1};box-shadow:0 0 10px {c1};"></span></div><span class="pjx-pulse-txt">{lbl}</span></div>'
+    return f'<div class="pjx-pulse-wrap"><div class="pjx-gyro"><span class="pjx-ring r1" style="border-color:{c1};"></span><span class="pjx-ring r2" style="border-color:{c2};"></span><span class="pjx-crest">{crest}</span></div><span class="pjx-pulse-txt">{lbl}</span></div>'
+
+def render_rocket_bg(demand_cnt: int, supply_cnt: int) -> None:
+    is_bull = demand_cnt >= supply_cnt
+    cls = "up" if is_bull else "down"
+    streaks = "".join(
+        f'<span class="pjx-rkt {cls}" style="left:{6 + i * 11}%;animation-delay:{i * 0.65:.2f}s;animation-duration:{4.2 + (i % 3) * 0.9:.1f}s;"></span>'
+        for i in range(9)
+    )
+    st.markdown(f'<div class="pjx-rkt-layer">{streaks}</div>', unsafe_allow_html=True)
 
 def inject_3d_card_css() -> None:
     css = (
-        "<style>.pjx-pulse-wrap{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:#0f172a;border:1px solid rgba(255,255,255,0.16);box-shadow:0 4px 12px rgba(0,0,0,0.4);}"
-        ".pjx-gyro{position:relative;width:20px;height:20px;}.pjx-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid #34d399;}"
-        ".pjx-ring.r1{animation:pjxSpinX 3.2s linear infinite;}.pjx-ring.r2{animation:pjxSpinY 2.4s linear infinite;opacity:0.75;}"
-        ".pjx-core{position:absolute;top:7px;left:7px;width:6px;height:6px;border-radius:50%;}.pjx-pulse-txt{font-size:11.5px;font-weight:700;color:#f1f5f9;}"
+        "<style>.pjx-rkt-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;}"
+        ".pjx-rkt{position:absolute;width:2px;height:68px;border-radius:999px;opacity:0;}"
+        ".pjx-rkt.up{bottom:-80px;background:linear-gradient(to top,transparent,rgba(52,211,153,0.45),#6ee7b7);box-shadow:0 0 10px rgba(52,211,153,0.4);animation:pjxRktUp linear infinite;}"
+        ".pjx-rkt.down{top:-80px;background:linear-gradient(to bottom,transparent,rgba(251,113,133,0.45),#fda4af);box-shadow:0 0 10px rgba(251,113,133,0.4);animation:pjxRktDown linear infinite;}"
+        "@keyframes pjxRktUp{0%{transform:translateY(0);opacity:0;}15%{opacity:0.65;}85%{opacity:0.45;}100%{transform:translateY(-115vh);opacity:0;}}"
+        "@keyframes pjxRktDown{0%{transform:translateY(0);opacity:0;}15%{opacity:0.65;}85%{opacity:0.45;}100%{transform:translateY(115vh);opacity:0;}}"
+        ".pjx-pulse-wrap{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);box-shadow:0 4px 14px rgba(0,0,0,0.45);}"
+        ".pjx-gyro{position:relative;width:24px;height:24px;display:flex;align-items:center;justify-content:center;}.pjx-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid #34d399;}"
+        ".pjx-ring.r1{animation:pjxSpinX 3.4s linear infinite;}.pjx-ring.r2{animation:pjxSpinY 2.6s linear infinite;opacity:0.7;}"
+        ".pjx-crest{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;}.pjx-pulse-txt{font-size:11.5px;font-weight:800;color:#f8fafc;}"
         "@keyframes pjxSpinX{0%{transform:rotateX(0deg) rotateY(25deg);}100%{transform:rotateX(360deg) rotateY(25deg);}}"
         "@keyframes pjxSpinY{0%{transform:rotateY(0deg) rotateX(25deg);}100%{transform:rotateY(360deg) rotateX(25deg);}}"
-        ".pjx-card{position:relative;border-radius:14px;padding:11px 12px 10px 12px;border:1.5px solid var(--c-brd);border-left:4px solid var(--c-acc);background:linear-gradient(155deg,var(--c-bg) 0%,#101722 100%);box-shadow:0 8px 18px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.16);transition:transform 0.20s ease,box-shadow 0.20s ease;cursor:pointer;z-index:1;-webkit-font-smoothing:antialiased;margin-bottom:4px;}"
+        ".pjx-card{position:relative;border-radius:14px;padding:11px 12px 10px 12px;border:1.5px solid var(--c-brd);border-left:4px solid var(--c-acc);background:linear-gradient(155deg,var(--c-bg) 0%,#101722 100%);box-shadow:0 8px 18px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.16);transition:transform 0.20s ease,box-shadow 0.20s ease;cursor:pointer;z-index:2;-webkit-font-smoothing:antialiased;margin-bottom:4px;}"
         ".pjx-card:hover,.pjx-card:focus-within{transform:translateY(-4px);box-shadow:0 14px 26px rgba(0,0,0,0.68),0 0 0 1px var(--c-acc);border-color:var(--c-acc);z-index:40;}"
         ".pjx-card.is-starred{box-shadow:0 0 0 1.5px #facc15,0 10px 22px rgba(250,204,21,0.22);}"
         ".pjx-card.is-checked{opacity:0.84;}"
@@ -164,6 +183,7 @@ def inject_3d_card_css() -> None:
         ".pjx-pop-row{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;color:#cbd5e1;}.pjx-pop-row strong{color:#fff;font-weight:700;}</style>"
     )
     st.markdown(css, unsafe_allow_html=True)
+
 def make_zone_uid(r: dict) -> str:
     sym = str(r.get("Stock", "")).strip().upper()
     d = str(r.get("_d", "1")).strip()
@@ -214,7 +234,7 @@ def _build_card_html(r: dict, theme_map: dict, col_mod: int, is_star: bool, is_c
         f'<div class="pjx-meta-row"><span class="pjx-tf-pill">Zone: {tf_val}</span>{rtf_html}<span class="{dist_cls}">{dist_str}</span></div></div>'
     )
 
-def render_zone_cards(df: pd.DataFrame, max_prox: float | None = None, marks: dict | None = None, on_mark=None, is_ignored_sec: bool = False, key_prefix: str = "act") -> None:
+def render_zone_cards(df: pd.DataFrame, max_prox: float | None = None, marks: dict | None = None, on_mark=None, on_note=None, is_ignored_sec: bool = False, key_prefix: str = "act") -> None:
     inject_3d_card_css()
     if df is None or df.empty:
         st.info("No zones in this section." if is_ignored_sec else "No zones matched your active filters.")
@@ -236,6 +256,7 @@ def render_zone_cards(df: pd.DataFrame, max_prox: float | None = None, marks: di
                 uid = make_zone_uid(r)
                 m = marks.get(uid, {})
                 is_star, is_chk = bool(m.get("star", False)), bool(m.get("chk", False))
+                note_txt = str(m.get("note", "") or "").strip()
                 with cols[c_i]:
                     st.markdown(_build_card_html(r, theme_map, c_i, is_star, is_chk), unsafe_allow_html=True)
                     if on_mark is not None:
@@ -243,10 +264,18 @@ def render_zone_cards(df: pd.DataFrame, max_prox: float | None = None, marks: di
                             if st.button("♻️ Restore Zone", key=f"rst_{key_prefix}_{sec_idx}_{start}_{c_i}_{uid}", use_container_width=True):
                                 on_mark(uid, "restore")
                         else:
-                            b1, b2, b3 = st.columns(3)
+                            b1, b2, b3, b4 = st.columns(4)
                             if b1.button("⭐" if is_star else "☆", help="Favorite / Pasand", key=f"st_{key_prefix}_{sec_idx}_{start}_{c_i}_{uid}", use_container_width=True):
                                 on_mark(uid, "star")
                             if b2.button("✅" if is_chk else "☑️", help="Mark Checked", key=f"ck_{key_prefix}_{sec_idx}_{start}_{c_i}_{uid}", use_container_width=True):
                                 on_mark(uid, "chk")
-                            if b3.button("🚫", help="Not Interested", key=f"ig_{key_prefix}_{sec_idx}_{start}_{c_i}_{uid}", use_container_width=True):
+                            note_tip = f"📝 Note: {note_txt}" if note_txt else "📝 Add Note (max 100 words)"
+                            with b3.popover("📝" if note_txt else "🗒️", help=note_tip, use_container_width=True):
+                                new_n = st.text_area("Zone Note (100 words)", value=note_txt, max_chars=650, height=85, key=f"nt_in_{key_prefix}_{sec_idx}_{start}_{c_i}_{uid}", label_visibility="collapsed", placeholder="Write zone note (up to 100 words)...")
+                                if st.button("Save Note", key=f"nt_sv_{key_prefix}_{sec_idx}_{start}_{c_i}_{uid}", use_container_width=True):
+                                    words = new_n.strip().split()
+                                    trimmed = " ".join(words[:100])
+                                    if on_note is not None:
+                                        on_note(uid, trimmed)
+                            if b4.button("🚫", help="Not Interested", key=f"ig_{key_prefix}_{sec_idx}_{start}_{c_i}_{uid}", use_container_width=True):
                                 on_mark(uid, "ign")
