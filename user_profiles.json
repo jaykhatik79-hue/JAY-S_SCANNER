@@ -4631,6 +4631,11 @@
         "star": true,
         "chk": true,
         "ign": false
+      },
+      "ELGIEQUIP|1|1M|602.50|508.00": {
+        "star": false,
+        "chk": true,
+        "ign": false
       }
     }
   },
