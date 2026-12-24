@@ -4626,6 +4626,11 @@
         "star": true,
         "chk": true,
         "ign": false
+      },
+      "NCC|1|1M|122.10|99.65": {
+        "star": false,
+        "chk": true,
+        "ign": false
       }
     }
   },
