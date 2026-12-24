@@ -4601,6 +4601,11 @@
         "star": false,
         "chk": true,
         "ign": false
+      },
+      "THERMAX|1|1M|2808.90|2450.05": {
+        "star": false,
+        "chk": true,
+        "ign": false
       }
     }
   },
