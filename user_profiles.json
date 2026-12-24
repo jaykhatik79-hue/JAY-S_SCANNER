@@ -4566,7 +4566,13 @@
       "Distal": "#c5171a",
       "Proximal": "#124708"
     },
-    "zone_marks": {}
+    "zone_marks": {
+      "BAJAJHLDNG|1|1M|10775.00|10031.00": {
+        "star": false,
+        "chk": true,
+        "ign": false
+      }
+    }
   },
   "_SE_ACL_": {
     "approved": [
