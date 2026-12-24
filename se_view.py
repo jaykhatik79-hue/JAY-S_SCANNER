@@ -64,19 +64,19 @@ def build_normal_msg(se: dict, r: dict) -> str:
     sym = html.escape(str(r.get("Stock", "")))
     d_raw = str(r.get("_d", r.get("Dir", "DEMAND"))).upper()
     icon = "🟢" if "DEMAND" in d_raw else "🔴"
-    lines = [f"\x3cb>{html.escape(head)}\x3c/b>", f"{icon} \x3cb>{sym}\x3c/b>"]
+    lines = [f"<b>{html.escape(head)}</b>", f"{icon} <b>{sym}</b>"]
     fmap = {
-        "Direction (DEMAND/SUPPLY)": f"• \x3cb>Type:\x3c/b> {html.escape(d_raw)}",
-        "Timeframe (TF)": f"• \x3cb>TF:\x3c/b> {html.escape(str(r.get('TF', '')))}",
-        "Proximal Price": f"• \x3cb>Proximal:\x3c/b> {html.escape(str(r.get('Proximal', '')))}",
-        "Distal Price": f"• \x3cb>Distal:\x3c/b> {html.escape(str(r.get('Distal', '')))}",
-        "CMP (Current Price)": f"• \x3cb>CMP:\x3c/b> {html.escape(str(r.get('CMP', '')))}",
-        "Distance %": f"• \x3cb>Distance:\x3c/b> {html.escape(str(r.get('Dist %', '')))}%",
-        "Leg-Out %": f"• \x3cb>Leg-Out:\x3c/b> {html.escape(str(r.get('Leg-Out %', '')))}%",
-        "Sector & Weightage": f"• \x3cb>Sector:\x3c/b> {html.escape(str(r.get('Sector (Wt%)', r.get('Sector', ''))))}",
-        "Zone Status": f"• \x3cb>Status:\x3c/b> {html.escape(str(r.get('Status', '')))}",
-        "HTF Reaction (RTF)": f"• \x3cb>HTF Support:\x3c/b> {html.escape(str(r.get('RTF_HTF', 'None')))}",
-        "Watchlist Name": f"• \x3cb>Watchlist:\x3c/b> {html.escape(str(r.get('Watchlist', '')))}",
+        "Direction (DEMAND/SUPPLY)": f"• <b>Type:</b> {html.escape(d_raw)}",
+        "Timeframe (TF)": f"• <b>TF:</b> {html.escape(str(r.get('TF', '')))}",
+        "Proximal Price": f"• <b>Proximal:</b> {html.escape(str(r.get('Proximal', '')))}",
+        "Distal Price": f"• <b>Distal:</b> {html.escape(str(r.get('Distal', '')))}",
+        "CMP (Current Price)": f"• <b>CMP:</b> {html.escape(str(r.get('CMP', '')))}",
+        "Distance %": f"• <b>Distance:</b> {html.escape(str(r.get('Dist %', '')))}%",
+        "Leg-Out %": f"• <b>Leg-Out:</b> {html.escape(str(r.get('Leg-Out %', '')))}%",
+        "Sector & Weightage": f"• <b>Sector:</b> {html.escape(str(r.get('Sector (Wt%)', r.get('Sector', ''))))}",
+        "Zone Status": f"• <b>Status:</b> {html.escape(str(r.get('Status', '')))}",
+        "HTF Reaction (RTF)": f"• <b>HTF Support:</b> {html.escape(str(r.get('RTF_HTF', 'None')))}",
+        "Watchlist Name": f"• <b>Watchlist:</b> {html.escape(str(r.get('Watchlist', '')))}",
     }
     for f in fields:
         if f in fmap:
@@ -84,17 +84,22 @@ def build_normal_msg(se: dict, r: dict) -> str:
                 continue
             lines.append(fmap[f])
     if foot:
-        lines.append(f"\n\x3ci>{html.escape(foot)}\x3c/i>")
+        lines.append(f"\n<i>{html.escape(foot)}</i>")
     return "\n".join(lines)
-
 def _clean_sec_name(sec_raw: str) -> str:
     s = str(sec_raw or "OTHER").strip()
-    return (s.split("(")[0].strip() if "(" in s else s) or "OTHER"
+    if "•" in s:
+        s = s.split("•")[0].strip()
+    if "(" in s:
+        s = s.split("(")[0].strip()
+    return s or "OTHER"
 
 def _extract_sec_wt(sec_raw: str, row: dict) -> str:
     if row.get("Sec_Wt") not in (None, "", "None"):
         return f"{row.get('Sec_Wt')}%"
     s = str(sec_raw or "")
+    if "•" in s and "%" in s:
+        return s.split("•")[-1].strip()
     return s.split("(")[-1].replace(")", "").strip() if ("(" in s and "%" in s) else "—"
 
 def group_by_sector(df: pd.DataFrame, max_prox: float | None = None) -> tuple[pd.DataFrame, dict]:
@@ -129,11 +134,11 @@ def render_pulse_ring(demand_cnt: int, supply_cnt: int, active_mode: str = "DEMA
     is_dem = str(active_mode).upper() == "DEMAND"
     c1, c2 = ("#34d399", "#38bdf8") if is_dem else ("#fb7185", "#fbbf24")
     lbl = html.escape(f"D:{demand_cnt} · S:{supply_cnt}")
-    return f'\x3cdiv class="pjx-pulse-wrap">\x3cdiv class="pjx-gyro">\x3cspan class="pjx-ring r1" style="border-color:{c1};">\x3c/span>\x3cspan class="pjx-ring r2" style="border-color:{c2};">\x3c/span>\x3cspan class="pjx-core" style="background:{c1};box-shadow:0 0 10px {c1};">\x3c/span>\x3c/div>\x3cspan class="pjx-pulse-txt">{lbl}\x3c/span>\x3c/div>'
+    return f'<div class="pjx-pulse-wrap"><div class="pjx-gyro"><span class="pjx-ring r1" style="border-color:{c1};"></span><span class="pjx-ring r2" style="border-color:{c2};"></span><span class="pjx-core" style="background:{c1};box-shadow:0 0 10px {c1};"></span></div><span class="pjx-pulse-txt">{lbl}</span></div>'
 
 def inject_3d_card_css() -> None:
     css = (
-        "\x3cstyle>.pjx-pulse-wrap{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:#0f172a;border:1px solid rgba(255,255,255,0.16);box-shadow:0 4px 12px rgba(0,0,0,0.4);}"
+        "<style>.pjx-pulse-wrap{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:#0f172a;border:1px solid rgba(255,255,255,0.16);box-shadow:0 4px 12px rgba(0,0,0,0.4);}"
         ".pjx-gyro{position:relative;width:20px;height:20px;}.pjx-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid #34d399;}"
         ".pjx-ring.r1{animation:pjxSpinX 3.2s linear infinite;}.pjx-ring.r2{animation:pjxSpinY 2.4s linear infinite;opacity:0.75;}"
         ".pjx-core{position:absolute;top:7px;left:7px;width:6px;height:6px;border-radius:50%;}.pjx-pulse-txt{font-size:11.5px;font-weight:700;color:#f1f5f9;}"
@@ -156,10 +161,9 @@ def inject_3d_card_css() -> None:
         ".pjx-card:hover .pjx-hover-pop,.pjx-card:focus-within .pjx-hover-pop{opacity:1;visibility:visible;}"
         ".pjx-card.col-first .pjx-hover-pop{left:0;transform:none;}.pjx-card.col-last .pjx-hover-pop{left:auto;right:0;transform:none;}"
         ".pjx-pop-title{font-size:11.5px;font-weight:800;color:var(--c-acc);border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:4px;margin-bottom:6px;display:flex;justify-content:space-between;}"
-        ".pjx-pop-row{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;color:#cbd5e1;}.pjx-pop-row strong{color:#fff;font-weight:700;}\x3c/style>"
+        ".pjx-pop-row{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;color:#cbd5e1;}.pjx-pop-row strong{color:#fff;font-weight:700;}</style>"
     )
     st.markdown(css, unsafe_allow_html=True)
-
 def make_zone_uid(r: dict) -> str:
     sym = str(r.get("Stock", "")).strip().upper()
     d = str(r.get("_d", "1")).strip()
