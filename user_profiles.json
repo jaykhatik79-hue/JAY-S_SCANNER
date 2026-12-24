@@ -4621,6 +4621,11 @@
         "star": false,
         "chk": true,
         "ign": false
+      },
+      "POLYCAB|1|1M|7615.00|6663.00": {
+        "star": true,
+        "chk": false,
+        "ign": false
       }
     }
   },
