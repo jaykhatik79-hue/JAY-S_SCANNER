@@ -4636,6 +4636,11 @@
         "star": false,
         "chk": true,
         "ign": false
+      },
+      "FINPIPE|1|1M|150.00|121.50": {
+        "star": false,
+        "chk": true,
+        "ign": false
       }
     }
   },
