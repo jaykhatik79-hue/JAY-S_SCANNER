@@ -10,6 +10,33 @@ TF_RANK = {"1D": 1, "D": 1, "1W": 2, "W": 2, "1M": 3, "M": 3, "3M": 4, "Q": 4, "
 PSU_BANKS = {"SBIN", "PNB", "BANKBARODA", "CANBK", "UNIONBANK", "INDIANB", "IOB", "UCOBANK", "CENTRALBK", "MAHABANK", "BANKINDIA", "PSB"}
 PVT_BANKS = {"HDFCBANK", "ICICIBANK", "KOTAKBANK", "AXISBANK", "INDUSINDBK", "FEDERALBNK", "IDFCFIRSTB", "BANDHANBNK", "RBLBANK", "AUBANK", "CUB", "KARURVYSYA", "YESBANK", "SOUTHBANK", "DCBBANK", "CSBBANK", "J&KBANK"}
 
+_N500_FALLBACK = {
+    "BAJAJHLDNG": "EX BANK", "ABCAPITAL": "EX BANK", "LTF": "EX BANK", "POONAWALLA": "EX BANK",
+    "M&MFIN": "EX BANK", "SUNDARMFIN": "EX BANK", "MANAPPURAM": "EX BANK", "IIFL": "EX BANK",
+    "CDSL": "EX BANK", "BSE": "EX BANK", "MCX": "EX BANK", "CAMS": "EX BANK", "ANGELONE": "EX BANK",
+    "MOTILALOFS": "EX BANK", "360ONE": "EX BANK", "NUVAMA": "EX BANK", "NAM-INDIA": "EX BANK",
+    "UTIAMC": "EX BANK", "STARHEALTH": "EX BANK", "NIACL": "EX BANK", "GICRE": "EX BANK",
+    "KANSAINER": "NIFTY CHEMICALS", "AKZOINDIA": "NIFTY CHEMICALS", "BERGEPAINT": "NIFTY CONSUMPTION",
+    "ASIANPAINT": "NIFTY CONSUMPTION", "PIDILITIND": "NIFTY CHEMICALS", "AARTIIND": "NIFTY CHEMICALS",
+    "DEEPAKNTR": "NIFTY CHEMICALS", "NAVINFLUOR": "NIFTY CHEMICALS", "SRF": "NIFTY CHEMICALS",
+    "TATACHEM": "NIFTY CHEMICALS", "PIIND": "NIFTY CHEMICALS", "UPL": "NIFTY CHEMICALS",
+    "ATUL": "NIFTY CHEMICALS", "FLUOROCHEM": "NIFTY CHEMICALS", "CLEAN": "NIFTY CHEMICALS",
+    "FINEORG": "NIFTY CHEMICALS", "ALKYLAMINE": "NIFTY CHEMICALS", "BALAMINES": "NIFTY CHEMICALS",
+    "PRICOLLTD": "NIFTY AUTO", "ENDURANCE": "NIFTY AUTO", "SONACOMS": "NIFTY AUTO",
+    "UNOMINDA": "NIFTY AUTO", "EXIDEIND": "NIFTY AUTO", "ARE&M": "NIFTY AUTO", "SCHAEFFLER": "NIFTY AUTO",
+    "TIMKEN": "NIFTY AUTO", "SKFINDIA": "NIFTY AUTO", "CEATLTD": "NIFTY AUTO", "APOLLOTYRE": "NIFTY AUTO",
+    "JKTYRE": "NIFTY AUTO", "BALKRISIND": "NIFTY AUTO", "MRF": "NIFTY AUTO", "TVSMOTOR": "NIFTY AUTO",
+    "BHARATFORG": "NIFTY AUTO", "MOTHERSON": "NIFTY AUTO", "MSUMI": "NIFTY AUTO", "BOSCHLTD": "NIFTY AUTO",
+    "FDC": "NIFTY PHARMA", "AJANTPHARM": "NIFTY PHARMA", "GLAND": "NIFTY PHARMA", "NATCOPHARM": "NIFTY PHARMA",
+    "LAURUSLABS": "NIFTY PHARMA", "GRANULES": "NIFTY PHARMA", "IPCALAB": "NIFTY PHARMA", "ALKEM": "NIFTY PHARMA",
+    "ABBOTINDIA": "NIFTY PHARMA", "SANOFI": "NIFTY PHARMA", "PFIZER": "NIFTY PHARMA", "GLAXO": "NIFTY PHARMA",
+    "JBCHEPHARM": "NIFTY PHARMA", "ERIS": "NIFTY PHARMA", "MANKIND": "NIFTY PHARMA", "SYNGENE": "NIFTY PHARMA",
+    "OBEROIRLTY": "NIFTY REALTY", "BRIGADE": "NIFTY REALTY", "SOBHA": "NIFTY REALTY", "PRESTIGE": "NIFTY REALTY",
+    "PHOENIXLTD": "NIFTY REALTY", "LODHA": "NIFTY REALTY", "GODREJPROP": "NIFTY REALTY", "DLF": "NIFTY REALTY",
+    "COFORGE": "NIFTY IT", "PERSISTENT": "NIFTY IT", "MPHASIS": "NIFTY IT", "LTIM": "NIFTY IT",
+    "LTTS": "NIFTY IT", "KPITTECH": "NIFTY IT", "TATAELXSI": "NIFTY IT", "CYIENT": "NIFTY IT", "SONATSOFTW": "NIFTY IT",
+}
+
 def _map_fin_sector(sym: str, raw_sec: str) -> str:
     s, sec = str(sym or "").strip().upper(), str(raw_sec or "").strip().upper()
     if s in PSU_BANKS or "PSU BANK" in sec or "PSU FIN" in sec:
@@ -18,6 +45,8 @@ def _map_fin_sector(sym: str, raw_sec: str) -> str:
         return "PVT BANK"
     if "FIN" in sec or "NBFC" in sec or "INSURANCE" in sec or "BANK" in sec:
         return "EX BANK"
+    if sec in ("", "NIFTY 500", "OTHER", "GENERAL") and s in _N500_FALLBACK:
+        return _N500_FALLBACK[s]
     return raw_sec
 
 def _has_access(profs: dict, uch: str, admins: list, dl) -> bool:
@@ -130,6 +159,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
             for k in wl_keys: st.session_state[f"se_wlchk_{uch}_{k}"] = (k == wch)
             st.rerun()
         sel_wls = [k for k in wl_keys if st.checkbox(f"{user_wls.get(k, {}).get('name', k)} ({k})" if user_wls.get(k, {}).get("name", k) != k else k, value=(k in active_wls), key=f"se_wlchk_{uch}_{k}")] or active_wls
+
     r2_left, r2_right = st.columns([2.6, 2.6])
     with r2_left:
         tf_cols = st.columns([0.55] + [1] * len(TF_UI_MAP))
@@ -192,3 +222,4 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         st.markdown("---")
         with st.expander(f"🚫 No Interested Zones ({len(ign_dir_df)})", expanded=False):
             render_zone_cards(ign_dir_df, max_prox=None, marks=marks, on_mark=_on_mark, is_ignored_sec=True, key_prefix="ign")
+
