@@ -4565,6 +4565,13 @@
       "Dist %": "#11504d",
       "Distal": "#c5171a",
       "Proximal": "#124708"
+    },
+    "zone_marks": {
+      "KANSAINER|1|1M|178.00|173.13": {
+        "star": true,
+        "chk": false,
+        "ign": false
+      }
     }
   },
   "_SE_ACL_": {
