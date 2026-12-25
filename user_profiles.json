@@ -4757,6 +4757,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SCHAEFFLER|1|1M|3472.90|2823.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
