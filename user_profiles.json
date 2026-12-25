@@ -4709,6 +4709,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "PAYTM|1|1M|1689.00|1558.80": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
