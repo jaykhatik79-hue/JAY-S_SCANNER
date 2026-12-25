@@ -4769,6 +4769,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SUPREMEIND|1|1M|2762.50|2706.50": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
