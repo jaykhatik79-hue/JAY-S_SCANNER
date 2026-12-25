@@ -13,12 +13,15 @@ def get_shared_codes():
     return out
 
 def parse_pine(code, tf):
-    p = {"tf": tf, "zBound": "Body to Wick", "expMark": True, "maxBase": 4, "bMaxB": 0.65, "maxBaseBodyPct": 13.0, "bMaxATR": 1.15, "loMinB": 0.45, "loBodyPct": 40.0, "lo2MinB": 0.35, "l1ATR": 0.85, "l2ATR": 1.15, "minLoPct": 10.0, "minLoBase": 2.0, "reqLI": False, "liMinB": 0.35, "liMinA": 0.35, "useGaps": True, "tstMovePct": 15.0, "zStat": "Only Fresh", "maxDem": 3, "maxSup": 3}
+    p = {"tf": tf, "zBound": "Body to Wick", "expMark": True, "maxBase": 4, "bMaxB": 0.65, "maxBaseBodyPct": 13.0, "bMaxATR": 1.15, "loMinB": 0.45, "loBodyPct": 40.0, "lo2MinB": 0.35, "l1ATR": 0.85, "l2ATR": 1.15, "minLoPct": 10.0, "minLoBase": 2.0, "reqLI": True, "liMinB": 0.35, "liMinA": 0.35, "useGaps": True, "tstMovePct": 15.0, "zStat": "Only Fresh", "maxDem": 3, "maxSup": 3}
     for k in p:
+        if k == "reqLI":
+            continue
         m = re.search(rf'\b{k}\s*=\s*input(?:\.\w+)?\(\s*("[^"]+"|true|false|-?\d+(?:\.\d+)?)', code, re.I)
         if m:
             v = m.group(1).strip('"')
             p[k] = (v.lower() == "true") if isinstance(p[k], bool) else (int(float(v)) if isinstance(p[k], int) else (float(v) if isinstance(p[k], float) else v))
+    p["reqLI"] = True
     return p
 
 def _update_zone_lifecycle(zones, h0, l0, c0, o0, tst_pct, maxT, strict_brk=False):
