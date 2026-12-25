@@ -4787,6 +4787,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "GSFC|1|1M|125.80|116.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
