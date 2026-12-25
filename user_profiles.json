@@ -4685,6 +4685,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "REPCOHOME|1|1M|328.40|296.35": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
