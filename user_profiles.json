@@ -4811,6 +4811,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "RELIANCE|1|1M|1180.10|1152.20": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
