@@ -4763,6 +4763,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "ELECON|1|1M|397.00|352.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
