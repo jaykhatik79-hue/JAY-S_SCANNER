@@ -4733,6 +4733,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "BAJAJ-AUTO|1|1M|10500.00|9501.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
