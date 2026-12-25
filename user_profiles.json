@@ -4679,6 +4679,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "ARMANFIN|1|1M|1423.10|1110.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
