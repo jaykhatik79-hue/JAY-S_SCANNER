@@ -4745,6 +4745,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "BALKRISIND|1|1M|2230.00|1970.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
