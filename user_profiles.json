@@ -4661,6 +4661,12 @@
         "chk": false,
         "ign": false,
         "note": "mmmmmmm"
+      },
+      "M&MFIN|1|1M|256.85|236.24": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
