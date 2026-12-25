@@ -4667,6 +4667,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SBILIFE|1|1M|1740.50|1607.70": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
