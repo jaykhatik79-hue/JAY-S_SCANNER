@@ -4727,6 +4727,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "FEDFINA|1|1M|146.23|119.07": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     }
   },
