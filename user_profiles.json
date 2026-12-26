@@ -4925,6 +4925,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "TATACONSUM|1|1W|1099.90|1074.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
