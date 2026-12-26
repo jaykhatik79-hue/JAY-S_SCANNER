@@ -4913,6 +4913,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "BDL|1|1W|1069.00|1005.20": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
