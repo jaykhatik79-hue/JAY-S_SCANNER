@@ -4853,6 +4853,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "GRANULES|1|1W|827.40|768.20": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
