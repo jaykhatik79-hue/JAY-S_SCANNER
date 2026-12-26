@@ -4865,6 +4865,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "AUROPHARMA|1|1W|1830.90|1778.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
