@@ -4889,6 +4889,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "GRASIM|1|1W|2981.40|2828.20": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
