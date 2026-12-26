@@ -4907,6 +4907,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "JUNIPER|1|1W|208.21|192.62": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
