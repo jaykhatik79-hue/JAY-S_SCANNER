@@ -4883,6 +4883,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "INGERRAND|1|1W|3909.90|3786.50": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
