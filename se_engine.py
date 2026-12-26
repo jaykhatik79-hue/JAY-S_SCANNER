@@ -74,7 +74,8 @@ def _apply_overlap_tested(zones, maxT):
         tp, bt, d = z["tp"], z["bt"], z["d"]
         if any(oz["d"] == d and (min(tp, oz["tp"]) - max(bt, oz["bt"])) > 0 and min(tp - bt, oz["tp"] - oz["bt"]) > 0 and ((min(tp, oz["tp"]) - max(bt, oz["bt"])) / min(tp - bt, oz["tp"] - oz["bt"])) > 0.98 for oz in kept):
             z["tc"], z["fl"], z["touched"] = max(1, int(z.get("tc", 0))), True, True
-            if z["tc"] > maxT: continue
+            if z["tc"] > maxT:
+                continue
         kept.append(z)
     return list(reversed(kept))
 
@@ -94,8 +95,12 @@ def _finalize_zones(zones, cmp, p, max_d=None, max_s=None):
         if touched and zr > 0 and max_mv >= 1.0 * zr:
             continue
         z["status"] = "🔥 In Zone" if touched else "🟢 Fresh"
-        if d == 1 and dc < lim_d: dc += 1; out.append(z)
-        elif d == -1 and sc < lim_s: sc += 1; out.append(z)
+        if d == 1 and dc < lim_d:
+            dc += 1
+            out.append(z)
+        elif d == -1 and sc < lim_s:
+            sc += 1
+            out.append(z)
     return out
 def _scan_weekly(df, p):
     n = len(df)
@@ -105,7 +110,7 @@ def _scan_weekly(df, p):
     idx_ts = pd.to_datetime(df.index)
     now_ts = pd.Timestamp.now(tz="Asia/Kolkata")
     last_ts = idx_ts[-1]
-    is_live_week = (last_ts.isocalendar().year == now_ts.isocalendar().year and last_ts.isocalendar().week == now_ts.isocalendar().week)
+    is_live_week = (int(last_ts.strftime("%G")) == int(now_ts.strftime("%G")) and int(last_ts.strftime("%V")) == int(now_ts.strftime("%V")))
     closed_end = n - 1 if is_live_week else n
 
     alT = 0 if p["i_zFilt"] == "Only Fresh (0 Touch)" else (1 if p["i_zFilt"] == "Max 1-Time Tested" else int(p["i_maxT"]))
