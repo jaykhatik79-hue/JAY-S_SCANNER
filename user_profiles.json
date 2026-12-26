@@ -4871,6 +4871,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "MARUTI|1|1W|12854.00|12535.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
