@@ -5,6 +5,7 @@ from smarteye import render_smarteye
 from views import render_wl_tab
 from se_view import tg_send, ALL_FIELDS, DEF_FIELDS, build_normal_msg
 from se_engine import TFS, get_shared_codes, parse_pine, scan_pine
+from smile_popups import check_and_trigger_smile_popup
 import data_loader as dl
 
 st.set_page_config(page_title="PRIJEX | A Stock Market Scanner", page_icon="⚡", layout="wide", initial_sidebar_state="expanded")
@@ -156,9 +157,9 @@ if added_mapped: st.sidebar.success("✅ Added: " + ", ".join(added_mapped))
 if invalid_entries: st.sidebar.error("❌ Invalid: " + ", ".join(invalid_entries))
 wl = [dl.to_yf_ticker(s) for s in cwl]
 saved_wb, col_colors = u_data.get("wb", DEF_WB), profs[uch].setdefault("global_col_colors", u_data.get("col_colors", {}))
-
 with st.sidebar.expander(f"{role_lbl} • {uch.upper()} (Profile, Telegram & Admin)"):
     profs[uch]["lang"] = st.selectbox("🌐 Language / भाषा:", ["English", "हिंदी"], index=0 if profs[uch].get("lang","English")=="English" else 1, key=f"lng_{uch}")
+    profs[uch]["smile_pop"] = st.checkbox("😄 30-Min Smile & Break Card", bool(profs[uch].get("smile_pop", True)), key=f"smpop_{uch}")
     npw = st.text_input("🔑 Change Password:", type="password", placeholder="Min 4 chars", key=f"npw_{uch}")
     if st.button("Update Password", use_container_width=True) and len(npw) >= 4:
         h_np = dl.hash_pw(npw); profs[uch]["pw"] = h_np; st.query_params["t"] = h_np[:12]; dl.push_profiles_to_github(profs, f"PW {uch}"); st.toast("✅ Password Updated!")
@@ -210,7 +211,7 @@ st.sidebar.markdown("<div style='height:340px;'></div>", unsafe_allow_html=True)
 @st.fragment(run_every=30)
 def _auto_sync():
     u_data["wb"], u_data["col_colors"] = wb_cfg, col_colors
-    snap = json.dumps({"nm": custom_nm, "st": cwl, "hc": list(hide_c_cols), "se": u_data.get("se_prefs", {}), "wb": wb_cfg, "cc": col_colors}, sort_keys=True)
+    snap = json.dumps({"nm": custom_nm, "st": cwl, "hc": list(hide_c_cols), "se": u_data.get("se_prefs", {}), "wb": wb_cfg, "cc": col_colors, "sm": profs[uch].get("smile_pop", True)}, sort_keys=True)
     if st.session_state.get(f"_snap_{k_id}") not in (None, snap):
         if dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)[0]: st.toast("☁️ Changes Saved!", icon="✅")
     st.session_state[f"_snap_{k_id}"] = snap
@@ -220,6 +221,7 @@ if save_top:
     u_data["wb"], u_data["col_colors"] = wb_cfg, col_colors
     ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data); st.toast("✅ Changes Saved!", icon="✅") if ok else st.warning(msg)
 
+check_and_trigger_smile_popup(enabled=bool(profs[uch].get("smile_pop", True)), interval_sec=1800)
 sec = st.radio("nav", ["📊", "🗺️", "👁️"], horizontal=True, label_visibility="collapsed", key="nav_icon")
 if sec == "🗺️": render_mindmap(); st.stop()
 dmap = dl.get_hist(tuple(wl)) if wl else {}
