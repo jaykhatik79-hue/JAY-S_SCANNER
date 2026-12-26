@@ -13,7 +13,17 @@ def get_shared_codes():
     return out
 
 def parse_pine(code, tf):
-    p = {"tf": tf, "zBound": "Body to Wick", "expMark": True, "maxBase": 4, "bMaxB": 0.65, "maxBaseBodyPct": 13.0, "bMaxATR": 1.15, "loMinB": 0.45, "loBodyPct": 40.0, "lo2MinB": 0.35, "l1ATR": 0.85, "l2ATR": 1.15, "minLoPct": 10.0, "minLoBase": 2.0, "reqLI": True, "liMinB": 0.35, "liMinA": 0.35, "useGaps": True, "tstMovePct": 15.0, "zStat": "Only Fresh", "maxDem": 3, "maxSup": 3}
+    p = {
+        "tf": tf, "zBound": "Body to Wick", "expMark": True, "maxBase": 4, "bMaxB": 0.65,
+        "maxBaseBodyPct": 13.0, "bMaxATR": 1.15, "loMinB": 0.45, "loBodyPct": 40.0,
+        "lo2MinB": 0.35, "l1ATR": 0.85, "l2ATR": 1.15, "minLoPct": 10.0, "minLoBase": 2.0,
+        "reqLI": True, "liMinB": 0.35, "liMinA": 0.35, "useGaps": True, "tstMovePct": 15.0,
+        "zStat": "Only Fresh", "maxDem": 3, "maxSup": 3,
+        "i_side": "Both", "i_zFilt": "All Unbroken", "i_maxD": 10, "i_maxS": 10, "i_lb": 104,
+        "i_maxBC": 5, "i_maxBB": 4.5, "i_w2wP": 3.0, "i_minLC": 1, "i_maxLC": 3,
+        "i_minLP": 5.0, "i_eachLP": 4.0, "i_minLB": 1.2, "i_prox": "Body to Wick",
+        "i_exp": True, "i_maxT": 2, "i_tstP": 8.0, "i_brkM": "Wick",
+    }
     for k in p:
         if k == "reqLI":
             continue
@@ -24,7 +34,7 @@ def parse_pine(code, tf):
     p["reqLI"] = True
     return p
 
-def _update_zone_lifecycle(zones, h0, l0, c0, o0, tst_pct, maxT, strict_brk=False):
+def _update_zone_lifecycle(zones, h0, l0, c0, o0, tst_pct, maxT, strict_brk=False, close_brk=False):
     for j in range(len(zones) - 1, -1, -1):
         z = zones[j]
         d, tc, tp, bt, fl = z["d"], z["tc"], z["tp"], z["bt"], z["fl"]
@@ -48,7 +58,12 @@ def _update_zone_lifecycle(zones, h0, l0, c0, o0, tst_pct, maxT, strict_brk=Fals
 
         z["tc"], z["fl"], z["touched"], z["max_mv"] = tc, fl, touched, max_mv
 
-        brk = (d == 1 and (c0 < bt or l0 < bt * 0.985)) or (d == -1 and (c0 > tp or h0 > tp * 1.015)) if strict_brk else ((d == 1 and l0 < bt) or (d == -1 and h0 > tp))
+        if close_brk:
+            brk = (d == 1 and c0 < bt) or (d == -1 and c0 > tp)
+        elif strict_brk:
+            brk = (d == 1 and (c0 < bt or l0 < bt * 0.985)) or (d == -1 and (c0 > tp or h0 > tp * 1.015))
+        else:
+            brk = (d == 1 and l0 < bt) or (d == -1 and h0 > tp)
         done_1x = (touched and zr > 0 and max_mv >= 1.0 * zr)
         if brk or done_1x or tc > maxT:
             zones.pop(j)
@@ -63,8 +78,10 @@ def _apply_overlap_tested(zones, maxT):
         kept.append(z)
     return list(reversed(kept))
 
-def _finalize_zones(zones, cmp, p):
+def _finalize_zones(zones, cmp, p, max_d=None, max_s=None):
     out, dc, sc = [], 0, 0
+    lim_d = p["maxDem"] if max_d is None else max_d
+    lim_s = p["maxSup"] if max_s is None else max_s
     for z in zones:
         tp, bt, d = z["tp"], z["bt"], z["d"]
         zr = abs(tp - bt)
@@ -74,15 +91,173 @@ def _finalize_zones(zones, cmp, p):
         if touched and zr > 0:
             cur_mv = max(0.0, cmp - tp) if d == 1 else max(0.0, bt - cmp)
             max_mv = max(max_mv, cur_mv)
-
         if touched and zr > 0 and max_mv >= 1.0 * zr:
             continue
-
         z["status"] = "🔥 In Zone" if touched else "🟢 Fresh"
-
-        if d == 1 and dc < p["maxDem"]: dc += 1; out.append(z)
-        elif d == -1 and sc < p["maxSup"]: sc += 1; out.append(z)
+        if d == 1 and dc < lim_d: dc += 1; out.append(z)
+        elif d == -1 and sc < lim_s: sc += 1; out.append(z)
     return out
+def _scan_weekly(df, p):
+    n = len(df)
+    if n < 6:
+        return []
+    O, H, L, C = df["Open"].values, df["High"].values, df["Low"].values, df["Close"].values
+    idx_ts = pd.to_datetime(df.index)
+    now_ts = pd.Timestamp.now(tz="Asia/Kolkata")
+    last_ts = idx_ts[-1]
+    is_live_week = (last_ts.isocalendar().year == now_ts.isocalendar().year and last_ts.isocalendar().week == now_ts.isocalendar().week)
+    closed_end = n - 1 if is_live_week else n
+
+    alT = 0 if p["i_zFilt"] == "Only Fresh (0 Touch)" else (1 if p["i_zFilt"] == "Max 1-Time Tested" else int(p["i_maxT"]))
+    maxT = min(alT, int(p["i_maxT"]))
+    close_brk = (str(p["i_brkM"]).lower() == "close")
+    min_bar_idx = max(0, n - int(p["i_lb"]))
+
+    atr_arr = [0.0] * n
+    atr = 0.0
+    for i in range(n):
+        tr = (H[i] - L[i]) if i == 0 else max(H[i] - L[i], abs(H[i] - C[i - 1]), abs(L[i] - C[i - 1]))
+        atr = tr if i == 0 else ((atr * i + tr) / (i + 1) if i < 14 else (atr * 13.0 + tr) / 14.0)
+        atr_arr[i] = atr
+
+    zones = []
+    for i in range(n):
+        o0, h0, l0, c0 = O[i], H[i], L[i], C[i]
+        wA = atr_arr[i]
+
+        for j in range(len(zones) - 1, -1, -1):
+            z = zones[j]
+            d, tc, tp, bt, aw, bn = z["d"], z["tc"], z["tp"], z["bt"], z["aw"], z["bn"]
+            zr = abs(tp - bt)
+            touched = bool(z.get("touched", False) or aw or tc > 0)
+            max_mv = float(z.get("max_mv", 0.0))
+
+            if (d == 1 and l0 <= tp and l0 >= bt) or (d == -1 and h0 >= bt and h0 <= tp):
+                touched = True
+            if touched:
+                cur_mv = max(0.0, h0 - tp) if d == 1 else max(0.0, bt - l0)
+                if cur_mv > max_mv:
+                    max_mv = cur_mv
+
+            brk = (c0 < bt if close_brk else l0 < bt) if d == 1 else (c0 > tp if close_brk else h0 > tp)
+            done_1x = (touched and zr > 0 and max_mv >= 1.0 * zr)
+            if brk or done_1x:
+                zones.pop(j)
+                continue
+
+            if i - bn >= 1:
+                rq = float(p["i_tstP"]) / 100.0
+                if (d == 1 and c0 >= tp * (1.0 + rq)) or (d == -1 and c0 <= bt * (1.0 - rq)):
+                    aw = True
+                if aw and ((d == 1 and l0 <= tp and l0 >= bt) or (d == -1 and h0 >= bt and h0 <= tp)):
+                    tc += 1
+                    aw = False
+                if tc > maxT:
+                    zones.pop(j)
+                    continue
+
+            z["tc"], z["aw"], z["touched"], z["max_mv"] = tc, aw, touched, max_mv
+
+        if i >= closed_end or i <= (int(p["i_maxBC"]) + int(p["i_maxLC"]) + 2):
+            continue
+
+        for q in range(int(p["i_minLC"]), int(p["i_maxLC"]) + 1):
+            lo_idx = i - (q - 1)
+            if lo_idx < 0:
+                continue
+            loO = O[lo_idx]
+            if loO <= 0:
+                continue
+            loBd = abs(c0 - loO)
+            dir_v = 1 if c0 > loO else -1
+            if (p["i_side"] == "Only Demand" and dir_v != 1) or (p["i_side"] == "Only Supply" and dir_v != -1):
+                continue
+            loPct = (loBd / loO) * 100.0
+            ok = loPct >= (float(p["i_minLP"]) if q == 1 else max(float(p["i_minLP"]), 8.0))
+            mRq = float(p["i_minLP"]) if q == 1 else float(p["i_eachLP"])
+            hasCleanLo = False
+            for k in range(q):
+                ki = i - k
+                if ki < 0 or O[ki] <= 0:
+                    ok = False
+                    break
+                cB = abs(C[ki] - O[ki])
+                cR = max(H[ki] - L[ki], 0.0001)
+                cBodyPct = (cB / O[ki]) * 100.0
+                if cBodyPct > 4.0 and cB > (cR * 0.45):
+                    hasCleanLo = True
+                if (dir_v == 1 and C[ki] <= O[ki]) or (dir_v == -1 and C[ki] >= O[ki]) or cBodyPct < mRq:
+                    ok = False
+
+            if ok and hasCleanLo:
+                bBc, bTp, bBt, bSIdx = 0, 0.0, 0.0, -1
+                for bc in range(1, int(p["i_maxBC"]) + 1):
+                    if i - q - bc < 0:
+                        break
+                    bOk, sp = True, False
+                    q0 = i - q
+                    aH, aL = H[q0], L[q0]
+                    mxB, mnB = max(O[q0], C[q0]), min(O[q0], C[q0])
+                    pH, pL, pMx, pMn = aH, aL, mxB, mnB
+                    mBd, mBPct = 0.0, 0.0
+                    for b in range(bc):
+                        oi = i - (q + b)
+                        if O[oi] <= 0:
+                            bOk = False
+                            break
+                        bd = abs(C[oi] - O[oi])
+                        bPct = (bd / O[oi]) * 100.0
+                        if bPct > float(p["i_maxBB"]):
+                            bOk = False
+                        if b > 0:
+                            oi_prev = i - (q + b - 1)
+                            gp = max(min(O[oi_prev], C[oi_prev]) - max(O[oi], C[oi]), min(O[oi], C[oi]) - max(O[oi_prev], C[oi_prev]))
+                            if gp > (wA * 0.45) or ((gp / O[oi]) * 100.0) > 1.5:
+                                sp = True
+                        mBd, mBPct = max(mBd, bd), max(mBPct, bPct)
+                        aH, aL = max(aH, H[oi]), min(aL, L[oi])
+                        mxB, mnB = max(mxB, max(O[oi], C[oi])), min(mnB, min(O[oi], C[oi]))
+                        if not sp:
+                            pH, pL = max(pH, H[oi]), min(pL, L[oi])
+                            pMx, pMn = max(pMx, max(O[oi], C[oi])), min(pMn, min(O[oi], C[oi]))
+                    if not bOk:
+                        break
+                    li = i - (q + bc)
+                    if li < 0 or O[li] <= 0:
+                        break
+                    liB = abs(C[li] - O[li])
+                    liP = (liB / O[li]) * 100.0
+                    isRev = (dir_v == 1 and C[li] < O[li]) or (dir_v == -1 and C[li] > O[li])
+                    uH = H[q0] if isRev else pH
+                    uL = L[q0] if isRev else pL
+                    uMx = max(O[q0], C[q0]) if isRev else pMx
+                    uMn = min(O[q0], C[q0]) if isRev else pMn
+                    tightBase = (bc < 3) or ((uH - uL) <= (wA * 1.4))
+                    if tightBase and liP >= 2.8 and liB >= (wA * 0.55) and loBd >= (mBd * (1.8 if mBPct > 3.5 else 1.3)) and uL > 0:
+                        w2w = ((uH - uL) / uL * 100.0) <= float(p["i_w2wP"])
+                        q_after = i - (q - 1)
+                        expL = min(aL, L[q_after])
+                        expH = max(aH, H[q_after])
+                        prox_m = str(p["i_prox"])
+                        if dir_v == 1:
+                            zBt = expL if p["i_exp"] else aL
+                            zTp = uH if (prox_m == "Wick to Wick" or w2w) else (uMx if prox_m == "Body to Wick" else (uH if (uH - uMx) <= (uMx - zBt) * 0.35 else uMx))
+                        else:
+                            zTp = expH if p["i_exp"] else aH
+                            zBt = uL if (prox_m == "Wick to Wick" or w2w) else (uMn if prox_m == "Body to Wick" else (uL if (uMn - uL) <= (expH - uMn) * 0.35 else uMn))
+                        if (zTp - zBt) > 0 and loBd >= (float(p["i_minLB"]) * max(uMx - uMn, 0.0001)) and loBd >= ((zTp - zBt) * 0.45) and (c0 >= zTp if dir_v == 1 else c0 <= zBt):
+                            bBc, bTp, bBt, bSIdx = bc, zTp, zBt, i - (q + bc - 1)
+
+                if bBc > 0 and bSIdx >= min_bar_idx:
+                    if not any(z["bn"] == bSIdx for z in zones):
+                        zones.insert(0, {
+                            "d": dir_v, "tp": bTp, "bt": bBt, "en": i, "bn": bSIdx,
+                            "tc": 0, "fl": False, "aw": False, "touched": False,
+                            "max_mv": 0.0, "lo_pct": round(loPct, 2),
+                        })
+                        break
+
+    return _finalize_zones(_apply_overlap_tested(zones, maxT), float(C[-1]), p, max_d=int(p["i_maxD"]), max_s=int(p["i_maxS"]))
 def _scan_monthly(df, p):
     n = len(df)
     if n < 4: return []
@@ -107,8 +282,7 @@ def _scan_monthly(df, p):
     for i in range(n):
         o0, h0, l0, c0 = O[i], H[i], L[i], C[i]
         _update_zone_lifecycle(zones, h0, l0, c0, o0, p["tstMovePct"], maxT, strict_brk=True)
-        if i >= closed_end:
-            continue
+        if i >= closed_end: continue
         sdir = i > 1 and ((c0 > o0 and C[i-1] > O[i-1]) or (c0 < o0 and C[i-1] < O[i-1]))
         lo = 2 if (i > 2 and isL2[i] and isL2[i-1] and isBase[i-2] and sdir and not isRelBase[i]) else (1 if (is1[i] and i > 0 and (isBase[i-1] or isRelBase[i] or rev[i])) else 0)
         loBd = bd_g[i] if lo == 1 else (bd_g[i] + abs(C[i-1] - O[i-1]))
@@ -138,10 +312,12 @@ def _scan_monthly(df, p):
                         loRef = min(O[q], C[q]) if d == 1 else max(O[q], C[q])
                         zones.insert(0, {"d": d, "tp": zTp, "bt": zBt, "en": i - (lo - 1), "tc": itc, "fl": (itc > 0), "touched": (itc > 0), "max_mv": 0.0, "lo_pct": round((loBd / loRef) * 100.0, 2) if loRef > 0 else 0.0})
     return _finalize_zones(_apply_overlap_tested(zones, maxT), float(C[-1]), p)
+
 def scan_pine(df_raw, p):
     idx = pd.to_datetime(df_raw.index)
     grp = idx.date if p["tf"] == "1D" else (idx.to_period("W-SUN") if p["tf"] == "1W" else (idx.year * 12 + idx.month if p["tf"] == "1M" else (idx.year * 4 + (idx.month - 1) // 3 if p["tf"] == "3M" else (idx.year * 2 + (idx.month - 1) // 6 if p["tf"] == "6M" else idx.year))))
     df = df_raw.groupby(grp, sort=True).agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
+    if p["tf"] == "1W": return _scan_weekly(df, p)
     if p["tf"] == "1M": return _scan_monthly(df, p)
     n = len(df)
     if n < 4: return []
