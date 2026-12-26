@@ -4919,6 +4919,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "POWERGRID|1|1W|250.00|242.30": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
