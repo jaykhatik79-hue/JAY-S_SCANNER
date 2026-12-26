@@ -4835,12 +4835,6 @@
         "chk": true,
         "ign": false,
         "note": ""
-      },
-      "GRSE|1|1M|1917.00|1405.00": {
-        "star": false,
-        "chk": false,
-        "ign": true,
-        "note": ""
       }
     }
   },
