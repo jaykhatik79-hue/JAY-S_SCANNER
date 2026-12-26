@@ -4847,6 +4847,12 @@
         "chk": false,
         "ign": false,
         "note": ""
+      },
+      "MEDANTA|1|1W|1490.00|1408.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
