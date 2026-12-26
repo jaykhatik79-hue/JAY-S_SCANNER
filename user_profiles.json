@@ -4841,6 +4841,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "KIMS|1|1W|734.90|702.40": {
+        "star": true,
+        "chk": false,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
