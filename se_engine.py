@@ -107,11 +107,10 @@ def _scan_weekly(df, p):
     if n < 6:
         return []
     O, H, L, C = df["Open"].values, df["High"].values, df["Low"].values, df["Close"].values
-    idx_ts = pd.to_datetime(df.index)
-    now_ts = pd.Timestamp.now(tz="Asia/Kolkata")
-    last_ts = idx_ts[-1]
-    is_live_week = (int(last_ts.strftime("%G")) == int(now_ts.strftime("%G")) and int(last_ts.strftime("%V")) == int(now_ts.strftime("%V")))
-    closed_end = n - 1 if is_live_week else n
+    last_wk_start = pd.Timestamp(df.index[-1])
+    now_naive = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
+    cur_wk_start = (now_naive - pd.Timedelta(days=now_naive.weekday())).normalize()
+    closed_end = n - 1 if last_wk_start >= cur_wk_start else n
 
     alT = 0 if p["i_zFilt"] == "Only Fresh (0 Touch)" else (1 if p["i_zFilt"] == "Max 1-Time Tested" else int(p["i_maxT"]))
     maxT = min(alT, int(p["i_maxT"]))
@@ -320,7 +319,9 @@ def _scan_monthly(df, p):
 
 def scan_pine(df_raw, p):
     idx = pd.to_datetime(df_raw.index)
-    grp = idx.date if p["tf"] == "1D" else (idx.to_period("W-SUN") if p["tf"] == "1W" else (idx.year * 12 + idx.month if p["tf"] == "1M" else (idx.year * 4 + (idx.month - 1) // 3 if p["tf"] == "3M" else (idx.year * 2 + (idx.month - 1) // 6 if p["tf"] == "6M" else idx.year))))
+    if getattr(idx, "tz", None) is not None: idx = idx.tz_localize(None)
+    wk_grp = (idx - pd.to_timedelta(idx.weekday, unit="D")).normalize()
+    grp = idx.date if p["tf"] == "1D" else (wk_grp if p["tf"] == "1W" else (idx.year * 12 + idx.month if p["tf"] == "1M" else (idx.year * 4 + (idx.month - 1) // 3 if p["tf"] == "3M" else (idx.year * 2 + (idx.month - 1) // 6 if p["tf"] == "6M" else idx.year))))
     df = df_raw.groupby(grp, sort=True).agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
     if p["tf"] == "1W": return _scan_weekly(df, p)
     if p["tf"] == "1M": return _scan_monthly(df, p)
