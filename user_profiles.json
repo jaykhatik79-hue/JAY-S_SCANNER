@@ -4835,6 +4835,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "MAXHEALTH|1|1W|1087.80|1024.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
