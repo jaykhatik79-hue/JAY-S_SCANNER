@@ -99,6 +99,7 @@ def _finalize_zones(zones, cmp, p, max_d=None, max_s=None):
         if touched and zr > 0 and max_mv >= 1.0 * zr:
             continue
         z["status"] = "🔥 In Zone" if touched else "🟢 Fresh"
+        z.setdefault("created_dt", "")
         if d == 1 and dc < lim_d:
             dc += 1
             out.append(z)
@@ -238,7 +239,7 @@ def _scan_daily(df, p):
                                 lo_ref = min(O[f_idx], C[f_idx - 1]) if allBull else max(O[f_idx], C[f_idx - 1])
                                 zones.insert(0, {
                                     "d": 1 if allBull else -1, "tp": tp, "bt": bt, "en": i,
-                                    "dt": idx_ts[zStart], "zStart": zStart,
+                                    "dt": idx_ts[zStart], "zStart": zStart, "created_dt": cur_dt.strftime("%Y-%m-%d"),
                                     "tc": 0, "fl": False, "inz": False, "touched": False,
                                     "max_mv": 0.0, "lo_pct": round((totMove / lo_ref) * 100.0, 2) if lo_ref > 0 else 0.0,
                                 })
@@ -380,11 +381,10 @@ def _scan_weekly(df, p):
 
                 if bBc > 0 and bSIdx >= min_bar_idx:
                     if not any(z["bn"] == bSIdx for z in zones):
-                        zones.insert(0, {"d": dir_v, "tp": bTp, "bt": bBt, "en": i, "bn": bSIdx, "tc": 0, "fl": False, "aw": False, "touched": False, "max_mv": 0.0, "lo_pct": round(loPct, 2)})
+                        zones.insert(0, {"d": dir_v, "tp": bTp, "bt": bBt, "en": i, "bn": bSIdx, "created_dt": idx_ts[i].strftime("%Y-%m-%d"), "tc": 0, "fl": False, "aw": False, "touched": False, "max_mv": 0.0, "lo_pct": round(loPct, 2)})
                         break
 
     return _finalize_zones(_apply_overlap_tested(zones, maxT), float(C[-1]), p, max_d=int(p["i_maxD"]), max_s=int(p["i_maxS"]))
-
 def _scan_monthly(df, p):
     n = len(df)
     if n < 4: return []
@@ -437,14 +437,16 @@ def _scan_monthly(df, p):
                     itc = 1 if (lo == 2 and ((d == 1 and l0 <= zTp and l0 >= zBt) or (d == -1 and h0 >= zBt and h0 <= zTp))) else 0
                     if itc <= maxT:
                         loRef = min(O[q], C[q]) if d == 1 else max(O[q], C[q])
-                        zones.insert(0, {"d": d, "tp": zTp, "bt": zBt, "en": i - (lo - 1), "tc": itc, "fl": (itc > 0), "touched": (itc > 0), "max_mv": 0.0, "lo_pct": round((loBd / loRef) * 100.0, 2) if loRef > 0 else 0.0})
+                        ym_v = int(df.index[i])
+                        cdt = f"{ym_v // 12:04d}-{(ym_v % 12) + 1:02d}-01"
+                        zones.insert(0, {"d": d, "tp": zTp, "bt": zBt, "en": i - (lo - 1), "created_dt": cdt, "tc": itc, "fl": (itc > 0), "touched": (itc > 0), "max_mv": 0.0, "lo_pct": round((loBd / loRef) * 100.0, 2) if loRef > 0 else 0.0})
     return _finalize_zones(_apply_overlap_tested(zones, maxT), float(C[-1]), p)
 
 def scan_pine(df_raw, p):
     idx = pd.to_datetime(df_raw.index)
     if getattr(idx, "tz", None) is not None: idx = idx.tz_localize(None)
     wk_grp = (idx - pd.to_timedelta(idx.weekday, unit="D")).normalize()
-    grp = idx.normalize() if p["tf"] == "1D" else (wk_grp if p["tf"] == "1W" else (idx.year * 12 + idx.month if p["tf"] == "1M" else (idx.year * 4 + (idx.month - 1) // 3 if p["tf"] == "3M" else (idx.year * 2 + (idx.month - 1) // 6 if p["tf"] == "6M" else idx.year))))
+    grp = idx.normalize() if p["tf"] == "1D" else (wk_grp if p["tf"] == "1W" else (idx.year * 12 + (idx.month - 1) if p["tf"] == "1M" else (idx.year * 4 + (idx.month - 1) // 3 if p["tf"] == "3M" else (idx.year * 2 + (idx.month - 1) // 6 if p["tf"] == "6M" else idx.year))))
     df = df_raw.groupby(grp, sort=True).agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
     if p["tf"] == "1D": return _scan_daily(df, p)
     if p["tf"] == "1W": return _scan_weekly(df, p)
@@ -495,5 +497,8 @@ def scan_pine(df_raw, p):
                     zTp = (bH if wtw else bBH) if d == 1 else (max(aH, max(h0, H[i-1]) if lo == 2 else h0) if p["expMark"] else bH)
                     zBt = (min(aL, min(l0, L[i-1]) if lo == 2 else l0) if p["expMark"] else aL) if d == 1 else (bL if wtw else bBL)
                     itc = 1 if (lo == 2 and ((d == 1 and l0 <= zTp and l0 >= zBt) or (d == -1 and h0 >= zBt and h0 <= zTp))) else 0
-                    if itc <= maxT: zones.insert(0, {"d": d, "tp": zTp, "bt": zBt, "en": i - (lo - 1), "tc": itc, "fl": (itc > 0), "touched": (itc > 0), "max_mv": 0.0, "lo_pct": lo_pct})
+                    if itc <= maxT:
+                        gv = int(df.index[i])
+                        cdt = f"{gv // 4:04d}-{((gv % 4) * 3) + 1:02d}-01" if p["tf"] == "3M" else (f"{gv // 2:04d}-{((gv % 2) * 6) + 1:02d}-01" if p["tf"] == "6M" else f"{gv:04d}-01-01")
+                        zones.insert(0, {"d": d, "tp": zTp, "bt": zBt, "en": i - (lo - 1), "created_dt": cdt, "tc": itc, "fl": (itc > 0), "touched": (itc > 0), "max_mv": 0.0, "lo_pct": lo_pct})
     return _finalize_zones(_apply_overlap_tested(zones, maxT), float(C[-1]), p)
