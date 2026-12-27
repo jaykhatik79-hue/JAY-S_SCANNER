@@ -5165,6 +5165,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "MAXHEALTH|1W|DEM|1087.80|1024.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5340,7 +5346,7 @@
       "TECHNOE|1M|DEM|771.75|607.20": "2026-12-28",
       "CONCOR|1M|SUP|624.08|868.00": "2026-12-28",
       "GEOJITFSL|1M|SUP|115.66|177.00": "2026-12-28",
-      "MAXHEALTH|1W|DEM|1087.80|1024.00": "2026-12-28",
+      "MAXHEALTH|1W|DEM|1087.80|1024.00": "1970-01-01",
       "SUNDRMFAST|1W|SUP|1016.90|1126.50": "2026-12-28",
       "WONDERLA|1W|DEM|488.40|447.05": "1970-01-01",
       "ICICIGI|1W|SUP|1680.10|1786.00": "2026-12-28",
