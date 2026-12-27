@@ -5015,6 +5015,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "WOCKPHARMA|1W|DEM|2244.40|2051.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5195,7 +5201,7 @@
       "WONDERLA|1W|DEM|488.40|447.05": "1970-01-01",
       "ICICIGI|1W|SUP|1680.10|1786.00": "2026-12-28",
       "TITAN|1W|DEM|4704.80|4538.00": "1970-01-01",
-      "WOCKPHARMA|1W|DEM|2244.40|2051.00": "2026-12-28",
+      "WOCKPHARMA|1W|DEM|2244.40|2051.00": "1970-01-01",
       "YATHARTH|1W|DEM|1098.00|1034.05": "2026-12-28",
       "GRANULES|1W|DEM|827.40|768.20": "2026-12-28",
       "NETWEB|1W|DEM|4179.00|3974.00": "2026-12-28",
