@@ -8,6 +8,7 @@ TF_UI_MAP = [("D", "1D"), ("W", "1W"), ("M", "1M"), ("Q", "3M"), ("HY", "6M"), (
 TF_SHORT = {"1D": "D", "1W": "W", "1M": "M", "3M": "Q", "6M": "HY", "1Y": "Y"}
 HTF_SET = {"1M", "3M", "6M", "1Y", "M", "Q", "HY", "Y"}
 TF_RANK = {"1D": 1, "D": 1, "1W": 2, "W": 2, "1M": 3, "M": 3, "3M": 4, "Q": 4, "6M": 5, "HY": 5, "1Y": 6, "Y": 6}
+TF_DEFAULT_PROX = {"1D": 5.0, "1W": 5.0, "1M": 10.0, "3M": 10.0, "6M": 10.0, "1Y": 10.0}
 
 PSU_BANKS = {"SBIN", "PNB", "BANKBARODA", "CANBK", "UNIONBANK", "INDIANB", "IOB", "UCOBANK", "CENTRALBK", "MAHABANK", "BANKINDIA", "PSB"}
 PVT_BANKS = {"HDFCBANK", "ICICIBANK", "KOTAKBANK", "AXISBANK", "INDUSINDBK", "FEDERALBNK", "IDFCFIRSTB", "BANDHANBNK", "RBLBANK", "AUBANK", "CUB", "KARURVYSYA", "YESBANK", "SOUTHBANK", "DCBBANK", "CSBBANK", "J&KBANK"}
@@ -91,8 +92,8 @@ def _scan_one_symbol(args):
     except Exception:
         return sym, 0.0, is_idx, sb, wt, slbl, []
 
-def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_map: dict, custom_nm: str, dl, rtf_mode: bool = False, force_refresh: bool = False) -> list:
-    cache_store = st.session_state.setdefault("_se_scan_cache_v3", {})
+def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, sym_wl_map: dict, custom_nm: str, dl, rtf_mode: bool = False, force_refresh: bool = False) -> list:
+    cache_store = st.session_state.setdefault("_se_scan_cache_v5", {})
     if force_refresh:
         cache_store.clear()
 
@@ -101,7 +102,6 @@ def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_
     lwts = dl.get_live_sector_weights(asecs) if hasattr(dl, "get_live_sector_weights") else {}
     scan_pool = list(dict.fromkeys(list(act_tfs) + [t for t in TFS if t in HTF_SET and codes.get(t)]))
     parsed_map = {tf: parse_pine(codes[tf], tf) for tf in scan_pool if codes.get(tf)}
-    prox_lim = float(se.get("prox_rng", 1.5))
 
     to_compute, cached_results = [], {}
     for sym, df_s in scan_dmap.items():
@@ -133,6 +133,7 @@ def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_
             if sz["tf"] not in act_tfs:
                 continue
             in_z, dp = sz["in_z"], sz["dp"]
+            tf_prox = float(TF_DEFAULT_PROX.get(sz["tf"], 10.0))
             htf_hits = sorted(list({hz["tf"] for hz in sym_zones if hz["d"] == sz["d"] and hz["tf"] in HTF_SET and TF_RANK.get(hz["tf"], 0) >= TF_RANK.get(sz["tf"], 0) and hz["is_reacting"] and (hz["tf"] != sz["tf"] or hz["in_z"] or abs(hz["dp"]) <= 3.0)}), key=lambda x: TF_RANK.get(x, 0), reverse=True)
             rtf_htf = htf_hits[0] if htf_hits else ""
             is_rtf = bool(rtf_htf)
@@ -140,7 +141,7 @@ def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_
             is_fresh = (stl == "🟢 Fresh")
             if rtf_mode and not is_rtf:
                 continue
-            if not rtf_mode and not (in_z or abs(dp) <= prox_lim):
+            if not rtf_mode and not (in_z or abs(dp) <= tf_prox):
                 continue
             rows.append({
                 "_d": sz["d"], "_sec_raw": sb, "_is_idx": is_idx,
@@ -161,37 +162,38 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     if not _has_access(profs, uch, admins, dl): return
 
     codes = get_shared_codes()
-    se = u_data.setdefault("se_prefs", {"prox_rng": 1.5, "tg_trig": 0.5, "tg_tok": "", "tg_cid": "", "tg_head": "🚨 PRIJEX Sniper Alert", "tg_foot": "", "tg_fields": ["Direction (DEMAND/SUPPLY)", "Timeframe (TF)", "Proximal Price", "Distal Price", "CMP (Current Price)", "Distance %", "Sector & Weightage"], "auto_run": True})
+    se = u_data.setdefault("se_prefs", {"tg_trig": 0.5, "tg_tok": "", "tg_cid": "", "tg_head": "🚨 PRIJEX Sniper Alert", "tg_foot": "", "tg_fields": ["Direction (DEMAND/SUPPLY)", "Timeframe (TF)", "Proximal Price", "Distal Price", "CMP (Current Price)", "Distance %", "Sector & Weightage"], "auto_run": True})
     user_prof = profs.setdefault(uch, {})
     marks = user_prof.setdefault("zone_marks", {})
-    stk_checks = user_prof.setdefault("stock_checks", {})
+    seen_zones = user_prof.setdefault("seen_zones", {})
 
-    def _today_ist() -> str:
-        return pd.Timestamp.now(tz="Asia/Kolkata").strftime("%Y-%m-%d")
+    today_str = pd.Timestamp.now(tz="Asia/Kolkata").strftime("%Y-%m-%d")
 
-    def _on_mark(uid: str, action: str, sym: str = "", tf_str: str = ""):
+    def _on_mark(uid: str, action: str):
         cur = marks.setdefault(uid, {"star": False, "chk": False, "ign": False, "note": ""})
-        if action == "star": cur["star"] = not cur.get("star", False)
+        if action == "star":
+            cur["star"] = not cur.get("star", False)
         elif action == "chk":
             new_chk = not cur.get("chk", False)
             cur["chk"] = new_chk
-            s_up = str(sym or "").strip().upper()
-            tf_s = TF_SHORT.get(str(tf_str or "").strip(), str(tf_str or "").strip())
-            if s_up and new_chk:
-                sc = stk_checks.setdefault(s_up, {"dt": _today_ist(), "tfs": []})
-                sc["dt"] = _today_ist()
-                if tf_s and tf_s not in sc["tfs"]:
-                    sc["tfs"].append(tf_s)
-        elif action == "ign": cur["ign"] = True
-        elif action == "restore": cur["ign"] = False
-        if not (cur.get("star") or cur.get("chk") or cur.get("ign") or str(cur.get("note", "")).strip()): marks.pop(uid, None)
-        dl.push_profiles_to_github(profs, f"Mark {uch} {uid}"); st.rerun()
+            if new_chk:
+                seen_zones[uid] = "1970-01-01"
+        elif action == "ign":
+            cur["ign"] = True
+        elif action == "restore":
+            cur["ign"] = False
+        if not (cur.get("star") or cur.get("chk") or cur.get("ign") or str(cur.get("note", "")).strip()):
+            marks.pop(uid, None)
+        dl.push_profiles_to_github(profs, f"Mark {uch} {uid}")
+        st.rerun()
 
     def _on_note(uid: str, note_text: str):
         cur = marks.setdefault(uid, {"star": False, "chk": False, "ign": False, "note": ""})
         cur["note"] = str(note_text or "").strip()
-        if not (cur.get("star") or cur.get("chk") or cur.get("ign") or cur["note"]): marks.pop(uid, None)
-        dl.push_profiles_to_github(profs, f"Note {uch} {uid}"); st.rerun()
+        if not (cur.get("star") or cur.get("chk") or cur.get("ign") or cur["note"]):
+            marks.pop(uid, None)
+        dl.push_profiles_to_github(profs, f"Note {uch} {uid}")
+        st.rerun()
 
     r1_c1, r1_c2, r1_c3, r1_c4 = st.columns([0.95, 0.95, 1.45, 1.85])
     dir_key = f"se_dir_{uch}"
@@ -223,15 +225,9 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         act_tfs = [real_tf for i, (short_lbl, real_tf) in enumerate(TF_UI_MAP) if tf_cols[i + 1].checkbox(short_lbl, value=(real_tf in ("1D", "1W", "1M")), key=f"se_tf_{uch}_{real_tf}") and codes.get(real_tf)]
     with r2_right:
         f_c1, f_c2, f_c3 = st.columns([2.2, 0.65, 1.15])
-        stat_filter = f_c1.selectbox("Status Filter", ["All Zones", "🆕 New After Check", "⭐ Starred Only", "🟢 Fresh Only", "🔥 In-Zone Only", "⚡ RTF (HTF Support)"], label_visibility="collapsed", key=f"se_stat_{uch}")
+        stat_filter = f_c1.selectbox("Status Filter", ["All Zones", "🆕 New Zones", "⭐ Starred Only", "🟢 Fresh Only", "🔥 In-Zone Only", "⚡ RTF (HTF Support)"], label_visibility="collapsed", key=f"se_stat_{uch}")
         refresh_now = f_c2.button("🔄", help="Refresh Scan", use_container_width=True, key=f"se_ref_{uch}")
         pulse_slot = f_c3.empty()
-
-    pr_c1, pr_c2 = st.columns([1.1, 4.1])
-    pr_c1.markdown("**Zone Proximity %**")
-    new_prox = pr_c2.slider("Zone Proximity %", min_value=0.5, max_value=15.0, value=float(se.get("prox_rng", 1.5)), step=0.5, label_visibility="collapsed", key=f"se_prox_{uch}")
-    if float(new_prox) != float(se.get("prox_rng", 1.5)):
-        se["prox_rng"] = float(new_prox); dl.push_profiles_to_github(profs, f"Prox {uch}")
 
     if not act_tfs: st.info("Select at least one active Timeframe (D, W, M, Q, HY, Y)."); return
     if len(sel_wls) == 1 and sel_wls[0] == wch:
@@ -247,32 +243,38 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         scan_dmap = dl.get_hist(uniq_tks)
 
     if refresh_now: st.cache_data.clear()
-    is_rtf_mode, prox_lim = (stat_filter == "⚡ RTF (HTF Support)"), float(se.get("prox_rng", 1.5))
-    rows = _collect_rows(scan_dmap, act_tfs, codes, se, sym_wl_map, custom_nm, dl, rtf_mode=is_rtf_mode, force_refresh=refresh_now)
+    is_rtf_mode = (stat_filter == "⚡ RTF (HTF Support)")
+    rows = _collect_rows(scan_dmap, act_tfs, codes, sym_wl_map, custom_nm, dl, rtf_mode=is_rtf_mode, force_refresh=refresh_now)
     if not rows:
         pulse_slot.markdown(render_pulse_ring(0, 0, st.session_state[dir_key]), unsafe_allow_html=True)
-        st.info(f"No zones found within ±{prox_lim}% for selected filters."); return
+        st.info("No zones found within default range (D/W: ±5%, M/Q/HY/Y: ±10%)."); return
 
     df_all = pd.DataFrame(rows).sort_values(by=["_ad", "Stock"], ascending=[True, True]).drop_duplicates(subset=["_d", "Stock"], keep="first")
     df_all["_uid"] = df_all.apply(lambda row: make_zone_uid(row.to_dict()), axis=1)
     df_all["_is_star"] = df_all["_uid"].apply(lambda u: bool(marks.get(u, {}).get("star", False)))
+    df_all["_is_chk"] = df_all["_uid"].apply(lambda u: bool(marks.get(u, {}).get("chk", False)))
     df_all["_is_ign"] = df_all["_uid"].apply(lambda u: bool(marks.get(u, {}).get("ign", False)))
 
-    def _enrich_check_info(row):
-        s_up = str(row["Stock"]).strip().upper()
-        sc = stk_checks.get(s_up)
-        if not sc:
-            return "", False
-        chk_tfs = [t for t in sc.get("tfs", []) if t]
-        chk_dt = str(sc.get("dt", "")).strip()
-        crt_dt = str(row.get("_created_dt", "")).strip()
-        is_new = bool(chk_dt and crt_dt and crt_dt > chk_dt)
-        lbl = (", ".join(chk_tfs)) if chk_tfs else "Checked"
-        return lbl, is_new
+    seen_dirty = False
+    today_dt = pd.Timestamp(today_str)
+    new_flags = []
+    for _, row in df_all.iterrows():
+        uid = row["_uid"]
+        is_c = bool(row["_is_chk"])
+        if uid not in seen_zones:
+            seen_zones[uid] = "1970-01-01" if is_c else today_str
+            seen_dirty = True
+        first_dt_str = str(seen_zones.get(uid, today_str))
+        try:
+            age_days = (today_dt - pd.Timestamp(first_dt_str)).days
+        except Exception:
+            age_days = 0
+        new_flags.append((not is_c) and (age_days <= 2))
 
-    enriched = df_all.apply(_enrich_check_info, axis=1)
-    df_all["_chk_tfs_lbl"] = [x[0] for x in enriched]
-    df_all["_is_new_zone"] = [x[1] for x in enriched]
+    if seen_dirty:
+        dl.push_profiles_to_github(profs, f"Seen {uch}")
+
+    df_all["_is_new_zone"] = new_flags
 
     st.session_state.setdefault("se_sent", set())
     trig_lim = float(se.get("tg_trig", 0.5))
@@ -283,7 +285,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
                 st.session_state["se_sent"].add(aid); tg_send(se.get("tg_tok", ""), se.get("tg_cid", ""), build_normal_msg(se, r))
 
     if sel_sec != "All Sectors": df_all = df_all[df_all["_sec_raw"].str.upper() == sel_sec.upper()]
-    if stat_filter == "🆕 New After Check": df_all = df_all[df_all["_is_new_zone"] == True]
+    if stat_filter == "🆕 New Zones": df_all = df_all[df_all["_is_new_zone"] == True]
     elif stat_filter == "⭐ Starred Only": df_all = df_all[df_all["_is_star"] == True]
     elif stat_filter == "🟢 Fresh Only": df_all = df_all[df_all["Is_Fresh"] == True]
     elif stat_filter == "🔥 In-Zone Only": df_all = df_all[df_all["In_Zone"] == True]
@@ -294,9 +296,9 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     pulse_slot.markdown(render_pulse_ring(len(dem_df), len(sup_df), active_dir), unsafe_allow_html=True)
     render_rocket_bg(len(dem_df), len(sup_df))
 
-    render_zone_cards(dem_df if active_dir == "DEMAND" else sup_df, max_prox=None if is_rtf_mode else prox_lim, marks=marks, on_mark=_on_mark, on_note=_on_note, is_ignored_sec=False, key_prefix="act")
+    render_zone_cards(dem_df if active_dir == "DEMAND" else sup_df, marks=marks, on_mark=_on_mark, on_note=_on_note, is_ignored_sec=False, key_prefix="act")
     ign_dir_df = df_ignored[df_ignored["_d"] == (1 if active_dir == "DEMAND" else -1)].copy()
     if not ign_dir_df.empty:
         st.markdown("---")
         with st.expander(f"🚫 No Interested Zones ({len(ign_dir_df)})", expanded=False):
-            render_zone_cards(ign_dir_df, max_prox=None, marks=marks, on_mark=_on_mark, on_note=_on_note, is_ignored_sec=True, key_prefix="ign")
+            render_zone_cards(ign_dir_df, marks=marks, on_mark=_on_mark, on_note=_on_note, is_ignored_sec=True, key_prefix="ign")
