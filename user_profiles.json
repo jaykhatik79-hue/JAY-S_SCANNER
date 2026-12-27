@@ -5003,6 +5003,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "NIFTY MNC|1M|DEM|30238.20|27418.65": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5034,7 +5040,7 @@
       }
     },
     "seen_zones": {
-      "NIFTY MNC|1M|DEM|30238.20|27418.65": "2026-12-28",
+      "NIFTY MNC|1M|DEM|30238.20|27418.65": "1970-01-01",
       "NIFTY REALTY|1M|DEM|906.85|770.95": "2026-12-28",
       "NIFTY CONSUMER DURABLES|1M|DEM|40641.43|37363.12": "2026-12-28",
       "NIFTY BANK|1W|DEM|61034.10|58877.85": "2026-12-28",
