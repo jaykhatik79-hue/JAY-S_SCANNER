@@ -5207,6 +5207,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "BALRAMCHIN|1D|DEM|625.00|609.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5479,7 +5485,7 @@
       "THANGAMAYL|1D|DEM|3309.40|3120.40": "2026-12-28",
       "LT|1D|SUP|4371.70|4440.00": "2026-12-28",
       "SIEMENS|1D|DEM|3600.00|3515.00": "2026-12-28",
-      "BALRAMCHIN|1D|DEM|625.00|609.00": "2026-12-28",
+      "BALRAMCHIN|1D|DEM|625.00|609.00": "1970-01-01",
       "EIHOTEL|1D|SUP|360.55|368.20": "2026-12-28",
       "JSWSTEEL|1D|DEM|1263.60|1245.00": "2026-12-28",
       "LUPIN|1D|DEM|2048.00|1997.80": "2026-12-28",
