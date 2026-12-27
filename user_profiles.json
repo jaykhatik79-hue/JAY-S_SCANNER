@@ -5057,6 +5057,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "CHOICEIN|1W|DEM|376.50|354.75": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5245,7 +5251,7 @@
       "AFFLE|1W|SUP|1558.00|1716.70": "2026-12-28",
       "PIDILITIND|1W|DEM|1624.00|1533.00": "1970-01-01",
       "PNBHOUSING|1W|DEM|1117.30|1052.70": "1970-01-01",
-      "CHOICEIN|1W|DEM|376.50|354.75": "2026-12-28",
+      "CHOICEIN|1W|DEM|376.50|354.75": "1970-01-01",
       "PFIZER|1W|SUP|3808.20|4123.90": "2026-12-28",
       "INGERRAND|1W|DEM|3909.90|3786.50": "2026-12-28",
       "JUNIPER|1W|DEM|208.21|192.62": "2026-12-28",
