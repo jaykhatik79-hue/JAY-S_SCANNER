@@ -5303,6 +5303,18 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SUNPHARMA|1D|DEM|2095.20|2069.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
+      },
+      "NEULANDLAB|1D|DEM|23000.00|22405.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5562,7 +5574,7 @@
       "PRAJIND|1D|SUP|236.65|244.50": "2026-12-28",
       "RELIGARE|1D|SUP|239.00|244.30": "2026-12-28",
       "CROMPTON|1D|DEM|210.00|199.19": "1970-01-01",
-      "NEULANDLAB|1D|DEM|23000.00|22405.00": "2026-12-28",
+      "NEULANDLAB|1D|DEM|23000.00|22405.00": "1970-01-01",
       "WELENT|1D|DEM|638.05|623.05": "2026-12-28",
       "WHIRLPOOL|1D|DEM|728.00|706.00": "1970-01-01",
       "SUBROS|1D|DEM|612.95|591.35": "2026-12-28",
