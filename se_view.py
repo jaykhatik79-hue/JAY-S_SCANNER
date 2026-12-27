@@ -158,6 +158,128 @@ def _bull_bear_svg(is_dem: bool) -> str:
     if is_dem:
         return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c1-3 4-4 6-2l2 2 2-2c2-2 5-1 6 2"/><path d="M6 10c0 5 3 9 6 9s6-4 6-9"/><circle cx="9.5" cy="11.5" r="1"/><circle cx="14.5" cy="11.5" r="1"/><path d="M10 15.5h4"/></svg>'
     return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M5 11c0 5 3 9 7 9s7-4 7-9c0-3-3-5-7-5s-7 2-7 5z"/><circle cx="9.5" cy="11.5" r="1"/><circle cx="14.5" cy="11.5" r="1"/><path d="M10 15.5c1 .8 3 .8 4 0"/></svg>'
+_TF_SHORT_MAP = {"1D": "D", "1W": "W", "1M": "M", "3M": "Q", "6M": "HY", "1Y": "Y"}
+
+def _inject_card_scripts():
+    components.html(
+        """
+        <script>
+        (function() {
+            const doc = window.parent.document;
+            if (doc._pjxSmartCheckInstalled) return;
+            doc._pjxSmartCheckInstalled = true;
+            let hoverTimer = null;
+            doc.addEventListener('mouseover', function(e) {
+                const btn = e.target && e.target.closest('button');
+                if (!btn) return;
+                const txt = (btn.innerText || '').trim();
+                if (txt === '✅' || txt === '☑️') {
+                    clearTimeout(hoverTimer);
+                    hoverTimer = setTimeout(function() {
+                        btn.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window.parent }));
+                        btn.click();
+                    }, 2000);
+                }
+            }, true);
+            doc.addEventListener('mouseout', function(e) {
+                const btn = e.target && e.target.closest('button');
+                if (btn) clearTimeout(hoverTimer);
+            }, true);
+        })();
+        </script>
+        """,
+        height=0,
+        width=0,
+    )
+
+def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, on_mark=None, on_note=None, on_tf_checks=None, is_ignored_sec: bool = False, key_prefix: str = "act"):
+    if df_sub is None or df_sub.empty:
+        st.info("No matching zones in this direction.")
+        return
+    marks = marks or {}
+    _inject_card_scripts()
+    st.markdown(
+        """
+        <style>
+        @keyframes pjxNewBadgeGlow {
+            0%, 100% { box-shadow: 0 0 6px rgba(56, 189, 248, 0.55); transform: scale(1); }
+            50% { box-shadow: 0 0 14px rgba(250, 204, 21, 0.85); transform: scale(1.05); }
+        }
+        .pjx-zcard {
+            position: relative;
+            border-radius: 14px;
+            padding: 11px 12px 9px 12px;
+            margin-bottom: 6px;
+            border: 1.5px solid rgba(148, 163, 184, 0.25);
+            background: rgba(15, 23, 42, 0.88);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            overflow: hidden;
+            min-height: 116px;
+        }
+        .pjx-zcard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.50);
+        }
+        .pjx-card-front {
+            transition: opacity 0.18s ease;
+        }
+        .pjx-card-back {
+            position: absolute;
+            inset: 0;
+            padding: 10px 12px 9px 12px;
+            background: linear-gradient(160deg, rgba(15, 23, 42, 0.98) 0%, rgba(17, 24, 39, 0.98) 100%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .pjx-zcard:hover .pjx-card-front {
+            opacity: 0;
+        }
+        .pjx-zcard:hover .pjx-card-back {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .pjx-top-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px;
+        }
+        .pjx-stk {
+            font-weight: 800; font-size: 14.5px; color: #f8fafc; letter-spacing: 0.3px;
+            display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+        }
+        .pjx-tf-pill {
+            font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+            background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.40);
+        }
+        .pjx-chk-pill {
+            font-size: 10px; font-weight: 800; padding: 1.5px 6px; border-radius: 6px;
+            background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45);
+        }
+        .pjx-new-pill {
+            font-size: 10px; font-weight: 900; padding: 1.5px 6px; border-radius: 6px;
+            background: linear-gradient(135deg, #0284c7 0%, #eab308 100%);
+            color: #ffffff; letter-spacing: 0.3px;
+            animation: pjxNewBadgeGlow 2s ease-in-out infinite;
+        }
+        .pjx-sec-line {
+            font-size: 11px; font-weight: 700; margin-bottom: 6px; opacity: 0.92;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .pjx-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 11.5px; color: #cbd5e1;
+        }
+        .pjx-val { font-weight: 800; color: #f8fafc; }
+        .pjx-foot {
+            margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(148, 163, 184, 0.15);
+            display: flex; justify-content: space-between; align-items: center; font-size: 11px;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     df_sorted = df_sub.copy()
     df_sorted["_sec_grp"] = df_sorted["_sec_raw"].fillna("OTHER").astype(str).str.upper()
     sec_order = (
