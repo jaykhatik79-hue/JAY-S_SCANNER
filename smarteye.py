@@ -5,6 +5,7 @@ from se_engine import TFS, get_shared_codes, parse_pine, scan_pine
 from se_view import tg_send, build_normal_msg, render_zone_cards, render_pulse_ring, render_rocket_bg, make_zone_uid
 
 TF_UI_MAP = [("D", "1D"), ("W", "1W"), ("M", "1M"), ("Q", "3M"), ("HY", "6M"), ("Y", "1Y")]
+TF_SHORT = {"1D": "D", "1W": "W", "1M": "M", "3M": "Q", "6M": "HY", "1Y": "Y"}
 HTF_SET = {"1M", "3M", "6M", "1Y", "M", "Q", "HY", "Y"}
 TF_RANK = {"1D": 1, "D": 1, "1W": 2, "W": 2, "1M": 3, "M": 3, "3M": 4, "Q": 4, "6M": 5, "HY": 5, "1Y": 6, "Y": 6}
 
@@ -66,21 +67,34 @@ def _scan_one_symbol(args):
         cmp = round(float(df_s["Close"].iloc[-1]), 2)
         sym_zones = []
         for tf, p in parsed_map.items():
-            for z in scan_pine(df_s, p):
+            try:
+                z_list = scan_pine(df_s, p)
+            except Exception:
+                z_list = []
+            for z in z_list:
                 px = round(z["tp"] if z["d"] == 1 else z["bt"], 2)
                 ds = round(z["bt"] if z["d"] == 1 else z["tp"], 2)
-                if (z["d"] == 1 and cmp < ds) or (z["d"] == -1 and cmp > ds): continue
+                if (z["d"] == 1 and cmp < ds) or (z["d"] == -1 and cmp > ds):
+                    continue
                 in_z = (ds <= cmp <= px) if z["d"] == 1 else (px <= cmp <= ds)
                 dp = round((cmp - px) / px * 100.0, 2) if px > 0 else 0.0
                 stl = z.get("status", "🔥 In Zone" if in_z else "🟢 Fresh")
-                sym_zones.append({"d": z["d"], "tf": tf, "px": px, "ds": ds, "in_z": (stl == "🔥 In Zone"), "dp": dp, "tc": z["tc"], "fl": z["fl"], "status": stl, "is_reacting": (stl == "🔥 In Zone"), "lo_pct": z.get("lo_pct", 0.0)})
+                sym_zones.append({
+                    "d": z["d"], "tf": tf, "px": px, "ds": ds,
+                    "in_z": (stl == "🔥 In Zone"), "dp": dp,
+                    "tc": z["tc"], "fl": z["fl"], "status": stl,
+                    "is_reacting": (stl == "🔥 In Zone"),
+                    "lo_pct": z.get("lo_pct", 0.0),
+                    "created_dt": str(z.get("created_dt", "")),
+                })
         return sym, cmp, is_idx, sb, wt, slbl, sym_zones
     except Exception:
         return sym, 0.0, is_idx, sb, wt, slbl, []
 
 def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_map: dict, custom_nm: str, dl, rtf_mode: bool = False, force_refresh: bool = False) -> list:
-    cache_store = st.session_state.setdefault("_se_scan_cache_v2", {})
-    if force_refresh: cache_store.clear()
+    cache_store = st.session_state.setdefault("_se_scan_cache_v3", {})
+    if force_refresh:
+        cache_store.clear()
 
     auto_secs = dl.get_auto_sectors(tuple(sorted(scan_dmap.keys()))) if hasattr(dl, "get_auto_sectors") else {}
     asecs = tuple(sorted({("NIFTY FIN SERVICE" if v in ("NIFTY PVT FIN", "NIFTY PSU FIN") else v) for v in auto_secs.values() if ("NIFTY FIN SERVICE" if v in ("NIFTY PVT FIN", "NIFTY PSU FIN") else v) in dl.ALL_IDX_NAMES}))
@@ -91,7 +105,8 @@ def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_
 
     to_compute, cached_results = [], {}
     for sym, df_s in scan_dmap.items():
-        if df_s is None or df_s.empty: continue
+        if df_s is None or df_s.empty:
+            continue
         last_bar_key = f"{sym}|{len(df_s)}|{float(df_s['Close'].iloc[-1]):.2f}|{','.join(scan_pool)}"
         if last_bar_key in cache_store:
             cached_results[sym] = cache_store[last_bar_key]
@@ -115,16 +130,30 @@ def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, se: dict, sym_wl_
     for sym, res in cached_results.items():
         _, cmp, is_idx, sb, wt, slbl, sym_zones = res
         for sz in sym_zones:
-            if sz["tf"] not in act_tfs: continue
+            if sz["tf"] not in act_tfs:
+                continue
             in_z, dp = sz["in_z"], sz["dp"]
             htf_hits = sorted(list({hz["tf"] for hz in sym_zones if hz["d"] == sz["d"] and hz["tf"] in HTF_SET and TF_RANK.get(hz["tf"], 0) >= TF_RANK.get(sz["tf"], 0) and hz["is_reacting"] and (hz["tf"] != sz["tf"] or hz["in_z"] or abs(hz["dp"]) <= 3.0)}), key=lambda x: TF_RANK.get(x, 0), reverse=True)
             rtf_htf = htf_hits[0] if htf_hits else ""
             is_rtf = bool(rtf_htf)
             stl = sz["status"]
             is_fresh = (stl == "🟢 Fresh")
-            if rtf_mode and not is_rtf: continue
-            if not rtf_mode and not (in_z or abs(dp) <= prox_lim): continue
-            rows.append({"_d": sz["d"], "_sec_raw": sb, "_is_idx": is_idx, "Sec_Wt": round(wt, 2) if wt > 0 else "", "_ad": abs(dp), "Stock": sym, "Sector (Wt%)": slbl, "Watchlist": sym_wl_map.get(sym, custom_nm), "TF": sz["tf"], "Status": stl, "Is_Fresh": is_fresh, "In_Zone": in_z, "Is_RTF": is_rtf, "RTF_HTF": rtf_htf if rtf_mode else "", "CMP": cmp, "Proximal": sz["px"], "Distal": sz["ds"], "Dist %": dp, "Leg-Out %": sz["lo_pct"]})
+            if rtf_mode and not is_rtf:
+                continue
+            if not rtf_mode and not (in_z or abs(dp) <= prox_lim):
+                continue
+            rows.append({
+                "_d": sz["d"], "_sec_raw": sb, "_is_idx": is_idx,
+                "Sec_Wt": round(wt, 2) if wt > 0 else "", "_ad": abs(dp),
+                "Stock": sym, "Sector (Wt%)": slbl,
+                "Watchlist": sym_wl_map.get(sym, custom_nm),
+                "TF": sz["tf"], "Status": stl, "Is_Fresh": is_fresh,
+                "In_Zone": in_z, "Is_RTF": is_rtf,
+                "RTF_HTF": rtf_htf if rtf_mode else "",
+                "CMP": cmp, "Proximal": sz["px"], "Distal": sz["ds"],
+                "Dist %": dp, "Leg-Out %": sz["lo_pct"],
+                "_created_dt": sz.get("created_dt", ""),
+            })
     return rows
 def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col_colors=None):
     profs = st.session_state.setdefault("profiles", {})
@@ -135,11 +164,24 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     se = u_data.setdefault("se_prefs", {"prox_rng": 1.5, "tg_trig": 0.5, "tg_tok": "", "tg_cid": "", "tg_head": "🚨 PRIJEX Sniper Alert", "tg_foot": "", "tg_fields": ["Direction (DEMAND/SUPPLY)", "Timeframe (TF)", "Proximal Price", "Distal Price", "CMP (Current Price)", "Distance %", "Sector & Weightage"], "auto_run": True})
     user_prof = profs.setdefault(uch, {})
     marks = user_prof.setdefault("zone_marks", {})
+    stk_checks = user_prof.setdefault("stock_checks", {})
 
-    def _on_mark(uid: str, action: str):
+    def _today_ist() -> str:
+        return pd.Timestamp.now(tz="Asia/Kolkata").strftime("%Y-%m-%d")
+
+    def _on_mark(uid: str, action: str, sym: str = "", tf_str: str = ""):
         cur = marks.setdefault(uid, {"star": False, "chk": False, "ign": False, "note": ""})
         if action == "star": cur["star"] = not cur.get("star", False)
-        elif action == "chk": cur["chk"] = not cur.get("chk", False)
+        elif action == "chk":
+            new_chk = not cur.get("chk", False)
+            cur["chk"] = new_chk
+            s_up = str(sym or "").strip().upper()
+            tf_s = TF_SHORT.get(str(tf_str or "").strip(), str(tf_str or "").strip())
+            if s_up and new_chk:
+                sc = stk_checks.setdefault(s_up, {"dt": _today_ist(), "tfs": []})
+                sc["dt"] = _today_ist()
+                if tf_s and tf_s not in sc["tfs"]:
+                    sc["tfs"].append(tf_s)
         elif action == "ign": cur["ign"] = True
         elif action == "restore": cur["ign"] = False
         if not (cur.get("star") or cur.get("chk") or cur.get("ign") or str(cur.get("note", "")).strip()): marks.pop(uid, None)
@@ -181,7 +223,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         act_tfs = [real_tf for i, (short_lbl, real_tf) in enumerate(TF_UI_MAP) if tf_cols[i + 1].checkbox(short_lbl, value=(real_tf in ("1D", "1W", "1M")), key=f"se_tf_{uch}_{real_tf}") and codes.get(real_tf)]
     with r2_right:
         f_c1, f_c2, f_c3 = st.columns([2.2, 0.65, 1.15])
-        stat_filter = f_c1.selectbox("Status Filter", ["All Zones", "⭐ Starred Only", "🟢 Fresh Only", "🔥 In-Zone Only", "⚡ RTF (HTF Support)"], label_visibility="collapsed", key=f"se_stat_{uch}")
+        stat_filter = f_c1.selectbox("Status Filter", ["All Zones", "🆕 New After Check", "⭐ Starred Only", "🟢 Fresh Only", "🔥 In-Zone Only", "⚡ RTF (HTF Support)"], label_visibility="collapsed", key=f"se_stat_{uch}")
         refresh_now = f_c2.button("🔄", help="Refresh Scan", use_container_width=True, key=f"se_ref_{uch}")
         pulse_slot = f_c3.empty()
 
@@ -216,6 +258,22 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     df_all["_is_star"] = df_all["_uid"].apply(lambda u: bool(marks.get(u, {}).get("star", False)))
     df_all["_is_ign"] = df_all["_uid"].apply(lambda u: bool(marks.get(u, {}).get("ign", False)))
 
+    def _enrich_check_info(row):
+        s_up = str(row["Stock"]).strip().upper()
+        sc = stk_checks.get(s_up)
+        if not sc:
+            return "", False
+        chk_tfs = [t for t in sc.get("tfs", []) if t]
+        chk_dt = str(sc.get("dt", "")).strip()
+        crt_dt = str(row.get("_created_dt", "")).strip()
+        is_new = bool(chk_dt and crt_dt and crt_dt > chk_dt)
+        lbl = (", ".join(chk_tfs)) if chk_tfs else "Checked"
+        return lbl, is_new
+
+    enriched = df_all.apply(_enrich_check_info, axis=1)
+    df_all["_chk_tfs_lbl"] = [x[0] for x in enriched]
+    df_all["_is_new_zone"] = [x[1] for x in enriched]
+
     st.session_state.setdefault("se_sent", set())
     trig_lim = float(se.get("tg_trig", 0.5))
     for _, r in df_all[~df_all["_is_ign"]].iterrows():
@@ -225,7 +283,8 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
                 st.session_state["se_sent"].add(aid); tg_send(se.get("tg_tok", ""), se.get("tg_cid", ""), build_normal_msg(se, r))
 
     if sel_sec != "All Sectors": df_all = df_all[df_all["_sec_raw"].str.upper() == sel_sec.upper()]
-    if stat_filter == "⭐ Starred Only": df_all = df_all[df_all["_is_star"] == True]
+    if stat_filter == "🆕 New After Check": df_all = df_all[df_all["_is_new_zone"] == True]
+    elif stat_filter == "⭐ Starred Only": df_all = df_all[df_all["_is_star"] == True]
     elif stat_filter == "🟢 Fresh Only": df_all = df_all[df_all["Is_Fresh"] == True]
     elif stat_filter == "🔥 In-Zone Only": df_all = df_all[df_all["In_Zone"] == True]
 
