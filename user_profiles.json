@@ -4973,6 +4973,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "KFINTECH|1|1D|941.60|914.70": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
