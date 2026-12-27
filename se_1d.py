@@ -1,2 +1,26 @@
 CODE = """
+//@version=5
+indicator("Dhan D&S [1D]", overlay=true, max_boxes_count=500)
+g1 = "1. Logic", g2 = "2. Marking & Filter", g3 = "3. Visuals"
+lookDays = input.int(365, "Lookback Days", minval=10, maxval=3650, group=g1)
+maxBc = input.int(4, "Max Base", minval=1, maxval=15, group=g1)
+maxLoC = input.int(3, "Max Leg-Out", minval=1, maxval=5, group=g1)
+maxBdy = input.float(3.5, "Max Base Body %", minval=0.1, maxval=50.0, step=0.1, group=g1)
+maxGapP = input.float(1.5, "Min Gap %", minval=0.1, maxval=10.0, step=0.1, group=g1)
+minLo1P = input.float(3.0, "Min 1st Leg-Out %", minval=0.1, maxval=50.0, step=0.1, group=g1)
+minLoGapP = input.float(3.55, "Min Opp-Gap Leg-Out %", minval=0.1, maxval=50.0, step=0.05, group=g1)
+minLo2P = input.float(2.0, "Min 2nd+ Leg-Out %", minval=0.1, maxval=50.0, step=0.1, group=g1)
+tstMvP = input.float(4.0, "Tested Move %", minval=0.1, maxval=50.0, step=0.1, group=g1)
+minLoBs = input.float(1.2, "Min LegOut/Height", minval=0.5, maxval=10.0, step=0.1, group=g1)
+reqLi = input.bool(true, "Require Strong Leg-In", group=g1)
+minLiP = input.float(2.0, "Min Leg-In %", minval=0.1, maxval=50.0, step=0.1, group=g1)
+minLiR = input.float(0.40, "Min Leg-In Ratio", minval=0.1, maxval=1.0, step=0.05, group=g1)
+minLoR = input.float(0.50, "Min Leg-Out Ratio", minval=0.1, maxval=1.0, step=0.05, group=g1)
+proxMd = input.string("Auto", "Proximal Mode", options=["Auto", "Body to Wick", "Wick to Wick"], group=g2)
+autoMaxPct = input.float(3.0, "Auto Narrow Max %", minval=0.1, maxval=20.0, step=0.1, group=g2)
+expMk = input.bool(true, "Expansional Distal", group=g2)
+zoneMd = input.string("Unbroken All", "Zone Status", options=["Fresh", "Tested", "Unbroken All"], group=g2)
+maxTch = input.int(1, "Max Touches", minval=1, maxval=10, group=g2)
+maxDem = input.int(10, "Max Demand", minval=0, maxval=50, group=g2)
+maxSup = input.int(10, "Max Supply", minval=0, maxval=50, group=g2)
 """
