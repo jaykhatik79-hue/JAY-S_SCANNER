@@ -5195,6 +5195,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "TRIVENI|1D|DEM|243.93|240.00": {
+        "star": true,
+        "chk": false,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
