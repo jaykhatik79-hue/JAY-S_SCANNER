@@ -5249,6 +5249,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "KIMS|1D|DEM|736.00|717.05": {
+        "star": true,
+        "chk": false,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
