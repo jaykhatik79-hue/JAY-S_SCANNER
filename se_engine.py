@@ -23,15 +23,19 @@ def parse_pine(code, tf):
         "i_maxBC": 5, "i_maxBB": 4.5, "i_w2wP": 3.0, "i_minLC": 1, "i_maxLC": 3,
         "i_minLP": 5.0, "i_eachLP": 4.0, "i_minLB": 1.2, "i_prox": "Body to Wick",
         "i_exp": True, "i_maxT": 2, "i_tstP": 8.0, "i_brkM": "Wick",
+        "lookDays": 365, "maxBc": 4, "maxLoC": 3, "maxBdy": 3.5, "maxGapP": 1.5,
+        "minLo1P": 3.0, "minLoGapP": 3.55, "minLo2P": 2.0, "tstMvP": 4.0, "minLoBs": 1.2,
+        "reqLi": True, "minLiP": 2.0, "minLiR": 0.40, "minLoR": 0.50, "proxMd": "Auto",
+        "autoMaxPct": 3.0, "expMk": True, "zoneMd": "Unbroken All", "maxTch": 1,
     }
     for k in p:
-        if k == "reqLI":
+        if k in ("reqLI", "reqLi"):
             continue
         m = re.search(rf'\b{k}\s*=\s*input(?:\.\w+)?\(\s*("[^"]+"|true|false|-?\d+(?:\.\d+)?)', code, re.I)
         if m:
             v = m.group(1).strip('"')
             p[k] = (v.lower() == "true") if isinstance(p[k], bool) else (int(float(v)) if isinstance(p[k], int) else (float(v) if isinstance(p[k], float) else v))
-    p["reqLI"] = True
+    p["reqLI"], p["reqLi"], p["maxBc"] = True, True, 4
     return p
 
 def _update_zone_lifecycle(zones, h0, l0, c0, o0, tst_pct, maxT, strict_brk=False, close_brk=False):
@@ -102,166 +106,142 @@ def _finalize_zones(zones, cmp, p, max_d=None, max_s=None):
             sc += 1
             out.append(z)
     return out
-def _scan_weekly(df, p):
+def _scan_daily(df, p):
     n = len(df)
     if n < 6:
         return []
     O, H, L, C = df["Open"].values, df["High"].values, df["Low"].values, df["Close"].values
-    last_wk_start = pd.Timestamp(df.index[-1])
-    now_naive = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
-    cur_wk_start = (now_naive - pd.Timedelta(days=now_naive.weekday())).normalize()
-    closed_end = n - 1 if last_wk_start >= cur_wk_start else n
+    idx_ts = pd.to_datetime(df.index)
+    last_dt = pd.Timestamp(idx_ts[-1]).normalize()
+    now_dt = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize()
+    is_live_day = (last_dt == now_dt) and (pd.Timestamp.now(tz="Asia/Kolkata").hour < 16)
+    closed_end = n - 1 if is_live_day else n
 
-    alT = 0 if p["i_zFilt"] == "Only Fresh (0 Touch)" else (1 if p["i_zFilt"] == "Max 1-Time Tested" else int(p["i_maxT"]))
-    maxT = min(alT, int(p["i_maxT"]))
-    close_brk = (str(p["i_brkM"]).lower() == "close")
-    min_bar_idx = max(0, n - int(p["i_lb"]))
-
-    atr_arr = [0.0] * n
-    atr = 0.0
-    for i in range(n):
-        tr = (H[i] - L[i]) if i == 0 else max(H[i] - L[i], abs(H[i] - C[i - 1]), abs(L[i] - C[i - 1]))
-        atr = tr if i == 0 else ((atr * i + tr) / (i + 1) if i < 14 else (atr * 13.0 + tr) / 14.0)
-        atr_arr[i] = atr
+    cutoff_dt = pd.Timestamp(idx_ts[-1]) - pd.Timedelta(days=int(p["lookDays"]))
+    maxT = 0 if p["zoneMd"] == "Fresh" else (int(p["maxTch"]) if p["zoneMd"] == "Tested" else 999)
+    max_bc = int(p["maxBc"])
+    max_loc = int(p["maxLoC"])
 
     zones = []
     for i in range(n):
         o0, h0, l0, c0 = O[i], H[i], L[i], C[i]
-        wA = atr_arr[i]
+        cur_dt = pd.Timestamp(idx_ts[i])
 
         for j in range(len(zones) - 1, -1, -1):
             z = zones[j]
-            d, tc, tp, bt, aw, bn = z["d"], z["tc"], z["tp"], z["bt"], z["aw"], z["bn"]
+            t, tp, bt, tc, inz = z["d"], z["tp"], z["bt"], z["tc"], z["inz"]
             zr = abs(tp - bt)
-            touched = bool(z.get("touched", False) or aw or tc > 0)
+            touched = bool(z.get("touched", False) or inz or tc > 0)
             max_mv = float(z.get("max_mv", 0.0))
 
-            if (d == 1 and l0 <= tp and l0 >= bt) or (d == -1 and h0 >= bt and h0 <= tp):
+            brk = (z["dt"] < cutoff_dt) or ((c0 < bt or l0 < bt) if t == 1 else (c0 > tp or h0 > tp))
+            tch = (not brk) and ((l0 <= tp) if t == 1 else (h0 >= bt))
+            if tch:
                 touched = True
-            if touched:
-                cur_mv = max(0.0, h0 - tp) if d == 1 else max(0.0, bt - l0)
+            if touched and not brk:
+                cur_mv = max(0.0, h0 - tp) if t == 1 else max(0.0, bt - l0)
                 if cur_mv > max_mv:
                     max_mv = cur_mv
 
-            brk = (c0 < bt if close_brk else l0 < bt) if d == 1 else (c0 > tp if close_brk else h0 > tp)
+            mv = (not brk) and (not tch) and inz and (((h0 - tp) / tp if tp > 0 else 0.0) if t == 1 else ((bt - l0) / bt if bt > 0 else 0.0)) * 100.0 >= float(p["tstMvP"])
+            inz = True if tch else (False if mv else inz)
+            tc = (1 if tc == 0 else tc) if tch else (tc + 1 if mv else tc)
+
             done_1x = (touched and zr > 0 and max_mv >= 1.0 * zr)
-            if brk or done_1x:
+            if brk or done_1x or tc > maxT:
                 zones.pop(j)
-                continue
+            else:
+                z["tc"], z["inz"], z["fl"], z["touched"], z["max_mv"] = tc, inz, inz, touched, max_mv
 
-            if i - bn >= 1:
-                rq = float(p["i_tstP"]) / 100.0
-                if (d == 1 and c0 >= tp * (1.0 + rq)) or (d == -1 and c0 <= bt * (1.0 - rq)):
-                    aw = True
-                if aw and ((d == 1 and l0 <= tp and l0 >= bt) or (d == -1 and h0 >= bt and h0 <= tp)):
-                    tc += 1
-                    aw = False
-                if tc > maxT:
-                    zones.pop(j)
-                    continue
-
-            z["tc"], z["aw"], z["touched"], z["max_mv"] = tc, aw, touched, max_mv
-
-        if i >= closed_end or i <= (int(p["i_maxBC"]) + int(p["i_maxLC"]) + 2):
+        if i >= closed_end or i <= (max_bc + max_loc + 2) or cur_dt < cutoff_dt:
             continue
 
-        for q in range(int(p["i_minLC"]), int(p["i_maxLC"]) + 1):
-            lo_idx = i - (q - 1)
-            if lo_idx < 0:
-                continue
-            loO = O[lo_idx]
-            if loO <= 0:
-                continue
-            loBd = abs(c0 - loO)
-            dir_v = 1 if c0 > loO else -1
-            if (p["i_side"] == "Only Demand" and dir_v != 1) or (p["i_side"] == "Only Supply" and dir_v != -1):
-                continue
-            loPct = (loBd / loO) * 100.0
-            ok = loPct >= (float(p["i_minLP"]) if q == 1 else max(float(p["i_minLP"]), 8.0))
-            mRq = float(p["i_minLP"]) if q == 1 else float(p["i_eachLP"])
-            hasCleanLo = False
-            for k in range(q):
-                ki = i - k
-                if ki < 0 or O[ki] <= 0:
-                    ok = False
+        for loCnt in range(1, max_loc + 1):
+            allBull, allBear, allLoPctOk, anyLoRatioOk = True, True, True, False
+            loHi, loLo = h0, l0
+            firstLo = loCnt - 1
+            valid_m = True
+            for m in range(loCnt):
+                mi = i - m
+                if mi - 1 < 0:
+                    valid_m = False
                     break
-                cB = abs(C[ki] - O[ki])
-                cR = max(H[ki] - L[ki], 0.0001)
-                cBodyPct = (cB / O[ki]) * 100.0
-                if cBodyPct > 4.0 and cB > (cR * 0.45):
-                    hasCleanLo = True
-                if (dir_v == 1 and C[ki] <= O[ki]) or (dir_v == -1 and C[ki] >= O[ki]) or cBodyPct < mRq:
-                    ok = False
+                mBd = abs(C[mi] - O[mi])
+                mRng = H[mi] - L[mi]
+                mRef = C[mi - 1] if C[mi - 1] > 0 else O[mi]
+                mPct = (max(mBd, abs(C[mi] - C[mi - 1])) / mRef) * 100.0 if mRef > 0 else 0.0
+                isOppGap = (C[mi] > O[mi] and O[mi] < C[mi - 1]) or (C[mi] < O[mi] and O[mi] > C[mi - 1])
+                allBull = allBull and (C[mi] > O[mi])
+                allBear = allBear and (C[mi] < O[mi])
+                req_pct = (float(p["minLoGapP"]) if isOppGap else float(p["minLo1P"])) if m == firstLo else float(p["minLo2P"])
+                allLoPctOk = allLoPctOk and (mPct >= req_pct)
+                anyLoRatioOk = anyLoRatioOk or (mRng > 0 and (mBd / mRng) >= float(p["minLoR"]))
+                loHi = max(loHi, H[mi])
+                loLo = min(loLo, L[mi])
 
-            if ok and hasCleanLo:
-                bBc, bTp, bBt, bSIdx = 0, 0.0, 0.0, -1
-                for bc in range(1, int(p["i_maxBC"]) + 1):
-                    if i - q - bc < 0:
+            if valid_m and (allBull or allBear) and allLoPctOk and anyLoRatioOk:
+                bc, invGap = 0, False
+                for k in range(loCnt, loCnt + max_bc):
+                    ki = i - k
+                    if ki - 1 < 0:
                         break
-                    bOk, sp = True, False
-                    q0 = i - q
-                    aH, aL = H[q0], L[q0]
-                    mxB, mnB = max(O[q0], C[q0]), min(O[q0], C[q0])
-                    pH, pL, pMx, pMn = aH, aL, mxB, mnB
-                    mBd, mBPct = 0.0, 0.0
-                    for b in range(bc):
-                        oi = i - (q + b)
-                        if O[oi] <= 0:
-                            bOk = False
-                            break
-                        bd = abs(C[oi] - O[oi])
-                        bPct = (bd / O[oi]) * 100.0
-                        if bPct > float(p["i_maxBB"]):
-                            bOk = False
-                        if b > 0:
-                            oi_prev = i - (q + b - 1)
-                            gp = max(min(O[oi_prev], C[oi_prev]) - max(O[oi], C[oi]), min(O[oi], C[oi]) - max(O[oi_prev], C[oi_prev]))
-                            if gp > (wA * 0.45) or ((gp / O[oi]) * 100.0) > 1.5:
-                                sp = True
-                        mBd, mBPct = max(mBd, bd), max(mBPct, bPct)
-                        aH, aL = max(aH, H[oi]), min(aL, L[oi])
-                        mxB, mnB = max(mxB, max(O[oi], C[oi])), min(mnB, min(O[oi], C[oi]))
-                        if not sp:
-                            pH, pL = max(pH, H[oi]), min(pL, L[oi])
-                            pMx, pMn = max(pMx, max(O[oi], C[oi])), min(pMn, min(O[oi], C[oi]))
-                    if not bOk:
-                        break
-                    li = i - (q + bc)
-                    if li < 0 or O[li] <= 0:
-                        break
-                    liB = abs(C[li] - O[li])
-                    liP = (liB / O[li]) * 100.0
-                    isRev = (dir_v == 1 and C[li] < O[li]) or (dir_v == -1 and C[li] > O[li])
-                    uH = H[q0] if isRev else pH
-                    uL = L[q0] if isRev else pL
-                    uMx = max(O[q0], C[q0]) if isRev else pMx
-                    uMn = min(O[q0], C[q0]) if isRev else pMn
-                    tightBase = (bc < 3) or ((uH - uL) <= (wA * 1.4))
-                    if tightBase and liP >= 2.8 and liB >= (wA * 0.55) and loBd >= (mBd * (1.8 if mBPct > 3.5 else 1.3)) and uL > 0:
-                        w2w = ((uH - uL) / uL * 100.0) <= float(p["i_w2wP"])
-                        q_after = i - (q - 1)
-                        expL = min(aL, L[q_after])
-                        expH = max(aH, H[q_after])
-                        prox_m = str(p["i_prox"])
-                        if dir_v == 1:
-                            zBt = expL if p["i_exp"] else aL
-                            zTp = uH if (prox_m == "Wick to Wick" or w2w) else (uMx if prox_m == "Body to Wick" else (uH if (uH - uMx) <= (uMx - zBt) * 0.35 else uMx))
-                        else:
-                            zTp = expH if p["i_exp"] else aH
-                            zBt = uL if (prox_m == "Wick to Wick" or w2w) else (uMn if prox_m == "Body to Wick" else (uL if (uMn - uL) <= (expH - uMn) * 0.35 else uMn))
-                        if (zTp - zBt) > 0 and loBd >= (float(p["i_minLB"]) * max(uMx - uMn, 0.0001)) and loBd >= ((zTp - zBt) * 0.45) and (c0 >= zTp if dir_v == 1 else c0 <= zBt):
-                            bBc, bTp, bBt, bSIdx = bc, zTp, zBt, i - (q + bc - 1)
-
-                if bBc > 0 and bSIdx >= min_bar_idx:
-                    if not any(z["bn"] == bSIdx for z in zones):
-                        zones.insert(0, {
-                            "d": dir_v, "tp": bTp, "bt": bBt, "en": i, "bn": bSIdx,
-                            "tc": 0, "fl": False, "aw": False, "touched": False,
-                            "max_mv": 0.0, "lo_pct": round(loPct, 2),
-                        })
+                    bBd = abs(C[ki] - O[ki])
+                    bRng = H[ki] - L[ki]
+                    bBodyPct = (bBd / O[ki]) * 100.0 if O[ki] > 0 else 0.0
+                    gapPct = (abs(O[ki] - C[ki - 1]) / C[ki - 1]) * 100.0 if C[ki - 1] > 0 else 0.0
+                    bChgPct = (abs(C[ki] - C[ki - 1]) / C[ki - 1]) * 100.0 if C[ki - 1] > 0 else 0.0
+                    isMaruLeg = (bRng > 0) and ((bBd / bRng) >= 0.80) and (bBodyPct >= 1.0)
+                    isBase = (not isMaruLeg) and (not (bc >= 1 and gapPct > float(p["maxGapP"]) and bChgPct >= float(p["minLiP"]))) and (bChgPct <= 0.80 or (bBodyPct <= float(p["maxBdy"]) and (bRng == 0 or (bBd / bRng) <= 0.50)))
+                    invGap = invGap or (isBase and gapPct > float(p["maxGapP"])) or ((not isBase) and bc >= 1 and gapPct > float(p["maxGapP"]) and (not isMaruLeg))
+                    if isBase:
+                        bc += 1
+                    if (not isBase) or (gapPct > float(p["maxGapP"])):
                         break
 
-    return _finalize_zones(_apply_overlap_tested(zones, maxT), float(C[-1]), p, max_d=int(p["i_maxD"]), max_s=int(p["i_maxS"]))
+                if bc >= 1 and (i - (loCnt + bc - 1)) >= 0 and pd.Timestamp(idx_ts[i - (loCnt + bc - 1)]) >= cutoff_dt:
+                    li = i - (loCnt + bc)
+                    if li - 1 >= 0:
+                        liBd = abs(C[li] - O[li])
+                        liRng = H[li] - L[li]
+                        liBodyPct = (liBd / O[li]) * 100.0 if O[li] > 0 else 0.0
+                        liRef = C[li - 1] if C[li - 1] > 0 else O[li]
+                        liPct = (max(liBd, abs(C[li] - C[li - 1])) / liRef) * 100.0 if liRef > 0 else 0.0
+                        li_ok = (not p["reqLi"]) or invGap or (liRng > 0 and (((liBd / liRng) >= 0.80 and liBodyPct >= 1.0) or ((liBd / liRng) >= float(p["minLiR"]) and liPct >= float(p["minLiP"]))))
+                        if li_ok:
+                            b0 = i - loCnt
+                            aH, aL = H[b0], L[b0]
+                            mTp, mBt = max(O[b0], C[b0]), min(O[b0], C[b0])
+                            for b in range(1, bc):
+                                bi = i - (loCnt + b)
+                                aH, aL = max(aH, H[bi]), min(aL, L[bi])
+                                mTp, mBt = max(mTp, max(O[bi], C[bi])), min(mBt, min(O[bi], C[bi]))
+                            useNearest = (bc > 3) or invGap
+                            isRev = (not invGap) and ((allBull and C[li] < O[li]) or (allBear and C[li] > O[li]))
+                            nH, nL = H[b0], L[b0]
+                            nTp, nBt = max(O[b0], C[b0]), min(O[b0], C[b0])
+                            demDist = (min(aL, min(L[li], loLo)) if isRev else min(aL, loLo)) if p["expMk"] else aL
+                            supDist = (max(aH, max(H[li], loHi)) if isRev else max(aH, loHi)) if p["expMk"] else aH
+                            pm = str(p["proxMd"])
+                            apct = float(p["autoMaxPct"])
+                            dWtw = (pm == "Wick to Wick") or (pm == "Auto" and demDist > 0 and (((nH if useNearest else aH) - demDist) / demDist * 100.0 <= apct))
+                            sWtw = (pm == "Wick to Wick") or (pm == "Auto" and (nL if useNearest else aL) > 0 and ((supDist - (nL if useNearest else aL)) / (nL if useNearest else aL) * 100.0 <= apct))
+                            tp = ((nH if dWtw else nTp) if useNearest else (aH if dWtw else mTp)) if allBull else supDist
+                            bt = demDist if allBull else ((nL if sWtw else nBt) if useNearest else (aL if sWtw else mBt))
+                            f_idx = i - firstLo
+                            totMove = abs(c0 - min(O[f_idx], C[f_idx - 1])) if allBull else abs(max(O[f_idx], C[f_idx - 1]) - c0)
+                            zStart = b0 if useNearest else (i - (loCnt + bc - 1))
+                            altStart = i - (loCnt + bc - 1)
+                            if (len(zones) == 0 or (zones[0]["zStart"] != zStart and zones[0]["zStart"] != altStart)) and tp > bt and totMove >= float(p["minLoBs"]) * (tp - bt):
+                                lo_ref = min(O[f_idx], C[f_idx - 1]) if allBull else max(O[f_idx], C[f_idx - 1])
+                                zones.insert(0, {
+                                    "d": 1 if allBull else -1, "tp": tp, "bt": bt, "en": i,
+                                    "dt": pd.Timestamp(idx_ts[zStart]), "zStart": zStart,
+                                    "tc": 0, "fl": False, "inz": False, "touched": False,
+                                    "max_mv": 0.0, "lo_pct": round((totMove / lo_ref) * 100.0, 2) if lo_ref > 0 else 0.0,
+                                })
+                                break
+
+    return _finalize_zones(_apply_overlap_tested(zones, maxT), float(C[-1]), p, max_d=int(p["maxDem"]), max_s=int(p["maxSup"]))
 def _scan_monthly(df, p):
     n = len(df)
     if n < 4: return []
@@ -321,8 +301,9 @@ def scan_pine(df_raw, p):
     idx = pd.to_datetime(df_raw.index)
     if getattr(idx, "tz", None) is not None: idx = idx.tz_localize(None)
     wk_grp = (idx - pd.to_timedelta(idx.weekday, unit="D")).normalize()
-    grp = idx.date if p["tf"] == "1D" else (wk_grp if p["tf"] == "1W" else (idx.year * 12 + idx.month if p["tf"] == "1M" else (idx.year * 4 + (idx.month - 1) // 3 if p["tf"] == "3M" else (idx.year * 2 + (idx.month - 1) // 6 if p["tf"] == "6M" else idx.year))))
+    grp = idx.normalize() if p["tf"] == "1D" else (wk_grp if p["tf"] == "1W" else (idx.year * 12 + idx.month if p["tf"] == "1M" else (idx.year * 4 + (idx.month - 1) // 3 if p["tf"] == "3M" else (idx.year * 2 + (idx.month - 1) // 6 if p["tf"] == "6M" else idx.year))))
     df = df_raw.groupby(grp, sort=True).agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
+    if p["tf"] == "1D": return _scan_daily(df, p)
     if p["tf"] == "1W": return _scan_weekly(df, p)
     if p["tf"] == "1M": return _scan_monthly(df, p)
     n = len(df)
