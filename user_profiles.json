@@ -4943,6 +4943,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "OFSS|1|1D|9015.00|8646.50": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
