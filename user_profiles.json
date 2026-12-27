@@ -5201,6 +5201,12 @@
         "chk": false,
         "ign": false,
         "note": ""
+      },
+      "RADICO|1D|DEM|4140.00|4056.70": {
+        "star": true,
+        "chk": false,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
