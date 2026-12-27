@@ -4967,6 +4967,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "CDSL|1|1D|1356.00|1310.80": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
