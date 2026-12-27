@@ -5297,6 +5297,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SOMANYCERA|1D|DEM|475.00|435.05": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5578,7 +5584,7 @@
       "OFSS|1D|DEM|9015.00|8646.50": "2026-12-28",
       "MANINFRA|1D|DEM|92.98|89.11": "2026-12-28",
       "INDUSINDBK|1D|SUP|1055.65|1077.85": "2026-12-28",
-      "SOMANYCERA|1D|DEM|475.00|435.05": "2026-12-28",
+      "SOMANYCERA|1D|DEM|475.00|435.05": "1970-01-01",
       "DHAMPURSUG|1D|DEM|163.00|156.35": "1970-01-01",
       "BLUESTARCO|1D|SUP|1680.00|1715.00": "2026-12-28",
       "ATGL|1D|DEM|472.45|462.80": "2026-12-28",
