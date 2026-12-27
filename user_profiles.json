@@ -4979,9 +4979,23 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "CDSL|1D|DEM|1356.00|1310.80": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
-    "smile_pop": true
+    "smile_pop": true,
+    "stock_checks": {
+      "CDSL": {
+        "dt": "2026-12-28",
+        "tfs": [
+          "D"
+        ]
+      }
+    }
   },
   "_SE_ACL_": {
     "approved": [
