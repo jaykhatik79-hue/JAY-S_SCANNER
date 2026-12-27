@@ -5303,6 +5303,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SUNPHARMA|1D|DEM|2095.20|2069.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5541,7 +5547,7 @@
       "INDIANB|1D|DEM|859.45|844.60": "1970-01-01",
       "ASTRAL|1D|SUP|1151.10|1176.30": "2026-12-28",
       "GREENPLY|1D|DEM|248.60|242.00": "2026-12-28",
-      "SUNPHARMA|1D|DEM|2095.20|2069.00": "2026-12-28",
+      "SUNPHARMA|1D|DEM|2095.20|2069.00": "1970-01-01",
       "LODHA|1D|DEM|1209.00|1147.50": "2026-12-28",
       "SUPRAJIT|1D|SUP|469.05|482.00": "2026-12-28",
       "ADANIPORTS|1D|DEM|1761.30|1727.60": "2026-12-28",
