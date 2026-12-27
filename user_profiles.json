@@ -4991,6 +4991,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "RELIANCE|1M|DEM|1180.10|1152.20": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5008,6 +5014,12 @@
         ]
       },
       "IGL": {
+        "dt": "2026-12-28",
+        "tfs": [
+          "M"
+        ]
+      },
+      "RELIANCE": {
         "dt": "2026-12-28",
         "tfs": [
           "M"
