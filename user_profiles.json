@@ -4979,11 +4979,23 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "JSWSTEEL|1D|DEM|1263.60|1245.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
     "stock_checks": {
       "CDSL": {
+        "dt": "2026-12-28",
+        "tfs": [
+          "D"
+        ]
+      },
+      "JSWSTEEL": {
         "dt": "2026-12-28",
         "tfs": [
           "D"
