@@ -5003,6 +5003,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "WONDERLA|1W|DEM|488.40|447.05": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5180,7 +5186,7 @@
       "GEOJITFSL|1M|SUP|115.66|177.00": "2026-12-28",
       "MAXHEALTH|1W|DEM|1087.80|1024.00": "2026-12-28",
       "SUNDRMFAST|1W|SUP|1016.90|1126.50": "2026-12-28",
-      "WONDERLA|1W|DEM|488.40|447.05": "2026-12-28",
+      "WONDERLA|1W|DEM|488.40|447.05": "1970-01-01",
       "ICICIGI|1W|SUP|1680.10|1786.00": "2026-12-28",
       "TITAN|1W|DEM|4704.80|4538.00": "2026-12-28",
       "WOCKPHARMA|1W|DEM|2244.40|2051.00": "2026-12-28",
