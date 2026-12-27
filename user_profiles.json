@@ -5285,6 +5285,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "WHIRLPOOL|1D|DEM|728.00|706.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5546,7 +5552,7 @@
       "CROMPTON|1D|DEM|210.00|199.19": "1970-01-01",
       "NEULANDLAB|1D|DEM|23000.00|22405.00": "2026-12-28",
       "WELENT|1D|DEM|638.05|623.05": "2026-12-28",
-      "WHIRLPOOL|1D|DEM|728.00|706.00": "2026-12-28",
+      "WHIRLPOOL|1D|DEM|728.00|706.00": "1970-01-01",
       "SUBROS|1D|DEM|612.95|591.35": "2026-12-28",
       "RAINBOW|1D|DEM|1272.20|1238.60": "1970-01-01",
       "ALEMBICLTD|1D|SUP|112.69|115.34": "2026-12-28",
