@@ -4961,6 +4961,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "INFY|1|1D|1033.80|1010.65": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true
