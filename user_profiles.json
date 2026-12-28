@@ -5441,6 +5441,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "EQUITASBNK|1D|DEM|47.18|45.93": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5773,7 +5779,7 @@
       "THYROCARE|1W|SUP|498.50|525.10": "2026-12-28",
       "ANGELONE|1W|SUP|390.00|410.85": "2026-12-28",
       "STLTECH|1D|SUP|608.00|636.80": "2026-12-28",
-      "EQUITASBNK|1D|DEM|47.18|45.93": "2026-12-28",
+      "EQUITASBNK|1D|DEM|47.18|45.93": "1970-01-01",
       "GRSE|1D|DEM|2052.40|2003.10": "2026-12-28",
       "HONAUT|1W|SUP|28880.00|30130.00": "2026-12-28",
       "SHILPAMED|1M|DEM|957.00|820.40": "2026-12-28",
