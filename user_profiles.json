@@ -5411,6 +5411,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "ASHOKLEY|1M|DEM|126.98|108.10": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5767,7 +5773,7 @@
       "CREDITACC|1W|SUP|928.90|993.20": "2026-12-28",
       "ECLERX|1M|DEM|1570.00|1437.50": "2026-12-28",
       "INTELLECT|1M|SUP|504.55|609.55": "2026-12-28",
-      "ASHOKLEY|1M|DEM|126.98|108.10": "2026-12-28",
+      "ASHOKLEY|1M|DEM|126.98|108.10": "1970-01-01",
       "MANYAVAR|1M|DEM|433.00|381.85": "2026-12-28"
     }
   },
