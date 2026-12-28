@@ -5447,6 +5447,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "KARURVYSYA|1M|DEM|296.10|255.55": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5517,7 +5523,7 @@
       "BLUESTARCO|1M|SUP|1680.00|1928.90": "2026-12-28",
       "JINDALSTEL|1M|SUP|1131.00|1306.20": "2026-12-28",
       "RELIANCE|1M|DEM|1180.10|1152.20": "1970-01-01",
-      "KARURVYSYA|1M|DEM|296.10|255.55": "2026-12-28",
+      "KARURVYSYA|1M|DEM|296.10|255.55": "1970-01-01",
       "YATHARTH|1M|DEM|1032.50|891.00": "2026-12-28",
       "TATACHEM|1M|DEM|611.50|570.05": "2026-12-28",
       "GSFC|1M|DEM|125.80|116.00": "2026-12-28",
