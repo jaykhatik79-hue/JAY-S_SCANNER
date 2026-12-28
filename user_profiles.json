@@ -5489,6 +5489,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "BAJAJFINSV|1M|DEM|1723.00|1624.80": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5585,7 +5591,7 @@
       "RADICO|1M|DEM|4485.00|4025.00": "2026-12-28",
       "COSMOFIRST|1M|DEM|788.25|691.60": "2026-12-28",
       "CENTURYPLY|1M|DEM|557.15|521.10": "2026-12-28",
-      "BAJAJFINSV|1M|DEM|1723.00|1624.80": "2026-12-28",
+      "BAJAJFINSV|1M|DEM|1723.00|1624.80": "1970-01-01",
       "DHAMPURSUG|1M|DEM|179.78|148.61": "2026-12-28",
       "GAIL|1M|DEM|170.60|160.70": "1970-01-01",
       "NEOGEN|1M|DEM|2451.60|2020.10": "2026-12-28",
