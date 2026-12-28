@@ -1,11 +1,9 @@
 import streamlit as st, json, base64, os, re, time, threading, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
-from sector_mindmap import render_mindmap
-from smarteye import render_smarteye
-from views import render_wl_tab
 from se_view import tg_send, ALL_FIELDS, DEF_FIELDS, build_normal_msg
 from se_engine import TFS, get_shared_codes, parse_pine, scan_pine
 from smile_popups import check_and_trigger_smile_popup
+from nav_router import render_main_router
 import data_loader as dl
 
 st.set_page_config(page_title="PRIJEX | A Stock Market Scanner", page_icon="⚡", layout="wide", initial_sidebar_state="expanded")
@@ -35,7 +33,7 @@ st.markdown(
     f"div[data-testid=\"stRadio\"] label:hover{{transform:translateY(-2px) scale(1.06);}}"
     f"div[data-testid=\"stRadio\"] label p{{font-size:19px!important;margin:0!important;}}</style>"
     f"<div class=\"hero-box\"><div class=\"hero-title\">⚡ PRIJEX — A STOCK MARKET SCANNER</div>"
-    f"<div class=\"hero-sub\">Multi-TF Price Action • Sector Mind-Map • SmartEye Institutional Alerts</div></div>",
+    f"<div class=\"hero-sub\">Multi-TF Price Action • Sector Mind-Map • SmartEye • Stock Kundali</div></div>",
     unsafe_allow_html=True,
 )
 WLS = [f"Watchlist {i}" for i in range(1, 21)]
@@ -165,7 +163,7 @@ with st.sidebar.expander(f"{role_lbl} • {uch.upper()} (Profile, Telegram & Adm
         h_np = dl.hash_pw(npw); profs[uch]["pw"] = h_np; st.query_params["t"] = h_np[:12]; dl.push_profiles_to_github(profs, f"PW {uch}"); st.toast("✅ Password Updated!")
     st.markdown("---")
     st.markdown("**📲 Telegram SmartEye Alerts**")
-    se = u_data.setdefault("se_prefs", {"prox_rng":1.5,"tg_trig":0.5,"tg_tok":"","tg_cid":"","tg_head":"🚨 PRIJEX Sniper Alert","tg_foot":"","tg_fields":DEF_FIELDS,"auto_run":True})
+    se = u_data.setdefault("se_prefs", {"tg_trig":0.5,"tg_tok":"","tg_cid":"","tg_head":"🚨 PRIJEX Sniper Alert","tg_foot":"","tg_fields":DEF_FIELDS,"auto_run":True})
     se["tg_trig"] = st.slider("📲 Alert Trigger %:", 0.0, 3.0, float(se.get("tg_trig",0.5)), 0.05, key=f"setr_{uch}_{wch}")
     se["tg_tok"] = st.text_input("🤖 Telegram Bot Token:", se.get("tg_tok",""), type="password", key=f"set_{uch}_{wch}")
     se["tg_cid"] = st.text_input("💬 Telegram Chat ID:", se.get("tg_cid",""), key=f"sec_{uch}_{wch}")
@@ -222,9 +220,4 @@ if save_top:
     ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data); st.toast("✅ Changes Saved!", icon="✅") if ok else st.warning(msg)
 
 check_and_trigger_smile_popup(enabled=bool(profs[uch].get("smile_pop", True)), interval_sec=1800)
-sec = st.radio("nav", ["📊", "🗺️", "👁️"], horizontal=True, label_visibility="collapsed", key="nav_icon")
-if sec == "🗺️": render_mindmap(); st.stop()
-dmap = dl.get_hist(tuple(wl)) if wl else {}
-if not dmap: st.warning("Add stock symbols or names in the left sidebar."); st.stop()
-if sec == "👁️": render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col_colors); st.stop()
-render_wl_tab(dmap, dl, custom_nm, k_id, hide_c_cols, wb_cfg, cd, cw, cm, col_colors)
+render_main_router(wl, dl, u_data, uch, wch, custom_nm, cwl, k_id, hide_c_cols, wb_cfg, cd, cw, cm, col_colors)
