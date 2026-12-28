@@ -5393,6 +5393,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SCHAEFFLER|1M|DEM|3472.90|2823.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5498,7 +5504,7 @@
       "JYOTHYLAB|1M|SUP|191.67|216.90": "2026-12-28",
       "JSWINFRA|1M|SUP|344.00|375.50": "2026-12-28",
       "NETWEB|1M|SUP|4560.40|5813.00": "2026-12-28",
-      "SCHAEFFLER|1M|DEM|3472.90|2823.00": "2026-12-28",
+      "SCHAEFFLER|1M|DEM|3472.90|2823.00": "1970-01-01",
       "LODHA|1M|DEM|1116.00|937.10": "2026-12-28",
       "IIFL|1M|DEM|507.80|409.10": "2026-12-28",
       "TORNTPHARM|1M|DEM|4800.00|4466.80": "2026-12-28",
