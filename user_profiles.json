@@ -5399,6 +5399,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "ESCORTS|1M|DEM|2248.40|2111.85": {
+        "star": true,
+        "chk": false,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
