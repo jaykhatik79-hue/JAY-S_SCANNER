@@ -5381,6 +5381,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SUNDRMFAST|1M|DEM|977.45|914.95": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5446,7 +5452,7 @@
       "TANLA|1M|SUP|552.60|803.95": "2026-12-28",
       "INDOCO|1M|SUP|243.34|287.80": "2026-12-28",
       "ELECON|1M|DEM|397.00|352.00": "2026-12-28",
-      "SUNDRMFAST|1M|DEM|977.45|914.95": "2026-12-28",
+      "SUNDRMFAST|1M|DEM|977.45|914.95": "1970-01-01",
       "CDSL|1M|DEM|1320.00|1047.45": "2026-12-28",
       "BLUESTARCO|1M|SUP|1680.00|1928.90": "2026-12-28",
       "JINDALSTEL|1M|SUP|1131.00|1306.20": "2026-12-28",
