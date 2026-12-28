@@ -5345,6 +5345,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "HINDPETRO|1M|DEM|361.00|323.25": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5483,7 +5489,7 @@
       "MANINFRA|1M|SUP|105.66|117.97": "2026-12-28",
       "VMART|1M|DEM|666.75|612.00": "2026-12-28",
       "WELENT|1M|DEM|604.00|557.10": "2026-12-28",
-      "HINDPETRO|1M|DEM|361.00|323.25": "2026-12-28",
+      "HINDPETRO|1M|DEM|361.00|323.25": "1970-01-01",
       "RVNL|1M|SUP|201.76|251.38": "2026-12-28",
       "SOMANYCERA|1M|SUP|543.00|599.30": "2026-12-28",
       "THYROCARE|1M|SUP|528.75|662.00": "2026-12-28",
