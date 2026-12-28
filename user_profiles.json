@@ -5501,6 +5501,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "EDELWEISS|1D|DEM|106.80|103.70": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5755,7 +5761,7 @@
       "KFINTECH|1D|DEM|941.60|914.70": "1970-01-01",
       "EMAMILTD|1D|DEM|387.20|375.30": "1970-01-01",
       "HIMATSEIDE|1D|DEM|61.10|59.68": "2026-12-28",
-      "EDELWEISS|1D|DEM|106.80|103.70": "2026-12-28",
+      "EDELWEISS|1D|DEM|106.80|103.70": "1970-01-01",
       "SAFARI|1D|SUP|1733.40|1794.90": "2026-12-28",
       "PRAJIND|1D|SUP|236.65|244.50": "2026-12-28",
       "RELIGARE|1D|SUP|239.00|244.30": "2026-12-28",
