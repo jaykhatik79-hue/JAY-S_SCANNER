@@ -5315,6 +5315,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "TRIVENI|1D|DEM|238.99|228.97": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5642,7 +5648,7 @@
       "NIFTY DEFENCE|1M|SUP|7320.56|8236.31": "2026-12-28",
       "GABRIEL|1W|SUP|1452.00|1543.20": "2026-12-28",
       "COFORGE|1W|SUP|2265.00|2353.00": "2026-12-28",
-      "TRIVENI|1D|DEM|238.99|228.97": "2026-12-28",
+      "TRIVENI|1D|DEM|238.99|228.97": "1970-01-01",
       "BOSCHLTD|1D|DEM|2704.50|2662.00": "2026-12-28",
       "THYROCARE|1W|SUP|498.50|525.10": "2026-12-28",
       "ANGELONE|1W|SUP|390.00|410.85": "2026-12-28",
