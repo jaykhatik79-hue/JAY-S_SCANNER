@@ -5465,6 +5465,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "GODREJPROP|1M|DEM|1623.30|1468.40": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5612,7 +5618,7 @@
       "GUJALKALI|1M|SUP|619.90|760.00": "2026-12-28",
       "HCLTECH|1M|SUP|1540.10|1780.10": "2026-12-28",
       "BALAMINES|1M|SUP|1768.50|2009.40": "2026-12-28",
-      "GODREJPROP|1M|DEM|1623.30|1468.40": "2026-12-28",
+      "GODREJPROP|1M|DEM|1623.30|1468.40": "1970-01-01",
       "BAJAJFINSV|1M|SUP|2021.00|2118.50": "2026-12-28",
       "DABUR|1M|SUP|421.45|490.50": "2026-12-28",
       "DMART|1M|SUP|3801.40|4098.90": "2026-12-28",
