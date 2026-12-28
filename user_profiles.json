@@ -5423,6 +5423,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "RELIANCE|1D|DEM|1182.10|1152.50": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
