@@ -5813,6 +5813,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "NIFTY METAL|1M|DEM|11909.90|10819.85": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5849,7 +5855,7 @@
       "NIFTY CONSUMER DURABLES|1M|DEM|40641.43|37363.12": "2026-12-28",
       "NIFTY BANK|1W|DEM|61034.10|58877.85": "1970-01-01",
       "NIFTY CAPITAL MARKETS|1D|DEM|4045.08|3959.03": "1970-01-01",
-      "NIFTY METAL|1M|DEM|11909.90|10819.85": "2026-12-28",
+      "NIFTY METAL|1M|DEM|11909.90|10819.85": "1970-01-01",
       "NIFTY DEFENCE|1D|DEM|6523.68|6347.44": "2026-12-28",
       "NIFTY AUTO|1M|DEM|26117.75|24456.50": "1970-01-01",
       "NIFTY DEFENCE|1M|SUP|7310.88|8221.99": "2026-12-28",
