@@ -5741,6 +5741,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "INTELLECT|1M|DEM|445.90|412.40": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5866,7 +5872,7 @@
       "BLUEJET|1M|DEM|449.35|408.90": "2026-12-28",
       "NCC|1M|DEM|122.10|99.65": "2026-12-28",
       "CHOLAFIN|1M|DEM|1619.70|1415.00": "1970-01-01",
-      "INTELLECT|1M|DEM|445.90|412.40": "2026-12-28",
+      "INTELLECT|1M|DEM|445.90|412.40": "1970-01-01",
       "MAHABANK|1M|DEM|82.07|72.77": "1970-01-01",
       "KIRLOSBROS|1M|DEM|1485.00|1335.00": "1970-01-01",
       "SUPREMEIND|1M|SUP|3150.00|3418.80": "2026-12-28",
