@@ -5711,6 +5711,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "IGL|1M|DEM|143.20|125.63": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
