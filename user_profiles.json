@@ -5687,6 +5687,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "AIAENG|1M|DEM|2918.40|2620.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
