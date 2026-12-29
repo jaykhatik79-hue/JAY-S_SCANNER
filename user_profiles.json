@@ -5723,6 +5723,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "LAURUSLABS|1W|DEM|2738.00|2656.30": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6061,7 +6067,7 @@
       "SHILPAMED|1M|DEM|957.00|820.40": "1970-01-01",
       "DCBBANK|1W|SUP|213.60|225.00": "2026-12-28",
       "KARURVYSYA|1W|SUP|325.75|351.85": "2026-12-28",
-      "LAURUSLABS|1W|DEM|2738.00|2656.30": "2026-12-28",
+      "LAURUSLABS|1W|DEM|2738.00|2656.30": "1970-01-01",
       "TIINDIA|1W|SUP|2107.00|2172.30": "2026-12-28",
       "SUBEXLTD|1D|DEM|17.51|16.89": "2026-12-28",
       "THOMASCOOK|1W|SUP|128.50|140.59": "2026-12-28",
