@@ -5603,6 +5603,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "TEJASNET|1D|DEM|396.75|384.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -5968,7 +5974,7 @@
       "NIFTY CAPITAL MARKETS|1D|DEM|4056.90|3970.87": "2026-12-29",
       "NIFTY COMMODITIES|1W|SUP|20988.29|21673.79": "2026-12-29",
       "NIFTY DEFENCE|1M|SUP|7448.29|8385.75": "2026-12-29",
-      "TEJASNET|1D|DEM|396.75|384.00": "2026-12-29",
+      "TEJASNET|1D|DEM|396.75|384.00": "1970-01-01",
       "PHOENIXLTD|1D|DEM|2317.90|2277.70": "2026-12-29",
       "SONACOMS|1D|DEM|982.80|968.60": "2026-12-29",
       "EASEMYTRIP|1D|DEM|5.51|5.42": "2026-12-29",
