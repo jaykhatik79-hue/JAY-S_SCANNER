@@ -5957,6 +5957,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "UNOMINDA|1D|DEM|1347.70|1315.50": {
+        "star": true,
+        "chk": false,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
