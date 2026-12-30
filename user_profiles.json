@@ -6011,6 +6011,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "CHOLAHLDNG|1D|DEM|1261.00|1236.70": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6387,7 +6393,7 @@
       "APLAPOLLO|1D|DEM|1509.50|1492.00": "2026-12-29",
       "UNOMINDA|1D|DEM|1347.70|1315.50": "1970-01-01",
       "LUMAXTECH|1D|DEM|2624.90|2552.10": "2026-12-29",
-      "CHOLAHLDNG|1D|DEM|1261.00|1236.70": "2026-12-29",
+      "CHOLAHLDNG|1D|DEM|1261.00|1236.70": "1970-01-01",
       "BALKRISIND|1W|SUP|2380.00|2458.40": "2026-12-29",
       "GLAXO|1M|SUP|3162.60|3515.70": "2026-12-29",
       "DATAMATICS|1M|SUP|709.00|759.90": "2026-12-29",
