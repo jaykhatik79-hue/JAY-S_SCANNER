@@ -6167,6 +6167,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "YESBANK|1D|DEM|21.21|20.65": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6620,7 +6626,7 @@
       "BHARATFORG|1D|SUP|1830.00|1870.00": "2026-12-30",
       "BIOCON|1D|DEM|433.75|423.70": "1970-01-01",
       "TATACONSUM|1D|SUP|1095.80|1117.30": "2026-12-30",
-      "YESBANK|1D|DEM|21.21|20.65": "2026-12-30",
+      "YESBANK|1D|DEM|21.21|20.65": "1970-01-01",
       "FACT|1D|SUP|775.15|797.70": "2026-12-30",
       "PAYTM|1D|DEM|1636.30|1599.10": "2026-12-30",
       "GUJALKALI|1D|SUP|564.10|576.00": "2026-12-30",
