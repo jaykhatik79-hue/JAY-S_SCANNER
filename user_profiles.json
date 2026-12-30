@@ -5897,6 +5897,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "THERMAX|1M|DEM|2340.05|2191.85": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6289,7 +6295,7 @@
       "ZYDUSLIFE|1M|DEM|1250.00|1152.10": "1970-01-01",
       "HINDPETRO|1M|SUP|438.75|475.75": "2026-12-30",
       "CARBORUNIV|1W|SUP|1088.80|1131.70": "2026-12-30",
-      "THERMAX|1M|DEM|2340.05|2191.85": "2026-12-30"
+      "THERMAX|1M|DEM|2340.05|2191.85": "1970-01-01"
     }
   },
   "_SE_ACL_": {
