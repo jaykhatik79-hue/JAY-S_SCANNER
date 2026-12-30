@@ -6215,6 +6215,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "HCLTECH|1M|SUP|1540.10|1780.10": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6360,7 +6366,7 @@
       "IRCON|1M|SUP|117.09|142.90": "2026-12-28",
       "ROSSARI|1M|DEM|419.35|395.00": "2026-12-28",
       "GUJALKALI|1M|SUP|619.90|760.00": "2026-12-28",
-      "HCLTECH|1M|SUP|1540.10|1780.10": "2026-12-28",
+      "HCLTECH|1M|SUP|1540.10|1780.10": "1970-01-01",
       "BALAMINES|1M|SUP|1768.50|2009.40": "2026-12-28",
       "GODREJPROP|1M|DEM|1623.30|1468.40": "1970-01-01",
       "BAJAJFINSV|1M|SUP|2021.00|2118.50": "2026-12-28",
