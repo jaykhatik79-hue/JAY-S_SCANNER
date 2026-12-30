@@ -6083,6 +6083,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "INGERRAND|1D|DEM|4100.00|3996.70": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6504,7 +6510,7 @@
       "EQUITASBNK|1M|SUP|52.27|58.76": "2026-12-30",
       "IRB|1M|SUP|15.85|19.17": "2026-12-30",
       "ARVIND|1D|DEM|506.30|486.60": "1970-01-01",
-      "INGERRAND|1D|DEM|4100.00|3996.70": "2026-12-30",
+      "INGERRAND|1D|DEM|4100.00|3996.70": "1970-01-01",
       "CLEAN|1M|SUP|670.75|729.45": "2026-12-30",
       "NIFTY CAPITAL MARKETS|1D|DEM|4182.12|4093.70": "2026-12-30",
       "NIFTY DEFENCE|1M|SUP|7421.75|8356.71": "2026-12-30",
