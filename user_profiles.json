@@ -6131,6 +6131,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "COSMOFIRST|1M|DEM|788.25|691.60": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6225,7 +6231,7 @@
       "ROSSARI|1M|SUP|485.15|575.00": "2026-12-28",
       "AFFLE|1M|DEM|1607.95|1246.00": "1970-01-01",
       "RADICO|1M|DEM|4485.00|4025.00": "1970-01-01",
-      "COSMOFIRST|1M|DEM|788.25|691.60": "2026-12-28",
+      "COSMOFIRST|1M|DEM|788.25|691.60": "1970-01-01",
       "CENTURYPLY|1M|DEM|557.15|521.10": "1970-01-01",
       "BAJAJFINSV|1M|DEM|1723.00|1624.80": "1970-01-01",
       "DHAMPURSUG|1M|DEM|179.78|148.61": "2026-12-28",
