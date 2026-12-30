@@ -5903,6 +5903,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "COCHINSHIP|1M|DEM|922.50|713.35": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6068,7 +6074,7 @@
       "SUBEXLTD|1M|SUP|21.98|29.27": "2026-12-28",
       "ASHOKA|1M|SUP|120.29|140.13": "2026-12-28",
       "DIXON|1M|SUP|14601.00|18471.00": "2026-12-28",
-      "COCHINSHIP|1M|DEM|922.50|713.35": "2026-12-28",
+      "COCHINSHIP|1M|DEM|922.50|713.35": "1970-01-01",
       "ADANIENSOL|1M|SUP|1491.40|1789.00": "2026-12-28",
       "OFSS|1M|DEM|11186.00|8646.50": "1970-01-01",
       "RAYMOND|1M|SUP|1305.00|1658.00": "2026-12-28",
