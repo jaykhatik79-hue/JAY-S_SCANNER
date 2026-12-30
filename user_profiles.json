@@ -5915,6 +5915,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "MANINFRA|1D|DEM|92.98|89.11": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6194,7 +6200,7 @@
       "TEXRAIL|1D|DEM|107.13|104.33": "2026-12-28",
       "SAPPHIRE|1D|SUP|200.98|209.00": "2026-12-28",
       "OFSS|1D|DEM|9015.00|8646.50": "1970-01-01",
-      "MANINFRA|1D|DEM|92.98|89.11": "2026-12-28",
+      "MANINFRA|1D|DEM|92.98|89.11": "1970-01-01",
       "INDUSINDBK|1D|SUP|1055.65|1077.85": "2026-12-28",
       "SOMANYCERA|1D|DEM|475.00|435.05": "1970-01-01",
       "DHAMPURSUG|1D|DEM|163.00|156.35": "1970-01-01",
