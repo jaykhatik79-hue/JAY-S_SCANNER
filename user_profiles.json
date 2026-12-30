@@ -6143,6 +6143,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "TECHNOE|1M|DEM|771.75|607.20": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6315,7 +6321,7 @@
       "HAPPSTMNDS|1M|SUP|340.00|457.30": "2026-12-28",
       "THANGAMAYL|1M|DEM|4204.90|3120.40": "2026-12-28",
       "VAKRANGEE|1M|SUP|5.82|7.06": "2026-12-28",
-      "TECHNOE|1M|DEM|771.75|607.20": "2026-12-28",
+      "TECHNOE|1M|DEM|771.75|607.20": "1970-01-01",
       "CONCOR|1M|SUP|624.08|868.00": "2026-12-28",
       "GEOJITFSL|1M|SUP|115.66|177.00": "2026-12-28",
       "MAXHEALTH|1W|DEM|1087.80|1024.00": "1970-01-01",
