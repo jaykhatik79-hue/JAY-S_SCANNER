@@ -5226,12 +5226,6 @@
         "ign": false,
         "note": ""
       },
-      "KIMS|1D|DEM|736.00|717.05": {
-        "star": true,
-        "chk": false,
-        "ign": false,
-        "note": ""
-      },
       "RAINBOW|1D|DEM|1272.20|1238.60": {
         "star": false,
         "chk": true,
