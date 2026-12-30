@@ -5987,6 +5987,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "APLAPOLLO|1D|DEM|1509.50|1492.00": {
+        "star": false,
+        "chk": false,
+        "ign": true,
+        "note": ""
       }
     },
     "smile_pop": true,
