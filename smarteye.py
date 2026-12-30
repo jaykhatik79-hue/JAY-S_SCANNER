@@ -106,7 +106,7 @@ def _scan_one_symbol(args):
         return sym, 0.0, is_idx, sb, wt, slbl, []
 
 def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, sym_wl_map: dict, custom_nm: str, dl, rtf_mode: bool = False, force_refresh: bool = False) -> list:
-    cache_store = st.session_state.setdefault("_se_scan_cache_v6", {})
+    cache_store = st.session_state.setdefault("_se_scan_cache_v7", {})
     if force_refresh:
         cache_store.clear()
 
@@ -187,9 +187,16 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     user_prof = profs.setdefault(uch, {})
     marks = user_prof.setdefault("zone_marks", {})
     seen_zones = user_prof.setdefault("seen_zones", {})
-    freeze_new = st.session_state.setdefault(f"_se_freeze_new_{uch}", set())
+    locked_uids_key = f"_se_locked_uids_{uch}"
+    locked_sig_key = f"_se_locked_sig_{uch}"
+    st.session_state.setdefault(locked_uids_key, set())
+    st.session_state.setdefault(locked_sig_key, "")
 
     today_str = pd.Timestamp.now(tz="Asia/Kolkata").strftime("%Y-%m-%d")
+
+    def _reset_lock():
+        st.session_state[locked_uids_key] = set()
+        st.session_state[locked_sig_key] = ""
 
     def _on_mark(uid: str, action: str):
         cur = marks.setdefault(uid, {"star": False, "chk": False, "ign": False, "note": ""})
@@ -204,15 +211,14 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
             cur["chk"] = new_chk
             if new_chk:
                 seen_zones[uid] = "1970-01-01"
-                freeze_new.add(uid)
-            else:
-                freeze_new.discard(uid)
+                st.session_state[locked_uids_key].add(uid)
             if not (cur.get("star") or cur.get("chk") or cur.get("ign") or str(cur.get("note", "")).strip()):
                 marks.pop(uid, None)
             dl.push_profiles_to_github(profs, f"Chk {uch} {uid}")
-            st.toast("✅ Checked & Saved (List kept intact)" if new_chk else "☑️ Unchecked")
+            st.toast("✅ Checked & Saved" if new_chk else "☑️ Unchecked")
         elif action == "ign":
             cur["ign"] = True
+            st.session_state[locked_uids_key].discard(uid)
             dl.push_profiles_to_github(profs, f"Ign {uch} {uid}")
             st.rerun()
         elif action == "restore":
@@ -243,6 +249,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
                 wd["stocks"] = ", ".join(new_list)
                 changed = True
         if changed:
+            _reset_lock()
             dl.push_profiles_to_github(profs, f"Remove {s_rm} {uch}")
             st.toast(f"🗑️ {s_rm} removed from Watchlist!")
             st.rerun()
@@ -251,9 +258,9 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     dir_key = f"se_dir_{uch}"
     st.session_state.setdefault(dir_key, "DEMAND")
     if r1_c1.button("🐂 DEMAND", use_container_width=True, type="primary" if st.session_state[dir_key] == "DEMAND" else "secondary", key=f"btn_dem_{uch}"):
-        freeze_new.clear(); st.session_state[dir_key] = "DEMAND"; st.rerun()
+        _reset_lock(); st.session_state[dir_key] = "DEMAND"; st.rerun()
     if r1_c2.button("🐻 SUPPLY", use_container_width=True, type="primary" if st.session_state[dir_key] == "SUPPLY" else "secondary", key=f"btn_sup_{uch}"):
-        freeze_new.clear(); st.session_state[dir_key] = "SUPPLY"; st.rerun()
+        _reset_lock(); st.session_state[dir_key] = "SUPPLY"; st.rerun()
 
     all_secs = ["All Sectors"] + sorted(list(set(getattr(dl, "ALL_IDX_NAMES", [])) | {"PSU BANK", "PVT BANK", "EX BANK"}))
     sel_sec = r1_c3.selectbox("Sector", all_secs, index=0, label_visibility="collapsed", key=f"se_sec_{uch}")
@@ -266,10 +273,10 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         p_a, p_b = st.columns(2)
         if p_a.button("✅ All", use_container_width=True, key=f"se_wlall_{uch}"):
             for k in wl_keys: st.session_state[f"se_wlchk_{uch}_{k}"] = True
-            freeze_new.clear(); st.rerun()
+            _reset_lock(); st.rerun()
         if p_b.button("↺ Current", use_container_width=True, key=f"se_wlrst_{uch}"):
             for k in wl_keys: st.session_state[f"se_wlchk_{uch}_{k}"] = (k == wch)
-            freeze_new.clear(); st.rerun()
+            _reset_lock(); st.rerun()
         sel_wls = [k for k in wl_keys if st.checkbox(f"{user_wls.get(k, {}).get('name', k)} ({k})" if user_wls.get(k, {}).get("name", k) != k else k, value=(k in active_wls), key=f"se_wlchk_{uch}_{k}")] or active_wls
 
     cur_short_tfs = [s for s, rtf in TF_UI_MAP if st.session_state.get(f"se_tf_{uch}_{rtf}", rtf in ("1D", "1W", "1M")) and codes.get(rtf)]
@@ -286,7 +293,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     with r1_c6.popover(flt_btn_lbl, use_container_width=True):
         if active_flts and st.button("🧹 Clear All Filters", key=f"se_fltclr_{uch}", use_container_width=True):
             for fk, _ in flt_opts: st.session_state[f"se_flt_{uch}_{fk}"] = False
-            freeze_new.clear(); st.rerun()
+            _reset_lock(); st.rerun()
         chosen_flts = set()
         for fk, flbl in flt_opts:
             if st.checkbox(flbl, value=False, key=f"se_flt_{uch}_{fk}"):
@@ -295,8 +302,11 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     refresh_now = r1_c7.button("🔄", help="Refresh Scan", use_container_width=True, key=f"se_ref_{uch}")
     pulse_slot = r1_c8.empty()
 
+    cur_sig = f"{st.session_state[dir_key]}|{sel_sec}|{','.join(sorted(sel_wls))}|{','.join(sorted(act_tfs))}|{','.join(sorted(chosen_flts))}"
+    if refresh_now or st.session_state.get(locked_sig_key) != cur_sig:
+        _reset_lock()
+        st.session_state[locked_sig_key] = cur_sig
     if refresh_now:
-        freeze_new.clear()
         st.cache_data.clear()
 
     if not act_tfs: st.info("Select at least one Timeframe from ⏱️ TF dropdown."); return
@@ -326,7 +336,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
 
     seen_dirty = False
     today_dt = pd.Timestamp(today_str)
-    new_flags, new_filter_flags = [], []
+    new_flags = []
     for _, row in df_all.iterrows():
         uid = row["_uid"]
         is_c = bool(row["_is_chk"])
@@ -338,15 +348,12 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
             age_days = (today_dt - pd.Timestamp(first_dt_str)).days
         except Exception:
             age_days = 0
-        is_new_badge = (not is_c) and (age_days <= 2)
-        new_flags.append(is_new_badge)
-        new_filter_flags.append(is_new_badge or (uid in freeze_new))
+        new_flags.append((not is_c) and (age_days <= 2))
 
     if seen_dirty:
         dl.push_profiles_to_github(profs, f"Seen {uch}")
 
     df_all["_is_new_zone"] = new_flags
-    df_all["_in_new_filter"] = new_filter_flags
 
     st.session_state.setdefault("se_sent", set())
     trig_lim = float(se.get("tg_trig", 0.5))
@@ -357,12 +364,19 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
                 st.session_state["se_sent"].add(aid); tg_send(se.get("tg_tok", ""), se.get("tg_cid", ""), build_normal_msg(se, r))
 
     if sel_sec != "All Sectors": df_all = df_all[df_all["_sec_raw"].str.upper() == sel_sec.upper()]
-    if "new" in chosen_flts: df_all = df_all[df_all["_in_new_filter"] == True]
-    if "star" in chosen_flts: df_all = df_all[df_all["_is_star"] == True]
-    if "fresh" in chosen_flts: df_all = df_all[df_all["Is_Fresh"] == True]
-    if "inz" in chosen_flts: df_all = df_all[df_all["In_Zone"] == True]
 
-    df_active, df_ignored = df_all[~df_all["_is_ign"]].copy(), df_all[df_all["_is_ign"]].copy()
+    locked_set = st.session_state[locked_uids_key]
+    if not locked_set:
+        df_filt = df_all.copy()
+        if "new" in chosen_flts: df_filt = df_filt[df_filt["_is_new_zone"] == True]
+        if "star" in chosen_flts: df_filt = df_filt[df_filt["_is_star"] == True]
+        if "fresh" in chosen_flts: df_filt = df_filt[df_filt["Is_Fresh"] == True]
+        if "inz" in chosen_flts: df_filt = df_filt[df_filt["In_Zone"] == True]
+        st.session_state[locked_uids_key] = set(df_filt["_uid"].tolist())
+    else:
+        df_filt = df_all[df_all["_uid"].isin(locked_set)].copy()
+
+    df_active, df_ignored = df_filt[~df_filt["_is_ign"]].copy(), df_filt[df_filt["_is_ign"]].copy()
     dem_df, sup_df = df_active[df_active["_d"] == 1].copy(), df_active[df_active["_d"] == -1].copy()
     active_dir = st.session_state[dir_key]
     pulse_slot.markdown(render_pulse_ring(len(dem_df), len(sup_df), active_dir), unsafe_allow_html=True)
