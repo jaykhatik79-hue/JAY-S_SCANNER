@@ -6017,6 +6017,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "HARSHA|1D|DEM|501.40|485.10": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6428,7 +6434,7 @@
       "DEEPAKFERT|1D|DEM|1261.80|1235.60": "2026-12-30",
       "FINEORG|1W|DEM|6650.00|6228.00": "2026-12-30",
       "GALAXYSURF|1W|SUP|2201.60|2382.10": "2026-12-30",
-      "HARSHA|1D|DEM|501.40|485.10": "2026-12-30",
+      "HARSHA|1D|DEM|501.40|485.10": "1970-01-01",
       "GLOBUSSPR|1M|SUP|683.90|826.90": "2026-12-30",
       "ALEMBICLTD|1D|DEM|97.82|95.10": "2026-12-30",
       "BLUEJET|1D|DEM|456.05|447.35": "2026-12-30",
