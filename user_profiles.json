@@ -6173,6 +6173,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "JYOTHYLAB|1M|SUP|191.67|216.90": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6275,7 +6281,7 @@
       "NEOGEN|1M|DEM|2451.60|2020.10": "1970-01-01",
       "YESBANK|1M|SUP|20.95|25.78": "2026-12-28",
       "GODREJCP|1M|DEM|901.30|777.20": "1970-01-01",
-      "JYOTHYLAB|1M|SUP|191.67|216.90": "2026-12-28",
+      "JYOTHYLAB|1M|SUP|191.67|216.90": "1970-01-01",
       "JSWINFRA|1M|SUP|344.00|375.50": "2026-12-28",
       "NETWEB|1M|SUP|4560.40|5813.00": "2026-12-28",
       "SCHAEFFLER|1M|DEM|3472.90|2823.00": "1970-01-01",
