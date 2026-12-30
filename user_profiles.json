@@ -6077,6 +6077,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "TITAGARH|1D|DEM|660.00|637.50": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6519,7 +6525,7 @@
       "APARINDS|1M|DEM|13118.00|11864.00": "1970-01-01",
       "COFORGE|1M|DEM|2099.90|1945.60": "1970-01-01",
       "BATAINDIA|1M|SUP|618.80|683.00": "2026-12-30",
-      "TITAGARH|1D|DEM|660.00|637.50": "2026-12-30",
+      "TITAGARH|1D|DEM|660.00|637.50": "1970-01-01",
       "ANURAS|1D|DEM|1210.70|1177.50": "1970-01-01",
       "DOLLAR|1M|SUP|240.88|275.75": "2026-12-30",
       "JSWINFRA|1D|SUP|344.55|353.20": "2026-12-30"
