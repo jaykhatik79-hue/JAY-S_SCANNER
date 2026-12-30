@@ -5831,6 +5831,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SONACOMS|1D|DEM|982.80|968.60": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6198,7 +6204,7 @@
       "NIFTY DEFENCE|1M|SUP|7448.29|8385.75": "2026-12-29",
       "TEJASNET|1D|DEM|396.75|384.00": "1970-01-01",
       "PHOENIXLTD|1D|DEM|2317.90|2277.70": "2026-12-29",
-      "SONACOMS|1D|DEM|982.80|968.60": "2026-12-29",
+      "SONACOMS|1D|DEM|982.80|968.60": "1970-01-01",
       "EASEMYTRIP|1D|DEM|5.51|5.42": "2026-12-29",
       "SUNTV|1D|DEM|519.90|504.55": "2026-12-29",
       "AVANTIFEED|1D|DEM|726.25|708.90": "2026-12-29",
