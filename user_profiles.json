@@ -6113,6 +6113,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "GREENPLY|1M|DEM|265.00|243.61": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6188,7 +6194,7 @@
       "TATACHEM|1M|DEM|611.50|570.05": "1970-01-01",
       "GSFC|1M|DEM|125.80|116.00": "1970-01-01",
       "SAPPHIRE|1M|DEM|185.11|162.37": "1970-01-01",
-      "GREENPLY|1M|DEM|265.00|243.61": "2026-12-28",
+      "GREENPLY|1M|DEM|265.00|243.61": "1970-01-01",
       "PGHL|1M|SUP|6056.00|6975.00": "2026-12-28",
       "SUPREMEIND|1M|DEM|2762.50|2706.50": "1970-01-01",
       "BHARTIARTL|1M|DEM|1852.00|1726.30": "1970-01-01",
