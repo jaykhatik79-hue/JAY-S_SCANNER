@@ -1,6 +1,5 @@
 import streamlit as st
 import pandas as pd
-import threading
 from concurrent.futures import ThreadPoolExecutor
 from se_engine import TFS, get_shared_codes, parse_pine, scan_pine
 from se_view import tg_send, build_normal_msg, render_zone_cards, render_pulse_ring, render_rocket_bg, make_zone_uid
@@ -107,7 +106,7 @@ def _scan_one_symbol(args):
         return sym, 0.0, is_idx, sb, wt, slbl, []
 
 def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, sym_wl_map: dict, custom_nm: str, dl, rtf_mode: bool = False, force_refresh: bool = False) -> list:
-    cache_store = st.session_state.setdefault("_se_scan_cache_v8", {})
+    cache_store = st.session_state.setdefault("_se_scan_cache_v9", {})
     if force_refresh:
         cache_store.clear()
 
@@ -178,14 +177,6 @@ def _collect_rows(scan_dmap: dict, act_tfs: list, codes: dict, sym_wl_map: dict,
                 "_coinc_ltf": coinc_ltf,
             })
     return rows
-def _bg_push_profiles(dl, profs_copy: dict, msg: str):
-    def _job():
-        try:
-            dl.push_profiles_to_github(profs_copy, msg)
-        except Exception:
-            pass
-    threading.Thread(target=_job, daemon=True).start()
-
 def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col_colors=None):
     profs = st.session_state.setdefault("profiles", {})
     admins = [a.strip().lower() for a in st.secrets.get("ADMIN_USERS", st.secrets.get("ADMIN_USER", "jay khatik")).split(",") if a.strip()]
@@ -196,7 +187,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     user_prof = profs.setdefault(uch, {})
     cloud_marks = user_prof.setdefault("zone_marks", {})
     local_marks = st.session_state.setdefault(f"_se_local_marks_{uch}", {})
-    for k_u, v_m in local_marks.items():
+    for k_u, v_m in list(local_marks.items()):
         if v_m is None:
             cloud_marks.pop(k_u, None)
         else:
@@ -215,21 +206,22 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         st.session_state[locked_uids_key] = set()
         st.session_state[locked_sig_key] = ""
 
-    def _sync_mark_to_cloud(uid: str, cur_obj: dict | None, tag: str):
+    def _save_mark_now(uid: str, cur_obj: dict | None, tag: str):
         if cur_obj is None:
             marks.pop(uid, None)
             local_marks[uid] = None
         else:
             marks[uid] = dict(cur_obj)
             local_marks[uid] = dict(cur_obj)
-        _bg_push_profiles(dl, profs, f"{tag} {uch} {uid}")
+        user_prof["zone_marks"] = dict(marks)
+        dl.push_profiles_to_github(profs, f"{tag} {uch} {uid}")
 
     def _on_mark(uid: str, action: str):
         cur = dict(marks.get(uid, {"star": False, "chk": False, "ign": False, "note": ""}))
         if action == "star":
             cur["star"] = not cur.get("star", False)
             is_empty = not (cur.get("star") or cur.get("chk") or cur.get("ign") or str(cur.get("note", "")).strip())
-            _sync_mark_to_cloud(uid, None if is_empty else cur, "Star")
+            _save_mark_now(uid, None if is_empty else cur, "Star")
             st.rerun()
         elif action == "chk":
             new_chk = not cur.get("chk", False)
@@ -238,24 +230,24 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
                 seen_zones[uid] = "1970-01-01"
                 st.session_state[locked_uids_key].add(uid)
             is_empty = not (cur.get("star") or cur.get("chk") or cur.get("ign") or str(cur.get("note", "")).strip())
-            _sync_mark_to_cloud(uid, None if is_empty else cur, "Chk")
-            st.toast("✅ Checked & Saved" if new_chk else "☑️ Unchecked")
+            _save_mark_now(uid, None if is_empty else cur, "Chk")
+            st.rerun()
         elif action == "ign":
             cur["ign"] = True
             st.session_state[locked_uids_key].discard(uid)
-            _sync_mark_to_cloud(uid, cur, "Ign")
+            _save_mark_now(uid, cur, "Ign")
             st.rerun()
         elif action == "restore":
             cur["ign"] = False
             is_empty = not (cur.get("star") or cur.get("chk") or cur.get("ign") or str(cur.get("note", "")).strip())
-            _sync_mark_to_cloud(uid, None if is_empty else cur, "Rst")
+            _save_mark_now(uid, None if is_empty else cur, "Rst")
             st.rerun()
 
     def _on_note(uid: str, note_text: str):
         cur = dict(marks.get(uid, {"star": False, "chk": False, "ign": False, "note": ""}))
         cur["note"] = str(note_text or "").strip()
         is_empty = not (cur.get("star") or cur.get("chk") or cur.get("ign") or cur["note"])
-        _sync_mark_to_cloud(uid, None if is_empty else cur, "Note")
+        _save_mark_now(uid, None if is_empty else cur, "Note")
         st.rerun()
 
     def _on_remove_wl(sym_to_rm: str):
@@ -272,7 +264,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
                 changed = True
         if changed:
             _reset_lock()
-            _bg_push_profiles(dl, profs, f"Remove {s_rm} {uch}")
+            dl.push_profiles_to_github(profs, f"Remove {s_rm} {uch}")
             st.toast(f"🗑️ {s_rm} removed from Watchlist!")
             st.rerun()
     r1_c1, r1_c2, r1_c3, r1_c4, r1_c5, r1_c6, r1_c7, r1_c8 = st.columns([0.9, 0.9, 1.35, 1.35, 1.15, 1.25, 0.52, 1.3])
@@ -308,7 +300,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
             if st.checkbox(f"{short_lbl} ({real_tf})", value=(real_tf in ("1D", "1W", "1M")), key=f"se_tf_{uch}_{real_tf}") and codes.get(real_tf):
                 act_tfs.append(real_tf)
 
-    flt_opts = [("new", "🆕 New Zones"), ("star", "⭐ Starred Only"), ("fresh", "🟢 Fresh Only"), ("inz", "🔥 In-Zone Only"), ("rtf", "⚡ RTF (HTF Support)")]
+    flt_opts = [("setups", "🎯 Setups (2-TF)"), ("new", "🆕 New Zones"), ("star", "⭐ Starred Only"), ("fresh", "🟢 Fresh Only"), ("inz", "🔥 In-Zone Only"), ("rtf", "⚡ RTF (HTF Support)")]
     active_flts = [fk for fk, _ in flt_opts if st.session_state.get(f"se_flt_{uch}_{fk}", False)]
     flt_btn_lbl = f"🎯 Filters ({len(active_flts)})" if active_flts else "🎯 All Zones"
     with r1_c6.popover(flt_btn_lbl, use_container_width=True):
@@ -372,7 +364,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
         new_flags.append((not is_c) and (age_days <= 2))
 
     if seen_dirty:
-        _bg_push_profiles(dl, profs, f"Seen {uch}")
+        dl.push_profiles_to_github(profs, f"Seen {uch}")
 
     df_all["_is_new_zone"] = new_flags
 
@@ -389,6 +381,7 @@ def render_smarteye(dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col
     locked_set = st.session_state[locked_uids_key]
     if not locked_set:
         df_filt = df_all.copy()
+        if "setups" in chosen_flts: df_filt = df_filt[df_filt["_coinc_ltf"].astype(str).str.strip() != ""]
         if "new" in chosen_flts: df_filt = df_filt[df_filt["_is_new_zone"] == True]
         if "star" in chosen_flts: df_filt = df_filt[df_filt["_is_star"] == True]
         if "fresh" in chosen_flts: df_filt = df_filt[df_filt["Is_Fresh"] == True]
