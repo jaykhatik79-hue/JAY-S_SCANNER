@@ -5819,6 +5819,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "ADANIPORTS|1D|DEM|1761.30|1727.60": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6060,7 +6066,7 @@
       "SUNPHARMA|1D|DEM|2095.20|2069.00": "1970-01-01",
       "LODHA|1D|DEM|1209.00|1147.50": "1970-01-01",
       "SUPRAJIT|1D|SUP|469.05|482.00": "2026-12-28",
-      "ADANIPORTS|1D|DEM|1761.30|1727.60": "2026-12-28",
+      "ADANIPORTS|1D|DEM|1761.30|1727.60": "1970-01-01",
       "MOREPENLAB|1D|SUP|79.04|82.00": "2026-12-28",
       "CAMS|1D|DEM|736.50|716.45": "2026-12-28",
       "JSWINFRA|1D|SUP|330.00|337.35": "2026-12-28",
