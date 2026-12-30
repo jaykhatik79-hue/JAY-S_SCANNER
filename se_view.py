@@ -81,7 +81,6 @@ def build_normal_msg(se, r):
     if "Watchlist Name" in flds: lines.append(f"📋 <b>Watchlist:</b> {r['Watchlist']}")
     if foot: lines.append(f"\n<i>{foot}</i>")
     return "\n".join(lines)
-
 def render_pulse_ring(dem_cnt: int, sup_cnt: int, active_dir: str = "DEMAND") -> str:
     is_dem = (str(active_dir).upper() == "DEMAND")
     ring_col = "#22c55e" if is_dem else "#ef4444"
@@ -252,6 +251,8 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     is_new_zone = bool(r.get("_is_new_zone", False))
                     coinc_ltf = str(r.get("_coinc_ltf", "")).strip()
 
+                    star_tag = "⭐ " if is_star else ""
+                    chk_tag = "✅ " if is_chk else ""
                     new_badge = '<span class="pjx-new-pill">NEW</span>' if is_new_zone else ""
                     coinc_html = f'<span class="pjx-coinc-txt"> + {html.escape(coinc_ltf)}</span>' if coinc_ltf else ""
                     rtf_tag = f" • ⚡{r['RTF_HTF']}" if r.get("RTF_HTF") else ""
@@ -263,7 +264,7 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     <div class="pjx-zcard" style="border-color:{bord_col};background:linear-gradient(160deg, {bg_tint} 0%, rgba(15,23,42,0.94) 65%);">
                         <div class="pjx-card-front">
                             <div class="pjx-top-row">
-                                <div class="pjx-stk">{_bull_bear_svg(is_dem)}<span>{html.escape(str(r['Stock']))}</span>{new_badge}</div>
+                                <div class="pjx-stk">{_bull_bear_svg(is_dem)}<span>{star_tag}{chk_tag}{html.escape(str(r['Stock']))}</span>{new_badge}</div>
                                 <span class="pjx-tf-pill">{html.escape(str(r['TF']))}{coinc_html}{html.escape(rtf_tag)}</span>
                             </div>
                             <div class="pjx-sec-line" style="color:{bord_col};">{html.escape(str(r['Sector (Wt%)']))}</div>
@@ -296,26 +297,27 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     """
                     st.markdown(card_html, unsafe_allow_html=True)
 
-                    b1, b2, b3, b4, b5 = st.columns([1, 1, 1, 1, 0.85])
-                    if b1.button("⭐" if is_star else "☆", key=f"{key_prefix}_st_{uid}", help="Favorite Zone", use_container_width=True):
-                        if on_mark: on_mark(uid, "star")
-                    if b2.button("✅" if is_chk else "☑️", key=f"{key_prefix}_ck_{uid}", help="Mark Zone Checked (No Refresh)", use_container_width=True):
-                        if on_mark: on_mark(uid, "chk")
-                    with b3.popover("📝", help=note_txt if note_txt else "Add Note (Max 100 words)", use_container_width=True):
+                    menu_lbl = f"⋮{' ⭐' if is_star else ''}{' ✅' if is_chk else ''}{' 📝' if note_txt else ''}"
+                    with st.popover(menu_lbl, use_container_width=True):
+                        if st.button("⭐ Remove Favorite" if is_star else "☆ Add Favorite", key=f"{key_prefix}_st_{uid}", use_container_width=True):
+                            if on_mark: on_mark(uid, "star")
+                        if st.button("✅ Checked (Click to Uncheck)" if is_chk else "☑️ Mark as Checked", key=f"{key_prefix}_ck_{uid}", use_container_width=True):
+                            if on_mark: on_mark(uid, "chk")
+                        if not is_ignored_sec:
+                            if st.button("🚫 No Interested", key=f"{key_prefix}_ig_{uid}", use_container_width=True):
+                                if on_mark: on_mark(uid, "ign")
+                        else:
+                            if st.button("↩️ Restore Zone", key=f"{key_prefix}_rs_{uid}", use_container_width=True):
+                                if on_mark: on_mark(uid, "restore")
+                        st.markdown("---")
                         if note_txt:
-                            st.caption(note_txt)
-                        new_n = st.text_area("Note (max 100 words):", value=note_txt, max_chars=700, height=85, key=f"{key_prefix}_nt_{uid}")
+                            st.caption(f"📝 {note_txt}")
+                        new_n = st.text_area("Note (max 100 words):", value=note_txt, max_chars=700, height=75, key=f"{key_prefix}_nt_{uid}")
                         if st.button("💾 Save Note", key=f"{key_prefix}_svnt_{uid}", use_container_width=True):
                             words = new_n.strip().split()
                             clean_n = " ".join(words[:100])
                             if on_note: on_note(uid, clean_n)
-                    if not is_ignored_sec:
-                        if b4.button("🚫", key=f"{key_prefix}_ig_{uid}", help="Move to No Interested", use_container_width=True):
-                            if on_mark: on_mark(uid, "ign")
-                    else:
-                        if b4.button("↩️", key=f"{key_prefix}_rs_{uid}", help="Restore Zone", use_container_width=True):
-                            if on_mark: on_mark(uid, "restore")
-                    with b5.popover("⋮", help="More Options", use_container_width=True):
+                        st.markdown("---")
                         cfm_k = f"{key_prefix}_rmcfm_{uid}"
                         if not st.session_state.get(cfm_k, False):
                             if st.button("🗑️ Remove from Watchlist", key=f"{key_prefix}_rm1_{uid}", use_container_width=True):
