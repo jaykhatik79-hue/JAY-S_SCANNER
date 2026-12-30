@@ -5867,6 +5867,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "TATATECH|1D|DEM|629.40|609.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6155,7 +6161,7 @@
       "METROPOLIS|1D|SUP|657.65|673.95": "2026-12-28",
       "RELIANCE|1D|DEM|1182.10|1152.50": "1970-01-01",
       "CANBK|1D|DEM|119.00|117.01": "1970-01-01",
-      "TATATECH|1D|DEM|629.40|609.00": "2026-12-28",
+      "TATATECH|1D|DEM|629.40|609.00": "1970-01-01",
       "LODHA|1D|SUP|1236.40|1270.90": "2026-12-28",
       "GEOJITFSL|1D|DEM|70.80|69.00": "1970-01-01",
       "AFFLE|1D|DEM|1460.50|1415.00": "2026-12-28",
