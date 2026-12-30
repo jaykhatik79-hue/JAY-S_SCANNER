@@ -6209,6 +6209,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "ZENSARTECH|1M|SUP|494.15|611.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6365,7 +6371,7 @@
       "BDL|1M|SUP|1254.90|1427.70": "2026-12-28",
       "BECTORFOOD|1M|SUP|206.74|265.80": "2026-12-28",
       "ELGIEQUIP|1M|DEM|602.50|508.00": "1970-01-01",
-      "ZENSARTECH|1M|SUP|494.15|611.00": "2026-12-28",
+      "ZENSARTECH|1M|SUP|494.15|611.00": "1970-01-01",
       "HOMEFIRST|1M|SUP|1083.10|1317.70": "2026-12-28",
       "HUDCO|1M|SUP|166.58|218.00": "2026-12-28",
       "GRSE|1M|DEM|1917.00|1405.00": "2026-12-28",
