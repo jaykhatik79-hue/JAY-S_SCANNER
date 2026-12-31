@@ -6221,6 +6221,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "LTTS|1M|SUP|4462.20|4726.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
