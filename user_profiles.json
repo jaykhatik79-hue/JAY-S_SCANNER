@@ -6197,6 +6197,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "LEMONTREE|1D|DEM|107.15|104.35": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6690,7 +6696,7 @@
       "LATENTVIEW|1D|SUP|174.40|179.50": "2026-12-31",
       "BALRAMCHIN|1D|SUP|689.35|704.00": "2026-12-31",
       "HCG|1W|DEM|604.15|581.60": "1970-01-01",
-      "LEMONTREE|1D|DEM|107.15|104.35": "2026-12-31",
+      "LEMONTREE|1D|DEM|107.15|104.35": "1970-01-01",
       "CAMPUS|1W|DEM|210.06|200.15": "2026-12-31",
       "TEXRAIL|1W|SUP|120.00|124.50": "2026-12-31",
       "EASEMYTRIP|1M|SUP|5.99|6.65": "2026-12-31",
