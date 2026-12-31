@@ -6239,6 +6239,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "DEEPAKFERT|1W|SUP|1420.70|1480.80": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6742,7 +6748,7 @@
       "NIFTY DEFENCE|1M|DEM|7748.79|5935.00": "2026-12-31",
       "GLOBUSSPR|1D|SUP|647.30|655.75": "2026-12-31",
       "PCJEWELLER|1D|SUP|12.90|13.22": "2026-12-31",
-      "DEEPAKFERT|1W|SUP|1420.70|1480.80": "2026-12-31",
+      "DEEPAKFERT|1W|SUP|1420.70|1480.80": "1970-01-01",
       "CYIENT|1D|SUP|1497.00|1543.00": "2026-12-31",
       "AKUMS|1D|SUP|950.00|976.70": "2026-12-31",
       "IIFL|1D|SUP|488.55|500.90": "2026-12-31",
