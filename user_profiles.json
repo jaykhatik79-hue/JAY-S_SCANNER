@@ -6299,6 +6299,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "DATAMATICS|1M|SUP|709.00|759.90": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6678,7 +6684,7 @@
       "CHOLAHLDNG|1D|DEM|1261.00|1236.70": "1970-01-01",
       "BALKRISIND|1W|SUP|2380.00|2458.40": "2026-12-29",
       "GLAXO|1M|SUP|3162.60|3515.70": "1970-01-01",
-      "DATAMATICS|1M|SUP|709.00|759.90": "2026-12-29",
+      "DATAMATICS|1M|SUP|709.00|759.90": "1970-01-01",
       "ERIS|1M|DEM|1181.30|1069.00": "1970-01-01",
       "BAJAJ-AUTO|1M|SUP|11575.00|12470.00": "1970-01-01",
       "NIFTY DEFENCE|1M|DEM|7773.03|5953.25": "2026-12-29",
