@@ -6215,6 +6215,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "BHARATFORG|1D|SUP|1830.00|1870.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6665,7 +6671,7 @@
       "CROMPTON|1D|SUP|214.41|221.20": "2026-12-30",
       "NBCC|1D|SUP|70.21|71.60": "2026-12-30",
       "BATAINDIA|1D|SUP|579.00|593.70": "2026-12-30",
-      "BHARATFORG|1D|SUP|1830.00|1870.00": "2026-12-30",
+      "BHARATFORG|1D|SUP|1830.00|1870.00": "1970-01-01",
       "BIOCON|1D|DEM|433.75|423.70": "1970-01-01",
       "TATACONSUM|1D|SUP|1095.80|1117.30": "2026-12-30",
       "YESBANK|1D|DEM|21.21|20.65": "1970-01-01",
