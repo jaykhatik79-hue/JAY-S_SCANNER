@@ -6263,6 +6263,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "MCX|1W|SUP|4085.00|4178.90": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6748,7 +6754,7 @@
       "AUROPHARMA|1W|DEM|1830.90|1778.00": "1970-01-01",
       "NIFTY PSU BANK|1D|DEM|8613.10|8426.85": "1970-01-01",
       "NIFTY DEFENCE|1M|SUP|7510.08|8461.00": "2026-12-31",
-      "MCX|1W|SUP|4085.00|4178.90": "2026-12-31",
+      "MCX|1W|SUP|4085.00|4178.90": "1970-01-01",
       "CGPOWER|1M|DEM|688.95|642.80": "2026-12-31",
       "NIFTY DEFENCE|1D|DEM|6695.26|6513.28": "2026-12-31",
       "NIFTY CAPITAL MARKETS|1D|DEM|4113.01|4025.99": "2026-12-31",
