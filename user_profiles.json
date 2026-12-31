@@ -6257,6 +6257,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "CARBORUNIV|1W|SUP|1088.80|1131.70": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6648,7 +6654,7 @@
       "TECHM|1W|SUP|954.00|978.90": "1970-01-01",
       "ZYDUSLIFE|1M|DEM|1250.00|1152.10": "1970-01-01",
       "HINDPETRO|1M|SUP|438.75|475.75": "2026-12-30",
-      "CARBORUNIV|1W|SUP|1088.80|1131.70": "2026-12-30",
+      "CARBORUNIV|1W|SUP|1088.80|1131.70": "1970-01-01",
       "THERMAX|1M|DEM|2340.05|2191.85": "1970-01-01",
       "WELSPUNLIV|1W|SUP|286.10|302.85": "2026-12-30",
       "INDOCO|1D|DEM|246.89|241.01": "1970-01-01",
