@@ -83,6 +83,7 @@ def build_normal_msg(se, r):
     if "Watchlist Name" in flds: lines.append(f"📋 <b>Watchlist:</b> {r['Watchlist']}")
     if foot: lines.append(f"\n<i>{foot}</i>")
     return "\n".join(lines)
+
 def render_pulse_ring(dem_cnt: int, sup_cnt: int, active_dir: str = "DEMAND") -> str:
     is_dem = (str(active_dir).upper() == "DEMAND")
     ring_col = "#22c55e" if is_dem else "#ef4444"
@@ -205,32 +206,32 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
             background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.40);
             white-space: nowrap;
-        }
-        .pjx-coinc-txt { color: #fde047; font-weight: 900; }
-        .pjx-new-pill {
+        }}
+        .pjx-coinc-txt {{ color: #fde047; font-weight: 900; }}
+        .pjx-new-pill {{
             font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 5px;
             background: rgba(56, 189, 248, 0.14); color: #93c5fd; border: 1px solid rgba(56, 189, 248, 0.32);
             letter-spacing: 0.3px;
-        }
-        .pjx-sec-line {
+        }}
+        .pjx-sec-line {{
             font-size: 11px; font-weight: 700; margin-bottom: 6px; opacity: 0.94;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .pjx-grid {
+        }}
+        .pjx-grid {{
             display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 11.5px; color: #cbd5e1;
-        }
-        .pjx-val { font-weight: 800; color: #f8fafc; }
-        .pjx-foot {
+        }}
+        .pjx-val {{ font-weight: 800; color: #f8fafc; }}
+        .pjx-foot {{
             margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(148, 163, 184, 0.14);
             display: flex; justify-content: space-between; align-items: center; font-size: 11px;
-        }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) [data-testid="stCheckbox"] label p {
+        }}
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) [data-testid="stCheckbox"] label p {{
             font-size: 11.5px !important;
             font-weight: 700 !important;
             color: #e2e8f0 !important;
-        }
+        }}
         div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) [data-testid="stPopover"] button,
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) button[kind="secondary"] {
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) button[kind="secondary"] {{
             padding: 1px 6px !important;
             min-height: 26px !important;
             height: 26px !important;
@@ -238,7 +239,7 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             background: rgba(30, 41, 59, 0.85) !important;
             border: 1px solid rgba(148, 163, 184, 0.28) !important;
             border-radius: 7px !important;
-        }
+        }}
         </style>
         """,
         unsafe_allow_html=True,
