@@ -238,6 +238,10 @@ def _live_scanner_shell():
         "hide_c_cols": hide_c_cols,
         "dl": dl,
         "col_colors": col_colors,
+        "profs": st.session_state.profiles,
+        "profiles": st.session_state.profiles,
+        "u_prof": u_prof,
+        "user_wls": user_wls,
         "all_fields": ALL_FIELDS,
         "def_fields": DEF_FIELDS,
         "tg_send": tg_send,
@@ -246,11 +250,14 @@ def _live_scanner_shell():
         "build_msg_fn": build_normal_msg,
     }
     sig = inspect.signature(render_main_router)
-    params = list(sig.parameters.keys())
-    if all(p in _cand for p in params):
-        render_main_router(**{p: _cand[p] for p in params})
-    else:
-        pos_vals = [live_dmap, u_data, uch, wch, custom_nm, valid_cwl, hide_c_cols, dl, col_colors]
-        render_main_router(*pos_vals[: len(params)])
+    kw = {}
+    for pname, pobj in sig.parameters.items():
+        if pname in _cand:
+            kw[pname] = _cand[pname]
+        elif pobj.default is not inspect.Parameter.empty:
+            kw[pname] = pobj.default
+        else:
+            kw[pname] = None
+    render_main_router(**kw)
 
 _live_scanner_shell()
