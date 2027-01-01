@@ -68,16 +68,20 @@ def _validate_symbols_batch(syms_tuple: tuple) -> dict:
 
 def _bg_smarteye_prewarm(profs: dict):
     try:
-        codes = get_shared_codes()
-        if not codes: return
-        parsed_map = {tf: parse_pine(codes[tf], tf) for tf in TFS if codes.get(tf)}
-        if not parsed_map: return
         all_syms = set()
         for u_inf in profs.values():
             if not isinstance(u_inf, dict): continue
-            for wd in u_inf.get("wls", {}).values(): all_syms.update(dl.clean_syms(wd.get("stocks", "")))
-        if not all_syms: return
+            for wd in u_inf.get("wls", {}).values():
+                all_syms.update(dl.clean_syms(wd.get("stocks", "")))
+        if not all_syms:
+            return
         dmap = dl.get_hist(tuple(dl.to_yf_ticker(s) for s in sorted(all_syms)))
+        codes = get_shared_codes()
+        if not codes:
+            return
+        parsed_map = {tf: parse_pine(codes[tf], tf) for tf in TFS if codes.get(tf)}
+        if not parsed_map:
+            return
         se_sent = st.session_state.setdefault("se_sent", set())
         for uch, u_inf in profs.items():
             if not isinstance(u_inf, dict): continue
@@ -113,7 +117,7 @@ def _start_bg_worker():
                 if p: _bg_smarteye_prewarm(p)
             except Exception:
                 pass
-            time.sleep(180)
+            time.sleep(150)
     threading.Thread(target=_loop, daemon=True).start()
 
 _start_bg_worker()
@@ -127,6 +131,18 @@ def _fallback_wls():
     if callable(fn):
         return fn()
     return {f"Watchlist {i}": {"name": f"Watchlist {i}", "stocks": "RELIANCE, TCS, HDFCBANK" if i == 1 else ""} for i in range(1, 16)}
+
+def _preload_other_watchlists_bg(user_wls_dict: dict, active_wk: str):
+    try:
+        other_syms = set()
+        for wk, wd in user_wls_dict.items():
+            if wk != active_wk and isinstance(wd, dict):
+                other_syms.update(dl.clean_syms(wd.get("stocks", "")))
+        if other_syms:
+            tks_other = tuple(dict.fromkeys([dl.to_yf_ticker(s) for s in sorted(other_syms)]))
+            dl.get_hist(tks_other)
+    except Exception:
+        pass
 
 if not st.session_state.auth_user:
     st.markdown("### 🔐 Trader Login & Cloud Sync")
@@ -211,12 +227,9 @@ with st.sidebar:
 
 check_and_trigger_smile_popup(enabled=True, interval_sec=1800)
 
-all_user_syms = set(valid_cwl)
-for wd in user_wls.values():
-    all_user_syms.update(dl.clean_syms(wd.get("stocks", "")))
-tks = tuple(dict.fromkeys([dl.to_yf_ticker(s) for s in sorted(all_user_syms)]))
+tks = tuple(dict.fromkeys([dl.to_yf_ticker(s) for s in valid_cwl]))
 if not tks:
-    st.info("Add stocks in the sidebar to begin.")
+    st.info("Add stock symbols or names in the left sidebar.")
     st.stop()
 
 with st.spinner("⚡ Syncing live market data..."):
@@ -224,6 +237,8 @@ with st.spinner("⚡ Syncing live market data..."):
 if not dmap:
     st.error("⚠️ Data feed unavailable. Click '🔄 Refresh Live Prices' in sidebar.")
     st.stop()
+
+threading.Thread(target=_preload_other_watchlists_bg, args=(dict(user_wls), wch), daemon=True).start()
 
 @st.fragment(run_every=30)
 def _live_scanner_shell():
