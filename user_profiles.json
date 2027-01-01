@@ -6353,6 +6353,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "FINPIPE|1M|SUP|142.76|151.65": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6882,7 +6888,7 @@
       "JMFINANCIL|1D|SUP|119.50|122.47": "2027-01-01",
       "DELHIVERY|1M|DEM|408.00|364.65": "1970-01-01",
       "AKUMS|1M|DEM|818.50|658.00": "1970-01-01",
-      "FINPIPE|1M|SUP|142.76|151.65": "2027-01-01"
+      "FINPIPE|1M|SUP|142.76|151.65": "1970-01-01"
     }
   },
   "_SE_ACL_": {
