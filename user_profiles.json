@@ -6371,6 +6371,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SUNTV|1W|SUP|586.60|625.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6895,7 +6901,7 @@
       "TCIEXP|1D|SUP|332.55|342.95": "2027-01-01",
       "ALEMBICLTD|1D|SUP|107.80|112.74": "2027-01-01",
       "CONCORDBIO|1D|SUP|597.95|614.00": "2027-01-01",
-      "SUNTV|1W|SUP|586.60|625.00": "2027-01-01",
+      "SUNTV|1W|SUP|586.60|625.00": "1970-01-01",
       "ZEEL|1D|SUP|57.29|58.76": "2027-01-01",
       "JMFINANCIL|1D|SUP|119.50|122.47": "2027-01-01",
       "DELHIVERY|1M|DEM|408.00|364.65": "1970-01-01",
