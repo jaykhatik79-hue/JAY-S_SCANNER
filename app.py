@@ -36,7 +36,6 @@ st.markdown(
     f"<div class=\"hero-sub\">Multi-TF Price Action • Sector Mind-Map • SmartEye • Stock Kundali</div></div>",
     unsafe_allow_html=True,
 )
-
 _KNOWN = set(getattr(dl, "ALL_IDX_NAMES", [])) | set(getattr(dl, "ALL_SEC_MAP", {}).keys())
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -206,6 +205,6 @@ if not dmap: st.error("⚠️ Data feed unavailable. Click '🔄 Refresh Live Pr
 @st.fragment(run_every=30)
 def _live_scanner_shell():
     live_dmap = dl.get_hist(tks) or dmap
-    render_main_router(live_dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col_colors)
+    render_main_router(live_dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl)
 
 _live_scanner_shell()
