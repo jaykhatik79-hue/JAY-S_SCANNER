@@ -166,21 +166,25 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
         <style>
         .pjx-zcard {
             position: relative;
-            border-radius: 14px 14px 0 0;
-            padding: 11px 12px 7px 12px;
-            margin-bottom: 0px;
+            border-radius: 14px;
+            padding: 11px 12px 38px 12px;
+            margin-bottom: -36px;
             border: 1.5px solid rgba(148, 163, 184, 0.28);
-            border-bottom: none;
             background: rgba(15, 23, 42, 0.90);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
-            transition: transform 0.18s ease;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
             overflow: hidden;
-            min-height: 108px;
+            min-height: 142px;
+            z-index: 1;
+        }
+        .pjx-zcard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.50);
         }
         .pjx-card-front { transition: opacity 0.18s ease; }
         .pjx-card-back {
             position: absolute; inset: 0;
-            padding: 10px 12px 7px 12px;
+            padding: 10px 12px 38px 12px;
             background: linear-gradient(160deg, rgba(15, 23, 42, 0.98) 0%, rgba(17, 24, 39, 0.98) 100%);
             opacity: 0; pointer-events: none; transition: opacity 0.18s ease;
             display: flex; flex-direction: column; justify-content: space-between;
@@ -217,13 +221,25 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(148, 163, 184, 0.15);
             display: flex; justify-content: space-between; align-items: center; font-size: 11px;
         }
-        .pjx-card-dock {
-            background: rgba(15, 23, 42, 0.94);
-            border: 1.5px solid rgba(148, 163, 184, 0.28);
-            border-top: 1px dashed rgba(148, 163, 184, 0.18);
-            border-radius: 0 0 14px 14px;
-            padding: 3px 10px 4px 10px;
-            margin-bottom: 10px;
+        .pjx-in-ctrl {
+            position: relative;
+            z-index: 5;
+            padding: 0 10px 6px 10px;
+            margin-bottom: 8px;
+        }
+        .pjx-in-ctrl [data-testid="stCheckbox"] label p {
+            font-size: 11.5px !important;
+            font-weight: 700 !important;
+            color: #e2e8f0 !important;
+        }
+        .pjx-in-ctrl [data-testid="stPopover"] > button {
+            min-height: 26px !important;
+            height: 26px !important;
+            padding: 0 6px !important;
+            font-size: 12px !important;
+            border-radius: 7px !important;
+            background: rgba(30, 41, 59, 0.85) !important;
+            border: 1px solid rgba(148, 163, 184, 0.30) !important;
         }
         </style>
         """,
@@ -298,11 +314,10 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                             </div>
                         </div>
                     </div>
-                    <div class="pjx-card-dock" style="border-color:{bord_col};">
                     """
                     st.markdown(card_html, unsafe_allow_html=True)
 
-                    c_chk, c_menu = st.columns([2.2, 0.9])
+                    c_chk, c_menu = st.columns([2.4, 0.8])
                     new_chk_val = c_chk.checkbox(
                         "Done" if is_chk else "Check",
                         value=is_chk,
@@ -345,5 +360,3 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                             if c_n.button("✖ Cancel", key=f"{key_prefix}_rmn_{uid}", use_container_width=True):
                                 st.session_state[cfm_k] = False
                                 st.rerun()
-
-                    st.markdown("</div>", unsafe_allow_html=True)
