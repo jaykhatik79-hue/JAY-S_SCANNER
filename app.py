@@ -36,12 +36,15 @@ st.markdown(
     f"<div class=\"hero-sub\">Multi-TF Price Action • Sector Mind-Map • SmartEye • Stock Kundali</div></div>",
     unsafe_allow_html=True,
 )
+
+_KNOWN = set(getattr(dl, "ALL_IDX_NAMES", [])) | set(getattr(dl, "ALL_SEC_MAP", {}).keys())
+
 @st.cache_data(ttl=86400, show_spinner=False)
 def _lookup_nse_symbol(raw_txt: str):
     q = str(raw_txt or "").strip()
     if not q: return None
     up = q.upper()
-    if up in dl.ALL_NIFTY_500 or up in dl.ALL_IDX_NAMES or up in dl.ALL_SEC_MAP: return up
+    if up in _KNOWN: return up
     if re.match(r"^[A-Z0-9&\-]{2,20}$", up):
         try:
             df_t = dl.get_hist((up,))
@@ -91,7 +94,7 @@ def _bg_smarteye_prewarm(profs: dict):
                                 aid = f"{uch}_{tf}_{sym}_{px}_{z.get('status', '')}"
                                 if aid not in se_sent:
                                     se_sent.add(aid)
-                                    tg_send(tok, cid, build_normal_msg(se, {"_d": z["d"], "Stock": sym, "TF": tf, "Proximal": px, "Distal": ds, "CMP": cmp, "Dist %": dp, "Status": z.get("status", ""), "Sector (Wt%)": dl.ALL_SEC_MAP.get(sym, "NIFTY 500"), "Watchlist": wd.get("name", "")}))
+                                    tg_send(tok, cid, build_normal_msg(se, {"_d": z["d"], "Stock": sym, "TF": tf, "Proximal": px, "Distal": ds, "CMP": cmp, "Dist %": dp, "Status": z.get("status", ""), "Sector (Wt%)": getattr(dl, "ALL_SEC_MAP", {}).get(sym, "NIFTY 500"), "Watchlist": wd.get("name", "")}))
     except Exception: pass
 
 def _start_bg_worker():
@@ -112,11 +115,7 @@ if "auth_user" not in st.session_state: st.session_state.auth_user = None
 if not st.session_state.auth_user:
     qp = st.query_params.get("u", "")
     if qp and qp.strip().lower() in st.session_state.profiles: st.session_state.auth_user = qp.strip().lower()
-def _fallback_wls():
-    fn = getattr(dl, "default_wls", None) or getattr(dl, "get_default_wls", None)
-    if callable(fn):
-        return fn()
-    return {f"Watchlist {i}": {"name": f"Watchlist {i}", "stocks": "RELIANCE, TCS, HDFCBANK" if i == 1 else ""} for i in range(1, 16)}
+_DEF_WLS = {f"Watchlist {i}": {"name": f"Watchlist {i}", "stocks": "RELIANCE, TCS, HDFCBANK" if i == 1 else ""} for i in range(1, 16)}
 
 if not st.session_state.auth_user:
     st.markdown("### 🔐 Trader Login & Cloud Sync")
@@ -139,15 +138,15 @@ if not st.session_state.auth_user:
                 if not r_id or not r_pw: st.warning("Please enter both ID and Password.")
                 elif r_id in profs: st.error("Trader ID already exists.")
                 else:
-                    profs[r_id] = {"password": r_pw, "wls": _fallback_wls()}; st.session_state.profiles = profs
+                    profs[r_id] = {"password": r_pw, "wls": _DEF_WLS}; st.session_state.profiles = profs
                     ok, msg = dl.push_profiles_to_github(profs, f"New trader {r_id}")
                     if ok: st.session_state.auth_user = r_id; st.query_params["u"] = r_id; st.rerun()
                     else: st.error(msg)
     st.stop()
 
 uch = st.session_state.auth_user
-u_prof = st.session_state.profiles.get(uch) or {"password": "", "wls": _fallback_wls()}
-if "wls" not in u_prof: u_prof = {"password": "", "wls": _fallback_wls()}
+u_prof = st.session_state.profiles.get(uch) or {"password": "", "wls": _DEF_WLS}
+if "wls" not in u_prof: u_prof = {"password": "", "wls": _DEF_WLS}
 user_wls = u_prof["wls"]
 
 with st.sidebar:
@@ -167,7 +166,7 @@ with st.sidebar:
     cwl, bad_items = [], []
     for item in raw_items:
         up = item.upper()
-        if up in dl.ALL_NIFTY_500 or up in dl.ALL_IDX_NAMES or up in dl.ALL_SEC_MAP:
+        if up in _KNOWN:
             if up not in cwl: cwl.append(up)
         else:
             res = _lookup_nse_symbol(item)
