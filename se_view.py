@@ -164,17 +164,18 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
     st.markdown(
         """
         <style>
-        .pjx-zcard {
-            position: relative;
-            border-radius: 14px;
-            padding: 11px 12px 38px 12px;
-            margin-bottom: -34px;
-            border: 1.5px solid rgba(148, 163, 184, 0.30);
-            background: rgba(15, 23, 42, 0.90);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-            overflow: hidden;
-            min-height: 142px;
-            z-index: 1;
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) {
+            border-radius: 14px !important;
+            border: 1.5px solid rgba(56, 189, 248, 0.32) !important;
+            background: rgba(15, 23, 42, 0.90) !important;
+            padding: 10px 11px 8px 11px !important;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+            margin-bottom: 10px !important;
+        }
+        .pjx-in-card {
+            padding-bottom: 4px;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+            margin-bottom: 6px;
         }
         .pjx-top-row {
             display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px;
@@ -203,32 +204,22 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
         }
         .pjx-val { font-weight: 800; color: #f8fafc; }
         .pjx-foot {
-            margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(148, 163, 184, 0.15);
+            margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(148, 163, 184, 0.14);
             display: flex; justify-content: space-between; align-items: center; font-size: 11px;
         }
-        div[data-testid="stVerticalBlock"]:has(> div > .pjx-zcard) {
-            position: relative;
-            margin-bottom: 10px;
-        }
-        div[data-testid="stVerticalBlock"]:has(> div > .pjx-zcard) > div[data-testid="stHorizontalBlock"] {
-            position: relative;
-            z-index: 5;
-            padding: 0 10px 4px 10px;
-            align-items: center;
-        }
-        div[data-testid="stVerticalBlock"]:has(> div > .pjx-zcard) [data-testid="stCheckbox"] label p {
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) [data-testid="stCheckbox"] label p {
             font-size: 11.5px !important;
             font-weight: 700 !important;
             color: #e2e8f0 !important;
         }
-        div[data-testid="stVerticalBlock"]:has(> div > .pjx-zcard) [data-testid="stPopover"] button,
-        div[data-testid="stVerticalBlock"]:has(> div > .pjx-zcard) button[kind="secondary"] {
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) [data-testid="stPopover"] button,
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) button[kind="secondary"] {
             padding: 1px 6px !important;
-            min-height: 24px !important;
-            height: 24px !important;
+            min-height: 26px !important;
+            height: 26px !important;
             font-size: 12px !important;
-            background: rgba(30, 41, 59, 0.78) !important;
-            border: 1px solid rgba(148, 163, 184, 0.25) !important;
+            background: rgba(30, 41, 59, 0.85) !important;
+            border: 1px solid rgba(148, 163, 184, 0.28) !important;
             border-radius: 7px !important;
         }
         </style>
@@ -243,7 +234,7 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
 
     for sec_name in sec_order:
         grp = df_sorted[df_sorted["_sec_grp"] == sec_name].sort_values(by=["_ad", "Stock"], ascending=[True, True])
-        bord_col, bg_tint = _sec_theme(sec_name)
+        bord_col, _ = _sec_theme(sec_name)
         st.markdown(
             f"<div style='font-size:12px;font-weight:800;color:{bord_col};margin:8px 0 4px 2px;letter-spacing:0.4px;'>▸ {html.escape(sec_name)} ({len(grp)})</div>",
             unsafe_allow_html=True,
@@ -272,89 +263,90 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     dp_col = "#4ade80" if abs(dp_val) <= 1.0 else ("#facc15" if abs(dp_val) <= 3.0 else "#94a3b8")
                     crt_dt = str(r.get("_created_dt", "")).strip() or "-"
 
-                    if not is_flipped:
-                        card_html = f"""
-                        <div class="pjx-zcard" style="border-color:{bord_col};background:linear-gradient(160deg, {bg_tint} 0%, rgba(15,23,42,0.94) 65%);">
-                            <div class="pjx-top-row">
-                                <div class="pjx-stk">{_bull_bear_svg(is_dem)}<span>{star_tag}{html.escape(str(r['Stock']))}</span>{new_badge}</div>
-                                <span class="pjx-tf-pill">{html.escape(str(r['TF']))}{coinc_html}{html.escape(rtf_tag)}</span>
+                    with st.container(border=True):
+                        if not is_flipped:
+                            card_html = f"""
+                            <div class="pjx-in-card">
+                                <div class="pjx-top-row">
+                                    <div class="pjx-stk">{_bull_bear_svg(is_dem)}<span>{star_tag}{html.escape(str(r['Stock']))}</span>{new_badge}</div>
+                                    <span class="pjx-tf-pill">{html.escape(str(r['TF']))}{coinc_html}{html.escape(rtf_tag)}</span>
+                                </div>
+                                <div class="pjx-sec-line" style="color:{bord_col};">{html.escape(str(r['Sector (Wt%)']))}</div>
+                                <div class="pjx-grid">
+                                    <div>CMP: <span class="pjx-val">{r['CMP']}</span></div>
+                                    <div>Dist: <span class="pjx-val" style="color:{dp_col};">{dp_val}%</span></div>
+                                </div>
+                                <div class="pjx-foot">
+                                    <span style="font-weight:700;color:#e2e8f0;">{html.escape(str(r['Status']))}</span>
+                                    <span style="color:#94a3b8;font-size:10px;">Tap ℹ️ for levels</span>
+                                </div>
                             </div>
-                            <div class="pjx-sec-line" style="color:{bord_col};">{html.escape(str(r['Sector (Wt%)']))}</div>
-                            <div class="pjx-grid">
-                                <div>CMP: <span class="pjx-val">{r['CMP']}</span></div>
-                                <div>Dist: <span class="pjx-val" style="color:{dp_col};">{dp_val}%</span></div>
-                            </div>
-                            <div class="pjx-foot">
-                                <span style="font-weight:700;color:#e2e8f0;">{html.escape(str(r['Status']))}</span>
-                                <span style="color:#94a3b8;font-size:10px;">Tap ℹ️ for levels</span>
-                            </div>
-                        </div>
-                        """
-                    else:
-                        card_html = f"""
-                        <div class="pjx-zcard" style="border-color:{bord_col};background:linear-gradient(160deg, rgba(15,23,42,0.98) 0%, rgba(17,24,39,0.98) 100%);">
-                            <div class="pjx-top-row">
-                                <span style="font-weight:800;font-size:12.5px;color:{bord_col};">{html.escape(str(r['Stock']))} • {html.escape(str(r['TF']))}{coinc_html}</span>
-                                <span style="font-size:10px;color:#94a3b8;">{html.escape(crt_dt)}</span>
-                            </div>
-                            <div class="pjx-grid">
-                                <div>Prox: <span class="pjx-val" style="color:#38bdf8;">{r['Proximal']}</span></div>
-                                <div>Distal: <span class="pjx-val" style="color:#f87171;">{r['Distal']}</span></div>
-                                <div>LO: <span class="pjx-val">{r.get('Leg-Out %', 0)}%</span></div>
-                                <div>WL: <span class="pjx-val">{html.escape(str(r.get('Watchlist', ''))[:10])}</span></div>
-                            </div>
-                            <div class="pjx-foot">
-                                <span style="color:#cbd5e1;">CMP: <b>{r['CMP']}</b></span>
-                                <span style="color:{dp_col};font-weight:800;">{dp_val}%</span>
-                            </div>
-                        </div>
-                        """
-                    st.markdown(card_html, unsafe_allow_html=True)
-
-                    c_chk, c_inf, c_menu = st.columns([1.8, 0.7, 0.7])
-                    new_chk_val = c_chk.checkbox(
-                        "Done" if is_chk else "Check",
-                        value=is_chk,
-                        key=f"{key_prefix}_chkbox_{uid}",
-                    )
-                    if bool(new_chk_val) != is_chk:
-                        if on_mark:
-                            on_mark(uid, "chk")
-
-                    if c_inf.button("🔙" if is_flipped else "ℹ️", key=f"{key_prefix}_flp_{uid}", help="Show/Hide Zone Levels", use_container_width=True):
-                        st.session_state[flip_k] = not is_flipped
-                        st.rerun()
-
-                    menu_lbl = f"⋮{'⭐' if is_star else ''}{'📝' if note_txt else ''}"
-                    with c_menu.popover(menu_lbl, use_container_width=True):
-                        if st.button("⭐ Remove Favorite" if is_star else "☆ Add Favorite", key=f"{key_prefix}_st_{uid}", use_container_width=True):
-                            if on_mark: on_mark(uid, "star")
-                        if not is_ignored_sec:
-                            if st.button("🚫 No Interested", key=f"{key_prefix}_ig_{uid}", use_container_width=True):
-                                if on_mark: on_mark(uid, "ign")
+                            """
                         else:
-                            if st.button("↩️ Restore Zone", key=f"{key_prefix}_rs_{uid}", use_container_width=True):
-                                if on_mark: on_mark(uid, "restore")
-                        st.markdown("---")
-                        if note_txt:
-                            st.caption(f"📝 {note_txt}")
-                        new_n = st.text_area("Note (max 100 words):", value=note_txt, max_chars=700, height=75, key=f"{key_prefix}_nt_{uid}")
-                        if st.button("💾 Save Note", key=f"{key_prefix}_svnt_{uid}", use_container_width=True):
-                            words = new_n.strip().split()
-                            clean_n = " ".join(words[:100])
-                            if on_note: on_note(uid, clean_n)
-                        st.markdown("---")
-                        cfm_k = f"{key_prefix}_rmcfm_{uid}"
-                        if not st.session_state.get(cfm_k, False):
-                            if st.button("🗑️ Remove from Watchlist", key=f"{key_prefix}_rm1_{uid}", use_container_width=True):
-                                st.session_state[cfm_k] = True
-                                st.rerun()
-                        else:
-                            st.warning(f"Confirm to remove **{r['Stock']}** from Watchlist?")
-                            c_y, c_n = st.columns(2)
-                            if c_y.button("✅ Confirm", key=f"{key_prefix}_rmy_{uid}", type="primary", use_container_width=True):
-                                st.session_state[cfm_k] = False
-                                if on_remove_wl: on_remove_wl(r["Stock"])
-                            if c_n.button("✖ Cancel", key=f"{key_prefix}_rmn_{uid}", use_container_width=True):
-                                st.session_state[cfm_k] = False
-                                st.rerun()
+                            card_html = f"""
+                            <div class="pjx-in-card">
+                                <div class="pjx-top-row">
+                                    <span style="font-weight:800;font-size:12.5px;color:{bord_col};">{html.escape(str(r['Stock']))} • {html.escape(str(r['TF']))}{coinc_html}</span>
+                                    <span style="font-size:10px;color:#94a3b8;">{html.escape(crt_dt)}</span>
+                                </div>
+                                <div class="pjx-grid">
+                                    <div>Prox: <span class="pjx-val" style="color:#38bdf8;">{r['Proximal']}</span></div>
+                                    <div>Distal: <span class="pjx-val" style="color:#f87171;">{r['Distal']}</span></div>
+                                    <div>LO: <span class="pjx-val">{r.get('Leg-Out %', 0)}%</span></div>
+                                    <div>WL: <span class="pjx-val">{html.escape(str(r.get('Watchlist', ''))[:10])}</span></div>
+                                </div>
+                                <div class="pjx-foot">
+                                    <span style="color:#cbd5e1;">CMP: <b>{r['CMP']}</b></span>
+                                    <span style="color:{dp_col};font-weight:800;">{dp_val}%</span>
+                                </div>
+                            </div>
+                            """
+                        st.markdown(card_html, unsafe_allow_html=True)
+
+                        c_chk, c_inf, c_menu = st.columns([1.8, 0.7, 0.75])
+                        new_chk_val = c_chk.checkbox(
+                            "Done" if is_chk else "Check",
+                            value=is_chk,
+                            key=f"{key_prefix}_chkbox_{uid}",
+                        )
+                        if bool(new_chk_val) != is_chk:
+                            if on_mark:
+                                on_mark(uid, "chk")
+
+                        if c_inf.button("🔙" if is_flipped else "ℹ️", key=f"{key_prefix}_flp_{uid}", help="Show/Hide Zone Levels", use_container_width=True):
+                            st.session_state[flip_k] = not is_flipped
+                            st.rerun()
+
+                        menu_lbl = f"⋮{'⭐' if is_star else ''}{'📝' if note_txt else ''}"
+                        with c_menu.popover(menu_lbl, use_container_width=True):
+                            if st.button("⭐ Remove Favorite" if is_star else "☆ Add Favorite", key=f"{key_prefix}_st_{uid}", use_container_width=True):
+                                if on_mark: on_mark(uid, "star")
+                            if not is_ignored_sec:
+                                if st.button("🚫 No Interested", key=f"{key_prefix}_ig_{uid}", use_container_width=True):
+                                    if on_mark: on_mark(uid, "ign")
+                            else:
+                                if st.button("↩️ Restore Zone", key=f"{key_prefix}_rs_{uid}", use_container_width=True):
+                                    if on_mark: on_mark(uid, "restore")
+                            st.markdown("---")
+                            if note_txt:
+                                st.caption(f"📝 {note_txt}")
+                            new_n = st.text_area("Note (max 100 words):", value=note_txt, max_chars=700, height=75, key=f"{key_prefix}_nt_{uid}")
+                            if st.button("💾 Save Note", key=f"{key_prefix}_svnt_{uid}", use_container_width=True):
+                                words = new_n.strip().split()
+                                clean_n = " ".join(words[:100])
+                                if on_note: on_note(uid, clean_n)
+                            st.markdown("---")
+                            cfm_k = f"{key_prefix}_rmcfm_{uid}"
+                            if not st.session_state.get(cfm_k, False):
+                                if st.button("🗑️ Remove from Watchlist", key=f"{key_prefix}_rm1_{uid}", use_container_width=True):
+                                    st.session_state[cfm_k] = True
+                                    st.rerun()
+                            else:
+                                st.warning(f"Confirm to remove **{r['Stock']}** from Watchlist?")
+                                c_y, c_n = st.columns(2)
+                                if c_y.button("✅ Confirm", key=f"{key_prefix}_rmy_{uid}", type="primary", use_container_width=True):
+                                    st.session_state[cfm_k] = False
+                                    if on_remove_wl: on_remove_wl(r["Stock"])
+                                if c_n.button("✖ Cancel", key=f"{key_prefix}_rmn_{uid}", use_container_width=True):
+                                    st.session_state[cfm_k] = False
+                                    st.rerun()
