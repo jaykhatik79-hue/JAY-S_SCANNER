@@ -168,29 +168,14 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             position: relative;
             border-radius: 14px;
             padding: 11px 12px 38px 12px;
-            margin-bottom: -36px;
-            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            margin-bottom: -34px;
+            border: 1.5px solid rgba(148, 163, 184, 0.30);
             background: rgba(15, 23, 42, 0.90);
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
             overflow: hidden;
             min-height: 142px;
             z-index: 1;
         }
-        .pjx-zcard:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.50);
-        }
-        .pjx-card-front { transition: opacity 0.18s ease; }
-        .pjx-card-back {
-            position: absolute; inset: 0;
-            padding: 10px 12px 38px 12px;
-            background: linear-gradient(160deg, rgba(15, 23, 42, 0.98) 0%, rgba(17, 24, 39, 0.98) 100%);
-            opacity: 0; pointer-events: none; transition: opacity 0.18s ease;
-            display: flex; flex-direction: column; justify-content: space-between;
-        }
-        .pjx-zcard:hover .pjx-card-front { opacity: 0; }
-        .pjx-zcard:hover .pjx-card-back { opacity: 1; pointer-events: auto; }
         .pjx-top-row {
             display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px;
         }
@@ -221,25 +206,30 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(148, 163, 184, 0.15);
             display: flex; justify-content: space-between; align-items: center; font-size: 11px;
         }
-        .pjx-in-ctrl {
+        div[data-testid="stVerticalBlock"]:has(> div > .pjx-zcard) {
+            position: relative;
+            margin-bottom: 10px;
+        }
+        div[data-testid="stVerticalBlock"]:has(> div > .pjx-zcard) > div[data-testid="stHorizontalBlock"] {
             position: relative;
             z-index: 5;
-            padding: 0 10px 6px 10px;
-            margin-bottom: 8px;
+            padding: 0 10px 4px 10px;
+            align-items: center;
         }
-        .pjx-in-ctrl [data-testid="stCheckbox"] label p {
+        div[data-testid="stVerticalBlock"]:has(> div > .pjx-zcard) [data-testid="stCheckbox"] label p {
             font-size: 11.5px !important;
             font-weight: 700 !important;
             color: #e2e8f0 !important;
         }
-        .pjx-in-ctrl [data-testid="stPopover"] > button {
-            min-height: 26px !important;
-            height: 26px !important;
-            padding: 0 6px !important;
+        div[data-testid="stVerticalBlock"]:has(> div > .pjx-zcard) [data-testid="stPopover"] button,
+        div[data-testid="stVerticalBlock"]:has(> div > .pjx-zcard) button[kind="secondary"] {
+            padding: 1px 6px !important;
+            min-height: 24px !important;
+            height: 24px !important;
             font-size: 12px !important;
+            background: rgba(30, 41, 59, 0.78) !important;
+            border: 1px solid rgba(148, 163, 184, 0.25) !important;
             border-radius: 7px !important;
-            background: rgba(30, 41, 59, 0.85) !important;
-            border: 1px solid rgba(148, 163, 184, 0.30) !important;
         }
         </style>
         """,
@@ -271,6 +261,8 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     is_dem = int(r.get("_d", 1)) == 1
                     is_new_zone = bool(r.get("_is_new_zone", False))
                     coinc_ltf = str(r.get("_coinc_ltf", "")).strip()
+                    flip_k = f"{key_prefix}_flip_{uid}"
+                    is_flipped = bool(st.session_state.get(flip_k, False))
 
                     star_tag = "⭐ " if is_star else ""
                     new_badge = '<span class="pjx-new-pill">NEW</span>' if is_new_zone else ""
@@ -280,9 +272,9 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     dp_col = "#4ade80" if abs(dp_val) <= 1.0 else ("#facc15" if abs(dp_val) <= 3.0 else "#94a3b8")
                     crt_dt = str(r.get("_created_dt", "")).strip() or "-"
 
-                    card_html = f"""
-                    <div class="pjx-zcard" style="border-color:{bord_col};background:linear-gradient(160deg, {bg_tint} 0%, rgba(15,23,42,0.94) 65%);">
-                        <div class="pjx-card-front">
+                    if not is_flipped:
+                        card_html = f"""
+                        <div class="pjx-zcard" style="border-color:{bord_col};background:linear-gradient(160deg, {bg_tint} 0%, rgba(15,23,42,0.94) 65%);">
                             <div class="pjx-top-row">
                                 <div class="pjx-stk">{_bull_bear_svg(is_dem)}<span>{star_tag}{html.escape(str(r['Stock']))}</span>{new_badge}</div>
                                 <span class="pjx-tf-pill">{html.escape(str(r['TF']))}{coinc_html}{html.escape(rtf_tag)}</span>
@@ -294,10 +286,13 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                             </div>
                             <div class="pjx-foot">
                                 <span style="font-weight:700;color:#e2e8f0;">{html.escape(str(r['Status']))}</span>
-                                <span style="color:#94a3b8;font-size:10px;">Hover for details</span>
+                                <span style="color:#94a3b8;font-size:10px;">Tap ℹ️ for levels</span>
                             </div>
                         </div>
-                        <div class="pjx-card-back">
+                        """
+                    else:
+                        card_html = f"""
+                        <div class="pjx-zcard" style="border-color:{bord_col};background:linear-gradient(160deg, rgba(15,23,42,0.98) 0%, rgba(17,24,39,0.98) 100%);">
                             <div class="pjx-top-row">
                                 <span style="font-weight:800;font-size:12.5px;color:{bord_col};">{html.escape(str(r['Stock']))} • {html.escape(str(r['TF']))}{coinc_html}</span>
                                 <span style="font-size:10px;color:#94a3b8;">{html.escape(crt_dt)}</span>
@@ -313,11 +308,10 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                                 <span style="color:{dp_col};font-weight:800;">{dp_val}%</span>
                             </div>
                         </div>
-                    </div>
-                    """
+                        """
                     st.markdown(card_html, unsafe_allow_html=True)
 
-                    c_chk, c_menu = st.columns([2.4, 0.8])
+                    c_chk, c_inf, c_menu = st.columns([1.8, 0.7, 0.7])
                     new_chk_val = c_chk.checkbox(
                         "Done" if is_chk else "Check",
                         value=is_chk,
@@ -326,6 +320,10 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     if bool(new_chk_val) != is_chk:
                         if on_mark:
                             on_mark(uid, "chk")
+
+                    if c_inf.button("🔙" if is_flipped else "ℹ️", key=f"{key_prefix}_flp_{uid}", help="Show/Hide Zone Levels", use_container_width=True):
+                        st.session_state[flip_k] = not is_flipped
+                        st.rerun()
 
                     menu_lbl = f"⋮{'⭐' if is_star else ''}{'📝' if note_txt else ''}"
                     with c_menu.popover(menu_lbl, use_container_width=True):
