@@ -112,6 +112,12 @@ if "auth_user" not in st.session_state: st.session_state.auth_user = None
 if not st.session_state.auth_user:
     qp = st.query_params.get("u", "")
     if qp and qp.strip().lower() in st.session_state.profiles: st.session_state.auth_user = qp.strip().lower()
+def _fallback_wls():
+    fn = getattr(dl, "default_wls", None) or getattr(dl, "get_default_wls", None)
+    if callable(fn):
+        return fn()
+    return {f"Watchlist {i}": {"name": f"Watchlist {i}", "stocks": "RELIANCE, TCS, HDFCBANK" if i == 1 else ""} for i in range(1, 16)}
+
 if not st.session_state.auth_user:
     st.markdown("### 🔐 Trader Login & Cloud Sync")
     t1, t2 = st.tabs(["Login to Profile", "Create New Trader ID"])
@@ -133,15 +139,15 @@ if not st.session_state.auth_user:
                 if not r_id or not r_pw: st.warning("Please enter both ID and Password.")
                 elif r_id in profs: st.error("Trader ID already exists.")
                 else:
-                    profs[r_id] = {"password": r_pw, "wls": dl.default_wls()}; st.session_state.profiles = profs
+                    profs[r_id] = {"password": r_pw, "wls": _fallback_wls()}; st.session_state.profiles = profs
                     ok, msg = dl.push_profiles_to_github(profs, f"New trader {r_id}")
                     if ok: st.session_state.auth_user = r_id; st.query_params["u"] = r_id; st.rerun()
                     else: st.error(msg)
     st.stop()
 
 uch = st.session_state.auth_user
-u_prof = st.session_state.profiles.get(uch, {"password": "", "wls": dl.default_wls()})
-if "wls" not in u_prof: u_prof = {"password": "", "wls": dl.default_wls()}
+u_prof = st.session_state.profiles.get(uch) or {"password": "", "wls": _fallback_wls()}
+if "wls" not in u_prof: u_prof = {"password": "", "wls": _fallback_wls()}
 user_wls = u_prof["wls"]
 
 with st.sidebar:
