@@ -119,6 +119,78 @@ if "auth_user" not in st.session_state: st.session_state.auth_user = None
 if not st.session_state.auth_user:
     qp = st.query_params.get("u", "")
     if qp and qp.strip().lower() in st.session_state.profiles: st.session_state.auth_user = qp.strip().lower()
+if not st.session_state.auth_user:
+    st.markdown("### 🔐 Trader Login & Cloud Sync")
+    t1, t2 = st.tabs(["Login to Profile", "Create New Trader ID"])
+    with t1:
+        with st.form("login_form"):
+            l_id = st.text_input("Trader Name / ID").strip().lower()
+            l_pw = st.text_input("Password", type="password").strip()
+            if st.form_submit_button("🔓 Unlock My Watchlists", use_container_width=True):
+                profs = dl.load_cloud_profiles(); st.session_state.profiles = profs
+                if l_id in profs and profs[l_id].get("password") == l_pw:
+                    st.session_state.auth_user = l_id; st.query_params["u"] = l_id; st.rerun()
+                else: st.error("Invalid Trader ID or Password.")
+    with t2:
+        with st.form("reg_form"):
+            r_id = st.text_input("Choose Trader Name / ID").strip().lower()
+            r_pw = st.text_input("Create Password", type="password").strip()
+            if st.form_submit_button("☁️ Create & Sync Profile", use_container_width=True):
+                profs = dl.load_cloud_profiles()
+                if not r_id or not r_pw: st.warning("Please enter both ID and Password.")
+                elif r_id in profs: st.error("Trader ID already exists.")
+                else:
+                    profs[r_id] = {"password": r_pw, "wls": dl.default_wls()}; st.session_state.profiles = profs
+                    ok, msg = dl.push_profiles_to_github(profs, f"New trader {r_id}")
+                    if ok: st.session_state.auth_user = r_id; st.query_params["u"] = r_id; st.rerun()
+                    else: st.error(msg)
+    st.stop()
+
+uch = st.session_state.auth_user
+u_prof = st.session_state.profiles.get(uch, {"password": "", "wls": dl.default_wls()})
+if "wls" not in u_prof: u_prof = {"password": "", "wls": dl.default_wls()}
+user_wls = u_prof["wls"]
+
+with st.sidebar:
+    c_u1, c_u2 = st.columns([3, 1])
+    c_u1.markdown(f"**👤 `{uch.upper()}`**")
+    if c_u2.button("🚪", help="Logout"):
+        st.session_state.auth_user = None; st.query_params.clear(); st.rerun()
+    if st.button("🔄 Refresh Live Prices", use_container_width=True):
+        st.cache_data.clear(); st.rerun()
+    st.markdown("---")
+    wl_keys = list(user_wls.keys())
+    wch = st.selectbox("Select Watchlist", wl_keys, format_func=lambda k: f"{k} — {user_wls[k].get('name', k)}")
+    u_data = user_wls[wch]
+    custom_nm = st.text_input("Rename Watchlist", value=u_data.get("name", wch), key=f"nm_{uch}_{wch}")
+    raw_stks = st.text_area("Edit Stocks / Indices (comma separated)", value=u_data.get("stocks", ""), height=180, key=f"st_{uch}_{wch}")
+    cwl = dl.clean_syms(raw_stks)
+    val_map = _validate_symbols_batch(tuple(cwl))
+    valid_cwl = [s for s in cwl if val_map.get(s, True)]
+    bad_cwl = [s for s in cwl if not val_map.get(s, True)]
+    if bad_cwl:
+        st.warning(f"⚠️ Unrecognized: {', '.join(bad_cwl[:15])}")
+    col_colors = u_data.setdefault("col_colors", {"1D": "#38bdf8", "1W": "#a78bfa", "1M": "#fbbf24", "3M": "#34d399", "6M": "#f472b6", "1Y": "#fb923c"})
+    with st.expander("🎨 Timeframe Colors", expanded=False):
+        cc1, cc2, cc3 = st.columns(3)
+        col_colors["1D"] = cc1.color_picker("1D", col_colors.get("1D", "#38bdf8"), key=f"c1d_{uch}_{wch}")
+        col_colors["1W"] = cc2.color_picker("1W", col_colors.get("1W", "#a78bfa"), key=f"c1w_{uch}_{wch}")
+        col_colors["1M"] = cc3.color_picker("1M", col_colors.get("1M", "#fbbf24"), key=f"c1m_{uch}_{wch}")
+        cc4, cc5, cc6 = st.columns(3)
+        col_colors["3M"] = cc4.color_picker("3M", col_colors.get("3M", "#34d399"), key=f"c3m_{uch}_{wch}")
+        col_colors["6M"] = cc5.color_picker("6M", col_colors.get("6M", "#f472b6"), key=f"c6m_{uch}_{wch}")
+        col_colors["1Y"] = cc6.color_picker("1Y", col_colors.get("1Y", "#fb923c"), key=f"c1y_{uch}_{wch}")
+    with st.expander("🙈 Hide Columns", expanded=False):
+        hide_c_cols = st.multiselect("Select Columns", ["1D", "1W", "1M", "3M", "6M", "1Y"], default=u_data.get("hide_c", []), key=f"hc_{uch}_{wch}")
+    if st.button("💾 Save", type="primary", use_container_width=True, key=f"sv_{uch}_{wch}"):
+        u_data["col_colors"] = col_colors
+        ok, msg = dl.save_user_state(uch, wch, custom_nm, valid_cwl, hide_c_cols, u_data)
+        if ok:
+            st.toast(f"✅ Saved {len(valid_cwl)} Stocks!", icon="✅")
+            st.rerun()
+        else:
+            st.warning(msg)
+
 check_and_trigger_smile_popup(enabled=True, interval_sec=1800)
 
 all_user_syms = set(valid_cwl)
