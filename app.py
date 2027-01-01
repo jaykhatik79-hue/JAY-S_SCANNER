@@ -57,7 +57,10 @@ def _validate_symbols_batch(syms_tuple: tuple) -> dict:
             hmap = dl.get_hist(tks)
             for x in to_check:
                 df_x = hmap.get(x)
-                res[x] = bool(df_x is not None and not df_x.empty)
+                if df_x is not None and not df_x.empty:
+                    res[x] = True
+                else:
+                    res[x] = bool(re.match(r"^[A-Z0-9&\-]{2,20}$", x))
         except Exception:
             for x in to_check:
                 res[x] = bool(re.match(r"^[A-Z0-9&\-]{2,20}$", x))
@@ -119,6 +122,12 @@ if "auth_user" not in st.session_state: st.session_state.auth_user = None
 if not st.session_state.auth_user:
     qp = st.query_params.get("u", "")
     if qp and qp.strip().lower() in st.session_state.profiles: st.session_state.auth_user = qp.strip().lower()
+def _fallback_wls():
+    fn = getattr(dl, "default_wls", None) or getattr(dl, "get_default_wls", None)
+    if callable(fn):
+        return fn()
+    return {f"Watchlist {i}": {"name": f"Watchlist {i}", "stocks": "RELIANCE, TCS, HDFCBANK" if i == 1 else ""} for i in range(1, 16)}
+
 if not st.session_state.auth_user:
     st.markdown("### 🔐 Trader Login & Cloud Sync")
     t1, t2 = st.tabs(["Login to Profile", "Create New Trader ID"])
@@ -140,15 +149,15 @@ if not st.session_state.auth_user:
                 if not r_id or not r_pw: st.warning("Please enter both ID and Password.")
                 elif r_id in profs: st.error("Trader ID already exists.")
                 else:
-                    profs[r_id] = {"password": r_pw, "wls": dl.default_wls()}; st.session_state.profiles = profs
+                    profs[r_id] = {"password": r_pw, "wls": _fallback_wls()}; st.session_state.profiles = profs
                     ok, msg = dl.push_profiles_to_github(profs, f"New trader {r_id}")
                     if ok: st.session_state.auth_user = r_id; st.query_params["u"] = r_id; st.rerun()
                     else: st.error(msg)
     st.stop()
 
 uch = st.session_state.auth_user
-u_prof = st.session_state.profiles.get(uch, {"password": "", "wls": dl.default_wls()})
-if "wls" not in u_prof: u_prof = {"password": "", "wls": dl.default_wls()}
+u_prof = st.session_state.profiles.get(uch) or {"password": "", "wls": _fallback_wls()}
+if "wls" not in u_prof: u_prof = {"password": "", "wls": _fallback_wls()}
 user_wls = u_prof["wls"]
 
 with st.sidebar:
@@ -160,7 +169,16 @@ with st.sidebar:
         st.cache_data.clear(); st.rerun()
     st.markdown("---")
     wl_keys = list(user_wls.keys())
-    wch = st.selectbox("Select Watchlist", wl_keys, format_func=lambda k: f"{k} — {user_wls[k].get('name', k)}")
+    c_wl1, c_wl2 = st.columns([3.2, 1])
+    wch = c_wl1.selectbox("Select Watchlist", wl_keys, format_func=lambda k: f"{k} — {user_wls[k].get('name', k)}", label_visibility="collapsed")
+    if c_wl2.button("➕", help="Create New Watchlist", use_container_width=True):
+        nxt_idx = len(wl_keys) + 1
+        while f"Watchlist {nxt_idx}" in user_wls:
+            nxt_idx += 1
+        nk = f"Watchlist {nxt_idx}"
+        user_wls[nk] = {"name": nk, "stocks": ""}
+        dl.push_profiles_to_github(st.session_state.profiles, f"Add {nk} {uch}")
+        st.rerun()
     u_data = user_wls[wch]
     custom_nm = st.text_input("Rename Watchlist", value=u_data.get("name", wch), key=f"nm_{uch}_{wch}")
     raw_stks = st.text_area("Edit Stocks / Indices (comma separated)", value=u_data.get("stocks", ""), height=180, key=f"st_{uch}_{wch}")
