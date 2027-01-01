@@ -6323,6 +6323,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "LUMAXTECH|1D|DEM|2764.00|2683.20": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6837,7 +6843,7 @@
       "TORNTPOWER|1D|DEM|1222.60|1198.00": "2026-12-31",
       "CUMMINSIND|1D|SUP|4330.40|4378.00": "2026-12-31",
       "DCBBANK|1D|SUP|201.34|208.49": "2026-12-31",
-      "LUMAXTECH|1D|DEM|2764.00|2683.20": "2026-12-31",
+      "LUMAXTECH|1D|DEM|2764.00|2683.20": "1970-01-01",
       "KEI|1D|DEM|3545.00|3391.50": "2026-12-31",
       "NIFTY CAPITAL MARKETS|1D|DEM|4031.49|3946.23": "2027-01-01",
       "NIFTY DEFENCE|1M|SUP|7435.83|8379.12": "2027-01-01",
