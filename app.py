@@ -205,6 +205,6 @@ if not dmap:
 @st.fragment(run_every=30)
 def _live_scanner_shell():
     live_dmap = dl.get_hist(tks) or dmap
-    render_main_router(live_dmap, u_data, uch, wch, custom_nm, valid_cwl, hide_c_cols, dl, col_colors, ALL_FIELDS, DEF_FIELDS, tg_send, build_normal_msg)
+    render_main_router(live_dmap, u_data, uch, wch, custom_nm, valid_cwl, hide_c_cols, dl, col_colors)
 
 _live_scanner_shell()
