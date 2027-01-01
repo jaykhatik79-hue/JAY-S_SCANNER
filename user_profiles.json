@@ -6311,6 +6311,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "NIFTY DEFENCE|1M|DEM|7772.00|5953.39": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -6829,7 +6835,7 @@
       "KEI|1D|DEM|3545.00|3391.50": "2026-12-31",
       "NIFTY CAPITAL MARKETS|1D|DEM|4031.49|3946.23": "2027-01-01",
       "NIFTY DEFENCE|1M|SUP|7435.83|8379.12": "2027-01-01",
-      "NIFTY DEFENCE|1M|DEM|7772.00|5953.39": "2027-01-01",
+      "NIFTY DEFENCE|1M|DEM|7772.00|5953.39": "1970-01-01",
       "V2RETAIL|1D|SUP|121.64|127.67": "2027-01-01",
       "SAKSOFT|1D|SUP|142.00|147.35": "2027-01-01",
       "TCIEXP|1D|SUP|332.55|342.95": "2027-01-01",
