@@ -36,17 +36,27 @@ st.markdown(
     f"<div class=\"hero-sub\">Multi-TF Price Action • Sector Mind-Map • SmartEye • Stock Kundali</div></div>",
     unsafe_allow_html=True,
 )
-def _validate_symbols_fast(syms_list: list):
-    valid, bad = [], []
-    for s in syms_list:
-        up = str(s).strip().upper()
-        if not up:
-            continue
-        if re.match(r"^[A-Z0-9&\-\s]{2,25}$", up):
-            valid.append(up)
-        else:
-            bad.append(up)
-    return valid, bad
+@st.cache_data(ttl=86400, show_spinner=False)
+def _lookup_nse_symbol(raw_txt: str):
+    q = str(raw_txt or "").strip()
+    if not q: return None
+    up = q.upper()
+    if up in dl.ALL_NIFTY_500 or up in dl.ALL_IDX_NAMES or up in dl.ALL_SEC_MAP: return up
+    if re.match(r"^[A-Z0-9&\-]{2,20}$", up):
+        try:
+            df_t = dl.get_hist((up,))
+            if df_t and up in df_t and not df_t[up].empty: return up
+        except Exception: pass
+    try:
+        url = f"https://yahoo.com{urllib.parse.quote(q)}&quotesCount=6&newsCount=0"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for item in data.get("quotes", []):
+            sym = str(item.get("symbol", "")).upper()
+            if sym.endswith(".NS"): return sym[:-3]
+    except Exception: pass
+    return None
 
 def _bg_smarteye_prewarm(profs: dict):
     try:
@@ -82,8 +92,7 @@ def _bg_smarteye_prewarm(profs: dict):
                                 if aid not in se_sent:
                                     se_sent.add(aid)
                                     tg_send(tok, cid, build_normal_msg(se, {"_d": z["d"], "Stock": sym, "TF": tf, "Proximal": px, "Distal": ds, "CMP": cmp, "Dist %": dp, "Status": z.get("status", ""), "Sector (Wt%)": dl.ALL_SEC_MAP.get(sym, "NIFTY 500"), "Watchlist": wd.get("name", "")}))
-    except Exception:
-        pass
+    except Exception: pass
 
 def _start_bg_worker():
     if st.session_state.get("_pjx_bg_started"): return
@@ -93,8 +102,7 @@ def _start_bg_worker():
             try:
                 p = dl.load_cloud_profiles()
                 if p: _bg_smarteye_prewarm(p)
-            except Exception:
-                pass
+            except Exception: pass
             time.sleep(180)
     threading.Thread(target=_loop, daemon=True).start()
 
@@ -104,12 +112,6 @@ if "auth_user" not in st.session_state: st.session_state.auth_user = None
 if not st.session_state.auth_user:
     qp = st.query_params.get("u", "")
     if qp and qp.strip().lower() in st.session_state.profiles: st.session_state.auth_user = qp.strip().lower()
-def _fallback_wls():
-    fn = getattr(dl, "default_wls", None) or getattr(dl, "get_default_wls", None)
-    if callable(fn):
-        return fn()
-    return {f"Watchlist {i}": {"name": f"Watchlist {i}", "stocks": "RELIANCE, TCS, HDFCBANK" if i == 1 else ""} for i in range(1, 16)}
-
 if not st.session_state.auth_user:
     st.markdown("### 🔐 Trader Login & Cloud Sync")
     t1, t2 = st.tabs(["Login to Profile", "Create New Trader ID"])
@@ -131,15 +133,15 @@ if not st.session_state.auth_user:
                 if not r_id or not r_pw: st.warning("Please enter both ID and Password.")
                 elif r_id in profs: st.error("Trader ID already exists.")
                 else:
-                    profs[r_id] = {"password": r_pw, "wls": _fallback_wls()}; st.session_state.profiles = profs
+                    profs[r_id] = {"password": r_pw, "wls": dl.default_wls()}; st.session_state.profiles = profs
                     ok, msg = dl.push_profiles_to_github(profs, f"New trader {r_id}")
                     if ok: st.session_state.auth_user = r_id; st.query_params["u"] = r_id; st.rerun()
                     else: st.error(msg)
     st.stop()
 
 uch = st.session_state.auth_user
-u_prof = st.session_state.profiles.get(uch) or {"password": "", "wls": _fallback_wls()}
-if "wls" not in u_prof: u_prof = {"password": "", "wls": _fallback_wls()}
+u_prof = st.session_state.profiles.get(uch, {"password": "", "wls": dl.default_wls()})
+if "wls" not in u_prof: u_prof = {"password": "", "wls": dl.default_wls()}
 user_wls = u_prof["wls"]
 
 with st.sidebar:
@@ -151,23 +153,22 @@ with st.sidebar:
         st.cache_data.clear(); st.rerun()
     st.markdown("---")
     wl_keys = list(user_wls.keys())
-    c_wl1, c_wl2 = st.columns([3.2, 1])
-    wch = c_wl1.selectbox("Select Watchlist", wl_keys, format_func=lambda k: f"{k} — {user_wls[k].get('name', k)}", label_visibility="collapsed")
-    if c_wl2.button("➕", help="Create New Watchlist", use_container_width=True):
-        nxt_idx = len(wl_keys) + 1
-        while f"Watchlist {nxt_idx}" in user_wls:
-            nxt_idx += 1
-        nk = f"Watchlist {nxt_idx}"
-        user_wls[nk] = {"name": nk, "stocks": ""}
-        dl.push_profiles_to_github(st.session_state.profiles, f"Add {nk} {uch}")
-        st.rerun()
+    wch = st.selectbox("Select Watchlist", wl_keys, format_func=lambda k: f"{k} — {user_wls[k].get('name', k)}")
     u_data = user_wls[wch]
     custom_nm = st.text_input("Rename Watchlist", value=u_data.get("name", wch), key=f"nm_{uch}_{wch}")
     raw_stks = st.text_area("Edit Stocks / Indices (comma separated)", value=u_data.get("stocks", ""), height=180, key=f"st_{uch}_{wch}")
-    cwl = dl.clean_syms(raw_stks)
-    valid_cwl, bad_cwl = _validate_symbols_fast(cwl)
-    if bad_cwl:
-        st.warning(f"⚠️ Invalid format: {', '.join(bad_cwl[:15])}")
+    raw_items = [x.strip() for x in re.split(r"[,\n;]+", raw_stks) if x.strip()]
+    cwl, bad_items = [], []
+    for item in raw_items:
+        up = item.upper()
+        if up in dl.ALL_NIFTY_500 or up in dl.ALL_IDX_NAMES or up in dl.ALL_SEC_MAP:
+            if up not in cwl: cwl.append(up)
+        else:
+            res = _lookup_nse_symbol(item)
+            if res:
+                if res not in cwl: cwl.append(res)
+            else: bad_items.append(item)
+    if bad_items: st.error(f"❌ Invalid: {', '.join(bad_items)}")
     col_colors = u_data.setdefault("col_colors", {"1D": "#38bdf8", "1W": "#a78bfa", "1M": "#fbbf24", "3M": "#34d399", "6M": "#f472b6", "1Y": "#fb923c"})
     with st.expander("🎨 Timeframe Colors", expanded=False):
         cc1, cc2, cc3 = st.columns(3)
@@ -182,29 +183,24 @@ with st.sidebar:
         hide_c_cols = st.multiselect("Select Columns", ["1D", "1W", "1M", "3M", "6M", "1Y"], default=u_data.get("hide_c", []), key=f"hc_{uch}_{wch}")
     if st.button("💾 Save", type="primary", use_container_width=True, key=f"sv_{uch}_{wch}"):
         u_data["col_colors"] = col_colors
-        ok, msg = dl.save_user_state(uch, wch, custom_nm, valid_cwl, hide_c_cols, u_data)
-        if ok:
-            st.toast(f"✅ Saved {len(valid_cwl)} Stocks!", icon="✅")
-            st.rerun()
-        else:
-            st.warning(msg)
+        ok, msg = dl.save_user_state(uch, wch, custom_nm, cwl, hide_c_cols, u_data)
+        if ok: st.toast("✅ Saved & Synced!", icon="✅"); st.rerun()
+        else: st.warning(msg)
 
 check_and_trigger_smile_popup(enabled=True, interval_sec=1800)
 
-tks = tuple(dict.fromkeys([dl.to_yf_ticker(s) for s in valid_cwl]))
-if not tks:
-    st.info("Add stock symbols or names in the left sidebar.")
-    st.stop()
-
+all_user_syms = set(cwl)
+for wd in user_wls.values():
+    all_user_syms.update(dl.clean_syms(wd.get("stocks", "")))
+tks = tuple(dict.fromkeys([dl.to_yf_ticker(s) for s in sorted(all_user_syms)]))
+if not tks: st.info("Add stocks in the sidebar to begin."); st.stop()
 with st.spinner("⚡ Syncing live market data..."):
     dmap = dl.get_hist(tks)
-if not dmap:
-    st.error("⚠️ Data feed unavailable. Click '🔄 Refresh Live Prices' in sidebar.")
-    st.stop()
+if not dmap: st.error("⚠️ Data feed unavailable. Click '🔄 Refresh Live Prices' in sidebar."); st.stop()
 
 @st.fragment(run_every=30)
 def _live_scanner_shell():
     live_dmap = dl.get_hist(tks) or dmap
-    render_main_router(live_dmap, u_data, uch, wch, custom_nm, valid_cwl, hide_c_cols, dl, col_colors)
+    render_main_router(live_dmap, u_data, uch, wch, custom_nm, cwl, hide_c_cols, dl, col_colors)
 
 _live_scanner_shell()
