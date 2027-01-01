@@ -25,22 +25,24 @@ DEF_FIELDS = [
 ]
 
 SECTOR_PALETTE = [
-    ("#38bdf8", "rgba(56, 189, 248, 0.14)"),
-    ("#a78bfa", "rgba(167, 139, 250, 0.14)"),
-    ("#fbbf24", "rgba(251, 191, 36, 0.14)"),
-    ("#34d399", "rgba(52, 211, 153, 0.14)"),
-    ("#f472b6", "rgba(244, 114, 182, 0.14)"),
-    ("#fb923c", "rgba(251, 146, 60, 0.14)"),
-    ("#22d3ee", "rgba(34, 211, 238, 0.14)"),
-    ("#c084fc", "rgba(192, 132, 252, 0.14)"),
-    ("#facc15", "rgba(250, 204, 21, 0.14)"),
-    ("#4ade80", "rgba(74, 222, 128, 0.14)"),
+    ("#38bdf8", "rgba(56, 189, 248, 0.16)"),
+    ("#a78bfa", "rgba(167, 139, 250, 0.16)"),
+    ("#fbbf24", "rgba(251, 191, 36, 0.16)"),
+    ("#34d399", "rgba(52, 211, 153, 0.16)"),
+    ("#f472b6", "rgba(244, 114, 182, 0.16)"),
+    ("#fb923c", "rgba(251, 146, 60, 0.16)"),
+    ("#22d3ee", "rgba(34, 211, 238, 0.16)"),
+    ("#c084fc", "rgba(192, 132, 252, 0.16)"),
+    ("#facc15", "rgba(250, 204, 21, 0.16)"),
+    ("#4ade80", "rgba(74, 222, 128, 0.16)"),
 ]
 
-def _sec_theme(sec_name: str):
+def _sec_theme_idx(sec_name: str) -> int:
     key = str(sec_name or "OTHER").strip().upper()
-    idx = sum(ord(ch) for ch in key) % len(SECTOR_PALETTE)
-    return SECTOR_PALETTE[idx]
+    return sum(ord(ch) for ch in key) % len(SECTOR_PALETTE)
+
+def _sec_theme(sec_name: str):
+    return SECTOR_PALETTE[_sec_theme_idx(sec_name)]
 
 def make_zone_uid(r) -> str:
     d_lbl = "DEM" if int(r.get("_d", 1)) == 1 else "SUP"
@@ -161,30 +163,45 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
         st.info("No matching zones in this direction.")
         return
     marks = marks or {}
-    st.markdown(
+    pal_css = "\n".join([
+        f"""
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-sec-c{i}) {{
+            border-color: {bc} !important;
+            background: linear-gradient(160deg, {bg} 0%, rgba(15, 23, 42, 0.95) 68%) !important;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+        }}
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-sec-c{i}):hover {{
+            transform: translateY(-3px) !important;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.60), 0 0 14px {bg} !important;
+        }}
         """
+        for i, (bc, bg) in enumerate(SECTOR_PALETTE)
+    ])
+    st.markdown(
+        f"""
         <style>
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) {
-            border-radius: 14px !important;
-            border: 1.5px solid rgba(56, 189, 248, 0.32) !important;
-            background: rgba(15, 23, 42, 0.90) !important;
-            padding: 10px 11px 8px 11px !important;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) {{
+            border-radius: 15px !important;
+            border-width: 1.5px !important;
+            border-style: solid !important;
+            padding: 10px 11px 7px 11px !important;
             margin-bottom: 10px !important;
-        }
-        .pjx-in-card {
-            padding-bottom: 4px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+        }}
+        {pal_css}
+        .pjx-in-card {{
+            padding-bottom: 5px;
             border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
             margin-bottom: 6px;
-        }
-        .pjx-top-row {
+        }}
+        .pjx-top-row {{
             display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px;
-        }
-        .pjx-stk {
+        }}
+        .pjx-stk {{
             font-weight: 800; font-size: 14.5px; color: #f8fafc; letter-spacing: 0.3px;
             display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
-        }
-        .pjx-tf-pill {
+        }}
+        .pjx-tf-pill {{
             font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
             background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.40);
             white-space: nowrap;
@@ -196,7 +213,7 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             letter-spacing: 0.3px;
         }
         .pjx-sec-line {
-            font-size: 11px; font-weight: 700; margin-bottom: 6px; opacity: 0.92;
+            font-size: 11px; font-weight: 700; margin-bottom: 6px; opacity: 0.94;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .pjx-grid {
@@ -234,7 +251,8 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
 
     for sec_name in sec_order:
         grp = df_sorted[df_sorted["_sec_grp"] == sec_name].sort_values(by=["_ad", "Stock"], ascending=[True, True])
-        bord_col, _ = _sec_theme(sec_name)
+        t_idx = _sec_theme_idx(sec_name)
+        bord_col, _ = SECTOR_PALETTE[t_idx]
         st.markdown(
             f"<div style='font-size:12px;font-weight:800;color:{bord_col};margin:8px 0 4px 2px;letter-spacing:0.4px;'>▸ {html.escape(sec_name)} ({len(grp)})</div>",
             unsafe_allow_html=True,
@@ -266,7 +284,7 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     with st.container(border=True):
                         if not is_flipped:
                             card_html = f"""
-                            <div class="pjx-in-card">
+                            <div class="pjx-in-card pjx-sec-c{t_idx}">
                                 <div class="pjx-top-row">
                                     <div class="pjx-stk">{_bull_bear_svg(is_dem)}<span>{star_tag}{html.escape(str(r['Stock']))}</span>{new_badge}</div>
                                     <span class="pjx-tf-pill">{html.escape(str(r['TF']))}{coinc_html}{html.escape(rtf_tag)}</span>
@@ -284,7 +302,7 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                             """
                         else:
                             card_html = f"""
-                            <div class="pjx-in-card">
+                            <div class="pjx-in-card pjx-sec-c{t_idx}">
                                 <div class="pjx-top-row">
                                     <span style="font-weight:800;font-size:12.5px;color:{bord_col};">{html.escape(str(r['Stock']))} • {html.escape(str(r['TF']))}{coinc_html}</span>
                                     <span style="font-size:10px;color:#94a3b8;">{html.escape(crt_dt)}</span>
