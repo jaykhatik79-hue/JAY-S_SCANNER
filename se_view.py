@@ -24,25 +24,13 @@ DEF_FIELDS = [
     "Sector & Weightage",
 ]
 
-SECTOR_PALETTE = [
-    ("#38bdf8", "rgba(56, 189, 248, 0.22)"),
-    ("#a78bfa", "rgba(167, 139, 250, 0.22)"),
-    ("#fbbf24", "rgba(251, 191, 36, 0.22)"),
-    ("#34d399", "rgba(52, 211, 153, 0.22)"),
-    ("#f472b6", "rgba(244, 114, 182, 0.22)"),
-    ("#fb923c", "rgba(251, 146, 60, 0.22)"),
-    ("#22d3ee", "rgba(34, 211, 238, 0.22)"),
-    ("#c084fc", "rgba(192, 132, 252, 0.22)"),
-    ("#facc15", "rgba(250, 204, 21, 0.22)"),
-    ("#4ade80", "rgba(74, 222, 128, 0.22)"),
-]
+DEFAULT_CARD_THEME = ("#c89d7c", "rgba(180, 130, 96, 0.16)")
 
 def _sec_theme_idx(sec_name: str) -> int:
-    key = str(sec_name or "OTHER").strip().upper()
-    return sum(ord(ch) for ch in key) % len(SECTOR_PALETTE)
+    return 0
 
 def _sec_theme(sec_name: str):
-    return SECTOR_PALETTE[_sec_theme_idx(sec_name)]
+    return DEFAULT_CARD_THEME
 
 def make_zone_uid(r) -> str:
     d_lbl = "DEM" if int(r.get("_d", 1)) == 1 else "SUP"
@@ -97,7 +85,7 @@ def render_pulse_ring(dem_cnt: int, sup_cnt: int, active_dir: str = "DEMAND") ->
     .pjx-pulse-wrap {{
         display: flex; align-items: center; justify-content: center;
         height: 38px; border-radius: 10px; padding: 0 8px;
-        background: rgba(15, 23, 42, 0.88);
+        background: rgba(28, 20, 17, 0.92);
         border: 1.5px solid {ring_col};
         animation: pjxRingPulse 2.4s ease-in-out infinite;
         font-weight: 800; font-size: 11.5px; color: #f8fafc; gap: 6px;
@@ -105,7 +93,7 @@ def render_pulse_ring(dem_cnt: int, sup_cnt: int, active_dir: str = "DEMAND") ->
     }}
     .pjx-dem-txt {{ color: #4ade80; font-weight: 900; }}
     .pjx-sup-txt {{ color: #f87171; font-weight: 900; }}
-    .pjx-sep {{ color: #64748b; }}
+    .pjx-sep {{ color: #78716c; }}
     </style>
     <div class="pjx-pulse-wrap">
         <span class="pjx-dem-txt">DEM: {dem_cnt}</span>
@@ -172,8 +160,8 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             border-radius: 15px !important;
             padding: 8px 9px 7px 9px !important;
             margin-bottom: 10px !important;
-            background: rgba(15, 23, 42, 0.94) !important;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+            background: rgba(28, 20, 17, 0.95) !important;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 235, 215, 0.08) !important;
             transition: transform 0.2s ease, box-shadow 0.2s ease !important;
         }
         div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card):hover,
@@ -190,18 +178,18 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px;
         }
         .pjx-stk {
-            font-weight: 800; font-size: 14.5px; color: #f8fafc; letter-spacing: 0.3px;
+            font-weight: 800; font-size: 14.5px; color: #faf5f0; letter-spacing: 0.3px;
             display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
         }
         .pjx-tf-pill {
             font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
-            background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.40);
+            background: rgba(200, 157, 124, 0.18); color: #e6c3a5; border: 1px solid rgba(200, 157, 124, 0.42);
             white-space: nowrap;
         }
         .pjx-coinc-txt { color: #fde047; font-weight: 900; }
         .pjx-new-pill {
             font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 5px;
-            background: rgba(56, 189, 248, 0.14); color: #93c5fd; border: 1px solid rgba(56, 189, 248, 0.32);
+            background: rgba(200, 157, 124, 0.16); color: #f3d5bc; border: 1px solid rgba(200, 157, 124, 0.35);
             letter-spacing: 0.3px;
         }
         .pjx-sec-line {
@@ -209,18 +197,18 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .pjx-grid {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 11.5px; color: #cbd5e1;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 11.5px; color: #d6ccc2;
         }
-        .pjx-val { font-weight: 800; color: #f8fafc; }
+        .pjx-val { font-weight: 800; color: #faf5f0; }
         .pjx-foot {
-            margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(148, 163, 184, 0.18);
+            margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(200, 157, 124, 0.20);
             display: flex; justify-content: space-between; align-items: center; font-size: 11px;
         }
         div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) [data-testid="stCheckbox"] label p,
         div[data-testid="stColumn"] div[data-testid="stVerticalBlock"]:has(.pjx-in-card) [data-testid="stCheckbox"] label p {
             font-size: 11.5px !important;
             font-weight: 700 !important;
-            color: #e2e8f0 !important;
+            color: #e7ded5 !important;
         }
         div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) [data-testid="stPopover"] button,
         div[data-testid="stVerticalBlockBorderWrapper"]:has(.pjx-in-card) button[kind="secondary"],
@@ -230,8 +218,8 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             min-height: 26px !important;
             height: 26px !important;
             font-size: 12px !important;
-            background: rgba(30, 41, 59, 0.85) !important;
-            border: 1px solid rgba(148, 163, 184, 0.28) !important;
+            background: rgba(42, 30, 25, 0.88) !important;
+            border: 1px solid rgba(200, 157, 124, 0.32) !important;
             border-radius: 7px !important;
         }
         </style>
@@ -272,9 +260,9 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     coinc_html = f'<span class="pjx-coinc-txt"> + {html.escape(coinc_ltf)}</span>' if coinc_ltf else ""
                     rtf_tag = f" • ⚡{r['RTF_HTF']}" if r.get("RTF_HTF") else ""
                     dp_val = float(r.get("Dist %", 0.0))
-                    dp_col = "#4ade80" if abs(dp_val) <= 1.0 else ("#facc15" if abs(dp_val) <= 3.0 else "#94a3b8")
+                    dp_col = "#4ade80" if abs(dp_val) <= 1.0 else ("#facc15" if abs(dp_val) <= 3.0 else "#a8a29e")
                     crt_dt = str(r.get("_created_dt", "")).strip() or "-"
-                    box_style = f"border:1.5px solid {bord_col};background:linear-gradient(155deg, {bg_tint} 0%, rgba(15,23,42,0.92) 78%);box-shadow:0 4px 14px {bg_tint}, inset 0 1px 0 rgba(255,255,255,0.12);"
+                    box_style = f"border:1.5px solid {bord_col};background:linear-gradient(155deg, {bg_tint} 0%, rgba(28,20,17,0.95) 78%);box-shadow:0 4px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,235,215,0.12);"
 
                     with st.container(border=True):
                         if not is_flipped:
@@ -290,8 +278,8 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                                     <div>Dist: <span class="pjx-val" style="color:{dp_col};">{dp_val}%</span></div>
                                 </div>
                                 <div class="pjx-foot">
-                                    <span style="font-weight:700;color:#e2e8f0;">{html.escape(str(r['Status']))}</span>
-                                    <span style="color:#94a3b8;font-size:10px;">Tap ℹ️ for levels</span>
+                                    <span style="font-weight:700;color:#f5ebe0;">{html.escape(str(r['Status']))}</span>
+                                    <span style="color:#a8a29e;font-size:10px;">Tap ℹ️ for levels</span>
                                 </div>
                             </div>
                             """
@@ -300,16 +288,16 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                             <div class="pjx-in-card" style="{box_style}">
                                 <div class="pjx-top-row">
                                     <span style="font-weight:800;font-size:12.5px;color:{bord_col};">{html.escape(str(r['Stock']))} • {html.escape(str(r['TF']))}{coinc_html}</span>
-                                    <span style="font-size:10px;color:#94a3b8;">{html.escape(crt_dt)}</span>
+                                    <span style="font-size:10px;color:#a8a29e;">{html.escape(crt_dt)}</span>
                                 </div>
                                 <div class="pjx-grid">
-                                    <div>Prox: <span class="pjx-val" style="color:#38bdf8;">{r['Proximal']}</span></div>
-                                    <div>Distal: <span class="pjx-val" style="color:#f87171;">{r['Distal']}</span></div>
+                                    <div>Prox: <span class="pjx-val" style="color:#7dd3fc;">{r['Proximal']}</span></div>
+                                    <div>Distal: <span class="pjx-val" style="color:#fca5a5;">{r['Distal']}</span></div>
                                     <div>LO: <span class="pjx-val">{r.get('Leg-Out %', 0)}%</span></div>
                                     <div>WL: <span class="pjx-val">{html.escape(str(r.get('Watchlist', ''))[:10])}</span></div>
                                 </div>
                                 <div class="pjx-foot">
-                                    <span style="color:#cbd5e1;">CMP: <b>{r['CMP']}</b></span>
+                                    <span style="color:#d6ccc2;">CMP: <b>{r['CMP']}</b></span>
                                     <span style="color:{dp_col};font-weight:800;">{dp_val}%</span>
                                 </div>
                             </div>
