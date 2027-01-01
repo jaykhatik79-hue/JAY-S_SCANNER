@@ -166,24 +166,21 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
         <style>
         .pjx-zcard {
             position: relative;
-            border-radius: 14px;
-            padding: 11px 12px 9px 12px;
-            margin-bottom: 6px;
-            border: 1.5px solid rgba(148, 163, 184, 0.25);
-            background: rgba(15, 23, 42, 0.88);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            border-radius: 14px 14px 0 0;
+            padding: 11px 12px 7px 12px;
+            margin-bottom: 0px;
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            border-bottom: none;
+            background: rgba(15, 23, 42, 0.90);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
+            transition: transform 0.18s ease;
             overflow: hidden;
-            min-height: 116px;
-        }
-        .pjx-zcard:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.50);
+            min-height: 108px;
         }
         .pjx-card-front { transition: opacity 0.18s ease; }
         .pjx-card-back {
             position: absolute; inset: 0;
-            padding: 10px 12px 9px 12px;
+            padding: 10px 12px 7px 12px;
             background: linear-gradient(160deg, rgba(15, 23, 42, 0.98) 0%, rgba(17, 24, 39, 0.98) 100%);
             opacity: 0; pointer-events: none; transition: opacity 0.18s ease;
             display: flex; flex-direction: column; justify-content: space-between;
@@ -220,6 +217,14 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
             margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(148, 163, 184, 0.15);
             display: flex; justify-content: space-between; align-items: center; font-size: 11px;
         }
+        .pjx-card-dock {
+            background: rgba(15, 23, 42, 0.94);
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            border-top: 1px dashed rgba(148, 163, 184, 0.18);
+            border-radius: 0 0 14px 14px;
+            padding: 3px 10px 4px 10px;
+            margin-bottom: 10px;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -252,7 +257,6 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     coinc_ltf = str(r.get("_coinc_ltf", "")).strip()
 
                     star_tag = "⭐ " if is_star else ""
-                    chk_tag = "✅ " if is_chk else ""
                     new_badge = '<span class="pjx-new-pill">NEW</span>' if is_new_zone else ""
                     coinc_html = f'<span class="pjx-coinc-txt"> + {html.escape(coinc_ltf)}</span>' if coinc_ltf else ""
                     rtf_tag = f" • ⚡{r['RTF_HTF']}" if r.get("RTF_HTF") else ""
@@ -264,7 +268,7 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                     <div class="pjx-zcard" style="border-color:{bord_col};background:linear-gradient(160deg, {bg_tint} 0%, rgba(15,23,42,0.94) 65%);">
                         <div class="pjx-card-front">
                             <div class="pjx-top-row">
-                                <div class="pjx-stk">{_bull_bear_svg(is_dem)}<span>{star_tag}{chk_tag}{html.escape(str(r['Stock']))}</span>{new_badge}</div>
+                                <div class="pjx-stk">{_bull_bear_svg(is_dem)}<span>{star_tag}{html.escape(str(r['Stock']))}</span>{new_badge}</div>
                                 <span class="pjx-tf-pill">{html.escape(str(r['TF']))}{coinc_html}{html.escape(rtf_tag)}</span>
                             </div>
                             <div class="pjx-sec-line" style="color:{bord_col};">{html.escape(str(r['Sector (Wt%)']))}</div>
@@ -294,15 +298,24 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                             </div>
                         </div>
                     </div>
+                    <div class="pjx-card-dock" style="border-color:{bord_col};">
                     """
                     st.markdown(card_html, unsafe_allow_html=True)
 
-                    menu_lbl = f"⋮{' ⭐' if is_star else ''}{' ✅' if is_chk else ''}{' 📝' if note_txt else ''}"
-                    with st.popover(menu_lbl, use_container_width=True):
+                    c_chk, c_menu = st.columns([2.2, 0.9])
+                    new_chk_val = c_chk.checkbox(
+                        "Done" if is_chk else "Check",
+                        value=is_chk,
+                        key=f"{key_prefix}_chkbox_{uid}",
+                    )
+                    if bool(new_chk_val) != is_chk:
+                        if on_mark:
+                            on_mark(uid, "chk")
+
+                    menu_lbl = f"⋮{'⭐' if is_star else ''}{'📝' if note_txt else ''}"
+                    with c_menu.popover(menu_lbl, use_container_width=True):
                         if st.button("⭐ Remove Favorite" if is_star else "☆ Add Favorite", key=f"{key_prefix}_st_{uid}", use_container_width=True):
                             if on_mark: on_mark(uid, "star")
-                        if st.button("✅ Checked (Click to Uncheck)" if is_chk else "☑️ Mark as Checked", key=f"{key_prefix}_ck_{uid}", use_container_width=True):
-                            if on_mark: on_mark(uid, "chk")
                         if not is_ignored_sec:
                             if st.button("🚫 No Interested", key=f"{key_prefix}_ig_{uid}", use_container_width=True):
                                 if on_mark: on_mark(uid, "ign")
@@ -332,3 +345,5 @@ def render_zone_cards(df_sub: pd.DataFrame, max_prox=None, marks: dict = None, o
                             if c_n.button("✖ Cancel", key=f"{key_prefix}_rmn_{uid}", use_container_width=True):
                                 st.session_state[cfm_k] = False
                                 st.rerun()
+
+                    st.markdown("</div>", unsafe_allow_html=True)
