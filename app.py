@@ -1,4 +1,4 @@
-import streamlit as st, json, base64, os, re, time, threading, urllib.request, urllib.parse
+import streamlit as st, json, base64, os, re, time, threading, inspect, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from se_view import tg_send, ALL_FIELDS, DEF_FIELDS, build_normal_msg
 from se_engine import TFS, get_shared_codes, parse_pine, scan_pine
@@ -228,20 +228,29 @@ if not dmap:
 @st.fragment(run_every=30)
 def _live_scanner_shell():
     live_dmap = dl.get_hist(tks) or dmap
-    render_main_router(
-        dmap=live_dmap,
-        u_data=u_data,
-        uch=uch,
-        wch=wch,
-        custom_nm=custom_nm,
-        cwl=valid_cwl,
-        hide_c_cols=hide_c_cols,
-        dl=dl,
-        col_colors=col_colors,
-        all_fields=ALL_FIELDS,
-        def_fields=DEF_FIELDS,
-        tg_send_fn=tg_send,
-        build_msg_fn=build_normal_msg,
-    )
+    _cand = {
+        "dmap": live_dmap,
+        "u_data": u_data,
+        "uch": uch,
+        "wch": wch,
+        "custom_nm": custom_nm,
+        "cwl": valid_cwl,
+        "hide_c_cols": hide_c_cols,
+        "dl": dl,
+        "col_colors": col_colors,
+        "all_fields": ALL_FIELDS,
+        "def_fields": DEF_FIELDS,
+        "tg_send": tg_send,
+        "tg_send_fn": tg_send,
+        "build_normal_msg": build_normal_msg,
+        "build_msg_fn": build_normal_msg,
+    }
+    sig = inspect.signature(render_main_router)
+    params = list(sig.parameters.keys())
+    if all(p in _cand for p in params):
+        render_main_router(**{p: _cand[p] for p in params})
+    else:
+        pos_vals = [live_dmap, u_data, uch, wch, custom_nm, valid_cwl, hide_c_cols, dl, col_colors]
+        render_main_router(*pos_vals[: len(params)])
 
 _live_scanner_shell()
