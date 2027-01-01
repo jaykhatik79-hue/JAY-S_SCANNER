@@ -1,4 +1,4 @@
-import streamlit as st, json, base64, os, re, time, threading, inspect, urllib.request, urllib.parse
+import streamlit as st, json, base64, os, re, time, threading, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from se_view import tg_send, ALL_FIELDS, DEF_FIELDS, build_normal_msg
 from se_engine import TFS, get_shared_codes, parse_pine, scan_pine
@@ -50,28 +50,16 @@ def _validate_symbols_fast(syms_list: list):
 
 def _bg_smarteye_prewarm(profs: dict):
     try:
-        all_syms = []
+        codes = get_shared_codes()
+        if not codes: return
+        parsed_map = {tf: parse_pine(codes[tf], tf) for tf in TFS if codes.get(tf)}
+        if not parsed_map: return
+        all_syms = set()
         for u_inf in profs.values():
             if not isinstance(u_inf, dict): continue
-            for wd in u_inf.get("wls", {}).values():
-                for s in dl.clean_syms(wd.get("stocks", "")):
-                    if s not in all_syms:
-                        all_syms.append(s)
-        if not all_syms:
-            return
-        dmap = {}
-        for i in range(0, len(all_syms), 60):
-            chunk = tuple(dl.to_yf_ticker(s) for s in all_syms[i : i + 60])
-            part_map = dl.get_hist(chunk)
-            if part_map:
-                dmap.update(part_map)
-            time.sleep(1.5)
-        codes = get_shared_codes()
-        if not codes or not dmap:
-            return
-        parsed_map = {tf: parse_pine(codes[tf], tf) for tf in TFS if codes.get(tf)}
-        if not parsed_map:
-            return
+            for wd in u_inf.get("wls", {}).values(): all_syms.update(dl.clean_syms(wd.get("stocks", "")))
+        if not all_syms: return
+        dmap = dl.get_hist(tuple(dl.to_yf_ticker(s) for s in sorted(all_syms)))
         se_sent = st.session_state.setdefault("se_sent", set())
         for uch, u_inf in profs.items():
             if not isinstance(u_inf, dict): continue
@@ -101,7 +89,6 @@ def _start_bg_worker():
     if st.session_state.get("_pjx_bg_started"): return
     st.session_state["_pjx_bg_started"] = True
     def _loop():
-        time.sleep(8)
         while True:
             try:
                 p = dl.load_cloud_profiles()
@@ -122,19 +109,6 @@ def _fallback_wls():
     if callable(fn):
         return fn()
     return {f"Watchlist {i}": {"name": f"Watchlist {i}", "stocks": "RELIANCE, TCS, HDFCBANK" if i == 1 else ""} for i in range(1, 16)}
-
-def _fetch_hist_safe(tks_tuple: tuple) -> dict:
-    if not tks_tuple:
-        return {}
-    if len(tks_tuple) <= 75:
-        return dl.get_hist(tks_tuple) or {}
-    merged = {}
-    for i in range(0, len(tks_tuple), 65):
-        part = dl.get_hist(tks_tuple[i : i + 65])
-        if part:
-            merged.update(part)
-        time.sleep(0.4)
-    return merged
 
 if not st.session_state.auth_user:
     st.markdown("### 🔐 Trader Login & Cloud Sync")
@@ -194,7 +168,6 @@ with st.sidebar:
     valid_cwl, bad_cwl = _validate_symbols_fast(cwl)
     if bad_cwl:
         st.warning(f"⚠️ Invalid format: {', '.join(bad_cwl[:15])}")
-
     col_colors = u_data.setdefault("col_colors", {"1D": "#38bdf8", "1W": "#a78bfa", "1M": "#fbbf24", "3M": "#34d399", "6M": "#f472b6", "1Y": "#fb923c"})
     with st.expander("🎨 Timeframe Colors", expanded=False):
         cc1, cc2, cc3 = st.columns(3)
@@ -224,45 +197,14 @@ if not tks:
     st.stop()
 
 with st.spinner("⚡ Syncing live market data..."):
-    dmap = _fetch_hist_safe(tks)
+    dmap = dl.get_hist(tks)
 if not dmap:
     st.error("⚠️ Data feed unavailable. Click '🔄 Refresh Live Prices' in sidebar.")
     st.stop()
 
 @st.fragment(run_every=30)
 def _live_scanner_shell():
-    live_dmap = _fetch_hist_safe(tks) or dmap
-    _cand = {
-        "dmap": live_dmap,
-        "u_data": u_data,
-        "uch": uch,
-        "wch": wch,
-        "custom_nm": custom_nm,
-        "cwl": valid_cwl,
-        "hide_c_cols": hide_c_cols,
-        "dl": dl,
-        "col_colors": col_colors,
-        "profs": st.session_state.profiles,
-        "profiles": st.session_state.profiles,
-        "u_prof": u_prof,
-        "user_wls": user_wls,
-        "all_fields": ALL_FIELDS,
-        "def_fields": DEF_FIELDS,
-        "tg_send": tg_send,
-        "tg_send_fn": tg_send,
-        "build_normal_msg": build_normal_msg,
-        "build_msg_fn": build_normal_msg,
-    }
-    sig = inspect.signature(render_main_router)
-    kw = {}
-    for pname, pobj in sig.parameters.items():
-        if pname in _cand:
-            kw[pname] = _cand[pname]
-        elif pobj.default is not inspect.Parameter.empty:
-            kw[pname] = pobj.default
-        else:
-            kw[pname] = None
-    render_main_router(**kw)
+    live_dmap = dl.get_hist(tks) or dmap
+    render_main_router(live_dmap, u_data, uch, wch, custom_nm, valid_cwl, hide_c_cols, dl, col_colors, ALL_FIELDS, DEF_FIELDS, tg_send, build_normal_msg)
 
 _live_scanner_shell()
-
