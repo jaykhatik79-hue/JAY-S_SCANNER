@@ -36,48 +36,38 @@ st.markdown(
     f"<div class=\"hero-sub\">Multi-TF Price Action • Sector Mind-Map • SmartEye • Stock Kundali</div></div>",
     unsafe_allow_html=True,
 )
-@st.cache_data(ttl=86400, show_spinner=False)
-def _validate_symbols_batch(syms_tuple: tuple) -> dict:
-    res = {}
-    if not syms_tuple:
-        return res
-    known = set(getattr(dl, "ALL_NIFTY_500", [])) | set(getattr(dl, "ALL_IDX_NAMES", [])) | set(getattr(dl, "ALL_SEC_MAP", {}).keys())
-    to_check = []
-    for s in syms_tuple:
+def _validate_symbols_fast(syms_list: list):
+    valid, bad = [], []
+    for s in syms_list:
         up = str(s).strip().upper()
         if not up:
             continue
-        if up in known:
-            res[up] = True
+        if re.match(r"^[A-Z0-9&\-\s]{2,25}$", up):
+            valid.append(up)
         else:
-            to_check.append(up)
-    if to_check:
-        try:
-            tks = tuple(dl.to_yf_ticker(x) for x in to_check)
-            hmap = dl.get_hist(tks)
-            for x in to_check:
-                df_x = hmap.get(x)
-                if df_x is not None and not df_x.empty:
-                    res[x] = True
-                else:
-                    res[x] = bool(re.match(r"^[A-Z0-9&\-]{2,20}$", x))
-        except Exception:
-            for x in to_check:
-                res[x] = bool(re.match(r"^[A-Z0-9&\-]{2,20}$", x))
-    return res
+            bad.append(up)
+    return valid, bad
 
 def _bg_smarteye_prewarm(profs: dict):
     try:
-        all_syms = set()
+        all_syms = []
         for u_inf in profs.values():
             if not isinstance(u_inf, dict): continue
             for wd in u_inf.get("wls", {}).values():
-                all_syms.update(dl.clean_syms(wd.get("stocks", "")))
+                for s in dl.clean_syms(wd.get("stocks", "")):
+                    if s not in all_syms:
+                        all_syms.append(s)
         if not all_syms:
             return
-        dmap = dl.get_hist(tuple(dl.to_yf_ticker(s) for s in sorted(all_syms)))
+        dmap = {}
+        for i in range(0, len(all_syms), 60):
+            chunk = tuple(dl.to_yf_ticker(s) for s in all_syms[i : i + 60])
+            part_map = dl.get_hist(chunk)
+            if part_map:
+                dmap.update(part_map)
+            time.sleep(1.5)
         codes = get_shared_codes()
-        if not codes:
+        if not codes or not dmap:
             return
         parsed_map = {tf: parse_pine(codes[tf], tf) for tf in TFS if codes.get(tf)}
         if not parsed_map:
@@ -111,13 +101,14 @@ def _start_bg_worker():
     if st.session_state.get("_pjx_bg_started"): return
     st.session_state["_pjx_bg_started"] = True
     def _loop():
+        time.sleep(8)
         while True:
             try:
                 p = dl.load_cloud_profiles()
                 if p: _bg_smarteye_prewarm(p)
             except Exception:
                 pass
-            time.sleep(150)
+            time.sleep(180)
     threading.Thread(target=_loop, daemon=True).start()
 
 _start_bg_worker()
@@ -132,17 +123,18 @@ def _fallback_wls():
         return fn()
     return {f"Watchlist {i}": {"name": f"Watchlist {i}", "stocks": "RELIANCE, TCS, HDFCBANK" if i == 1 else ""} for i in range(1, 16)}
 
-def _preload_other_watchlists_bg(user_wls_dict: dict, active_wk: str):
-    try:
-        other_syms = set()
-        for wk, wd in user_wls_dict.items():
-            if wk != active_wk and isinstance(wd, dict):
-                other_syms.update(dl.clean_syms(wd.get("stocks", "")))
-        if other_syms:
-            tks_other = tuple(dict.fromkeys([dl.to_yf_ticker(s) for s in sorted(other_syms)]))
-            dl.get_hist(tks_other)
-    except Exception:
-        pass
+def _fetch_hist_safe(tks_tuple: tuple) -> dict:
+    if not tks_tuple:
+        return {}
+    if len(tks_tuple) <= 75:
+        return dl.get_hist(tks_tuple) or {}
+    merged = {}
+    for i in range(0, len(tks_tuple), 65):
+        part = dl.get_hist(tks_tuple[i : i + 65])
+        if part:
+            merged.update(part)
+        time.sleep(0.4)
+    return merged
 
 if not st.session_state.auth_user:
     st.markdown("### 🔐 Trader Login & Cloud Sync")
@@ -199,11 +191,10 @@ with st.sidebar:
     custom_nm = st.text_input("Rename Watchlist", value=u_data.get("name", wch), key=f"nm_{uch}_{wch}")
     raw_stks = st.text_area("Edit Stocks / Indices (comma separated)", value=u_data.get("stocks", ""), height=180, key=f"st_{uch}_{wch}")
     cwl = dl.clean_syms(raw_stks)
-    val_map = _validate_symbols_batch(tuple(cwl))
-    valid_cwl = [s for s in cwl if val_map.get(s, True)]
-    bad_cwl = [s for s in cwl if not val_map.get(s, True)]
+    valid_cwl, bad_cwl = _validate_symbols_fast(cwl)
     if bad_cwl:
-        st.warning(f"⚠️ Unrecognized: {', '.join(bad_cwl[:15])}")
+        st.warning(f"⚠️ Invalid format: {', '.join(bad_cwl[:15])}")
+
     col_colors = u_data.setdefault("col_colors", {"1D": "#38bdf8", "1W": "#a78bfa", "1M": "#fbbf24", "3M": "#34d399", "6M": "#f472b6", "1Y": "#fb923c"})
     with st.expander("🎨 Timeframe Colors", expanded=False):
         cc1, cc2, cc3 = st.columns(3)
@@ -233,16 +224,14 @@ if not tks:
     st.stop()
 
 with st.spinner("⚡ Syncing live market data..."):
-    dmap = dl.get_hist(tks)
+    dmap = _fetch_hist_safe(tks)
 if not dmap:
     st.error("⚠️ Data feed unavailable. Click '🔄 Refresh Live Prices' in sidebar.")
     st.stop()
 
-threading.Thread(target=_preload_other_watchlists_bg, args=(dict(user_wls), wch), daemon=True).start()
-
 @st.fragment(run_every=30)
 def _live_scanner_shell():
-    live_dmap = dl.get_hist(tks) or dmap
+    live_dmap = _fetch_hist_safe(tks) or dmap
     _cand = {
         "dmap": live_dmap,
         "u_data": u_data,
@@ -276,3 +265,4 @@ def _live_scanner_shell():
     render_main_router(**kw)
 
 _live_scanner_shell()
+
