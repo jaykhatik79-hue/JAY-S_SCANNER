@@ -6515,6 +6515,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "POCL|1M|DEM|306.00|196.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -7102,7 +7108,7 @@
       "KIRLFER|1M|DEM|378.60|301.30": "2027-01-02",
       "DBREALTY|1M|SUP|81.12|90.60": "2027-01-02",
       "BAJAJCON|1M|DEM|279.40|242.55": "1970-01-01",
-      "POCL|1M|DEM|306.00|196.00": "2027-01-02",
+      "POCL|1M|DEM|306.00|196.00": "1970-01-01",
       "EVERESTIND|1M|DEM|388.00|294.60": "1970-01-01"
     }
   },
