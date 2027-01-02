@@ -6485,6 +6485,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "GICRE|1W|DEM|321.65|308.00": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -7044,7 +7050,7 @@
       "PARAGMILK|1W|SUP|377.00|404.05": "2027-01-02",
       "JKLAKSHMI|1M|DEM|472.35|366.25": "2027-01-02",
       "VADILALIND|1D|DEM|7903.50|7650.00": "2027-01-02",
-      "GICRE|1W|DEM|321.65|308.00": "2027-01-02",
+      "GICRE|1W|DEM|321.65|308.00": "1970-01-01",
       "SCHAND|1M|DEM|113.70|92.30": "1970-01-01",
       "MAXESTATES|1D|DEM|539.00|526.10": "2027-01-02",
       "ETERNAL|1D|DEM|401.35|394.50": "2027-01-02",
