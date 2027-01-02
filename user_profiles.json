@@ -6539,6 +6539,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "SARDAEN|1W|DEM|445.60|424.05": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -7087,7 +7093,7 @@
       "STYLAMIND|1M|SUP|3308.70|4150.00": "2027-01-02",
       "GODREJAGRO|1M|DEM|607.55|534.30": "1970-01-01",
       "SCHAND|1W|SUP|120.57|128.99": "2027-01-02",
-      "SARDAEN|1W|DEM|445.60|424.05": "2027-01-02",
+      "SARDAEN|1W|DEM|445.60|424.05": "1970-01-01",
       "GOODLUCK|1M|DEM|431.80|418.33": "1970-01-01",
       "DALMIASUG|1D|DEM|451.15|431.60": "2027-01-02",
       "BAJAJCON|1D|DEM|305.80|296.35": "2027-01-02",
