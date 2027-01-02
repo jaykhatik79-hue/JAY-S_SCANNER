@@ -6497,6 +6497,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "EVERESTIND|1M|DEM|388.00|294.60": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -7085,7 +7091,7 @@
       "DBREALTY|1M|SUP|81.12|90.60": "2027-01-02",
       "BAJAJCON|1M|DEM|279.40|242.55": "2027-01-02",
       "POCL|1M|DEM|306.00|196.00": "2027-01-02",
-      "EVERESTIND|1M|DEM|388.00|294.60": "2027-01-02"
+      "EVERESTIND|1M|DEM|388.00|294.60": "1970-01-01"
     }
   },
   "_SE_ACL_": {
