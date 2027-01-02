@@ -6455,6 +6455,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "GOODLUCK|1M|DEM|431.80|418.33": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -7004,7 +7010,7 @@
       "GODREJAGRO|1M|DEM|607.55|534.30": "2027-01-02",
       "SCHAND|1W|SUP|120.57|128.99": "2027-01-02",
       "SARDAEN|1W|DEM|445.60|424.05": "2027-01-02",
-      "GOODLUCK|1M|DEM|431.80|418.33": "2027-01-02",
+      "GOODLUCK|1M|DEM|431.80|418.33": "1970-01-01",
       "DALMIASUG|1D|DEM|451.15|431.60": "2027-01-02",
       "BAJAJCON|1D|DEM|305.80|296.35": "2027-01-02",
       "HMVL|1D|DEM|100.00|97.40": "2027-01-02",
