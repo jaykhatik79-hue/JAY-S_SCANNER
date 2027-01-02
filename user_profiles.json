@@ -6557,6 +6557,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "TIPSMUSIC|1D|DEM|739.40|717.30": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -7111,7 +7117,7 @@
       "BAJAJCON|1D|DEM|305.80|296.35": "2027-01-02",
       "HMVL|1D|DEM|100.00|97.40": "2027-01-02",
       "SAGCEM|1D|SUP|128.93|136.00": "2027-01-02",
-      "TIPSMUSIC|1D|DEM|739.40|717.30": "2027-01-02",
+      "TIPSMUSIC|1D|DEM|739.40|717.30": "1970-01-01",
       "USHAMART|1M|DEM|418.40|380.00": "1970-01-01",
       "PARAGMILK|1W|SUP|377.00|404.05": "2027-01-02",
       "JKLAKSHMI|1M|DEM|472.35|366.25": "1970-01-01",
