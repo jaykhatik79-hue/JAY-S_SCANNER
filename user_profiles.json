@@ -6527,6 +6527,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "HINDCOPPER|1M|DEM|342.00|308.50": {
+        "star": true,
+        "chk": false,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
