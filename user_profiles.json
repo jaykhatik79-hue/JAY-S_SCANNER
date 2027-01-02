@@ -4538,8 +4538,41 @@
         "h_cols": []
       },
       "Watchlist 8": {
-        "name": "Watchlist 8",
-        "stocks": ""
+        "name": "NON NIFTY  250- 500",
+        "stocks": "",
+        "se_prefs": {
+          "tg_trig": 0.5,
+          "tg_tok": "",
+          "tg_cid": "",
+          "tg_head": "\ud83d\udea8 PRIJEX Sniper Alert",
+          "tg_foot": "",
+          "tg_fields": [
+            "Direction (DEMAND/SUPPLY)",
+            "Timeframe (TF)",
+            "Proximal Price",
+            "Distal Price",
+            "CMP (Current Price)",
+            "Distance %",
+            "Sector & Weightage"
+          ],
+          "auto_run": true
+        },
+        "wb": {
+          "D": 1.0,
+          "W": 2.0,
+          "M": 5.0,
+          "Q": 10.0,
+          "HY": 15.0,
+          "Y": 20.0
+        },
+        "col_colors": {
+          "Stock": "#412722",
+          "Sector": "#98584b",
+          "Dist %": "#11504d",
+          "Distal": "#c5171a",
+          "Proximal": "#124708"
+        },
+        "h_cols": []
       },
       "Watchlist 9": {
         "name": "Watchlist 9",
