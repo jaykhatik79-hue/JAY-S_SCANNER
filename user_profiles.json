@@ -6545,6 +6545,12 @@
         "chk": true,
         "ign": false,
         "note": ""
+      },
+      "MAITHANALL|1W|DEM|789.75|759.90": {
+        "star": false,
+        "chk": true,
+        "ign": false,
+        "note": ""
       }
     },
     "smile_pop": true,
@@ -7083,7 +7089,7 @@
       "BCG|1D|DEM|7.75|7.60": "2027-01-01",
       "TANLA|1M|SUP|616.70|738.95": "2027-01-02",
       "TAJGVK|1D|DEM|286.50|278.20": "2027-01-02",
-      "MAITHANALL|1W|DEM|789.75|759.90": "2027-01-02",
+      "MAITHANALL|1W|DEM|789.75|759.90": "1970-01-01",
       "MPSLTD|1D|DEM|1910.00|1856.10": "2027-01-02",
       "KOKUYOCMLN|1D|DEM|69.99|68.00": "2027-01-02",
       "EVERESTIND|1D|DEM|314.35|294.60": "2027-01-02",
